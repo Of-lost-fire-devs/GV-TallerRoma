@@ -3,17 +3,18 @@
 ========================================= */
 
 :root {
-    --panel-fondo: #0f172a;
-    --panel-sidebar: #111827;
-    --panel-superficie: #1e293b;
-    --panel-borde: #334155;
-    --panel-texto: #f8fafc;
-    --panel-muted: #94a3b8;
-    --panel-acento: #38bdf8;
+    --panel-fondo: #101010;
+    --panel-sidebar: #151515;
+    --panel-superficie: #1c1c1c;
+    --panel-borde: #333333;
+    --panel-texto: #f5f5f5;
+    --panel-muted: #a3a3a3;
+    --panel-acento: #f59e0b;
     --panel-verde: #4ade80;
     --panel-rojo: #f87171;
     --panel-amarillo: #fbbf24;
     --panel-violeta: #a78bfa;
+    --panel-azul: #60a5fa;
 }
 
 .panel-body * { box-sizing: border-box; }
@@ -465,5 +466,92 @@
 @media (max-width: 380px) {
     .panel-estadisticas {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* TALLER ROMA - EXTENSIONES DEL PANEL */
+
+.panel-brand {
+    font-size: 22px;
+    letter-spacing: 1px;
+}
+
+.panel-brand span {
+    font-size: inherit;
+}
+
+.panel-stat.naranja { --color: var(--panel-acento); }
+.panel-stat.azul { --color: var(--panel-azul); }
+
+.panel-stat.dinero {
+    --color: var(--panel-acento);
+    grid-column: 1 / -1;
+    background: linear-gradient(120deg, #282116, var(--panel-superficie));
+}
+
+.panel-estado.diagnostico,
+.panel-estado.en_proceso,
+.panel-estado.en_camino,
+.panel-estado.en_servicio {
+    background: #f59e0b1a;
+    color: var(--panel-acento);
+}
+
+.panel-estado.esperando_repuestos {
+    background: #fbbf241a;
+    color: var(--panel-amarillo);
+}
+
+.panel-estado.entregado {
+    background: #4ade801a;
+    color: var(--panel-verde);
+}
+
+.panel-menu-toggle {
+    display: none;
+}
+
+.panel-menu-toggle summary {
+    padding: 12px;
+    border: 1px solid var(--panel-borde);
+    border-radius: 8px;
+    color: var(--panel-acento);
+    cursor: pointer;
+}
+
+.panel-body :focus-visible {
+    outline: 2px solid var(--panel-acento);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .panel-sidebar > .panel-menu,
+    .panel-sidebar > .panel-sidebar-footer {
+        display: none;
+    }
+
+    .panel-menu-toggle {
+        display: block;
+    }
+
+    .panel-menu-toggle .panel-menu {
+        margin-top: 12px;
+    }
+
+    .panel-estadisticas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel-stat strong {
+        font-size: 26px;
+    }
+
+    .panel-stat-encabezado {
+        font-size: 12px;
+    }
+
+    .panel-stat.dinero strong {
+        font-size: 30px;
+        overflow-wrap: anywhere;
     }
 }

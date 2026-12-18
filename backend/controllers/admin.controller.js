@@ -1,33 +1,39 @@
 const db = require('../config/database');
 
-// =====================================
-// MENÚ GENERAL DEL ADMINISTRADOR
-// =====================================
-
 const menuAdmin = [
-    { id: 'dashboard', nombre: 'Dashboard', icono: '▦', url: '/admin' },
-    { id: 'presupuestos', nombre: 'Presupuestos', icono: '📋', url: '/admin/presupuestos' },
-    { id: 'productos', nombre: 'Productos', icono: '📦', url: '/admin/productos' },
-    { id: 'categorias', nombre: 'Categorías', icono: '▤' },
-    { id: 'marcas-modelos', nombre: 'Marcas y modelos', icono: '🏷️' },
+    { id: 'dashboard', nombre: 'Panel principal', icono: '▦', url: '/admin' },
+    { id: 'ordenes', nombre: 'Órdenes de trabajo', icono: '🔧' },
     { id: 'clientes', nombre: 'Clientes', icono: '👥' },
-    { id: 'reparaciones', nombre: 'Reparaciones', icono: '🔧' },
-    { id: 'mantenimientos', nombre: 'Mantenimientos', icono: '⚙️' },
-    { id: 'ventas', nombre: 'Ventas', icono: '💰' },
-    { id: 'garantias', nombre: 'Garantías', icono: '🛡️' },
-    { id: 'notificaciones', nombre: 'Notificaciones', icono: '🔔' },
-    { id: 'configuracion', nombre: 'Configuración', icono: '⚙️' }
+    { id: 'vehiculos', nombre: 'Vehículos y maquinaria', icono: '🚜' },
+    { id: 'productos', nombre: 'Repuestos e inventario', icono: '📦', url: '/admin/productos' },
+    { id: 'presupuestos', nombre: 'Presupuestos', icono: '📋', url: '/admin/presupuestos' },
+    { id: 'pagos', nombre: 'Cobros y pagos', icono: '💰' },
+    { id: 'asistencias', nombre: 'Asistencia vial', icono: '🚚' },
+    { id: 'planes', nombre: 'Club Auxilio', icono: '🛡' },
+    { id: 'suscripciones', nombre: 'Suscripciones', icono: '📅' },
+    { id: 'configuracion', nombre: 'Configuración', icono: '⚙' }
 ];
 
-// =====================================
-// CONFIGURACIÓN GENERAL DEL PANEL
-// =====================================
+const estadosOrden = {
+    pendiente: 'Pendiente',
+    diagnostico: 'Diagnóstico',
+    en_proceso: 'En proceso',
+    esperando_repuestos: 'Esperando repuestos',
+    listo: 'Listo para entregar',
+    entregado: 'Entregado',
+    cancelado: 'Cancelado'
+};
+
+const formatoMoneda = new Intl.NumberFormat('es', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
 
 function crearPanel(titulo, activo, notificaciones = 0) {
     return {
         inicio: '/admin',
         etiqueta: 'ADMIN',
-        grupo: 'ADMINISTRACIÓN',
+        grupo: 'GESTIÓN DEL TALLER',
         titulo,
         activo,
         notificaciones: Number(notificaciones),
@@ -35,155 +41,135 @@ function crearPanel(titulo, activo, notificaciones = 0) {
     };
 }
 
-// =====================================
-// NOTIFICACIONES PENDIENTES
-// =====================================
-
 async function obtenerNotificaciones(usuarioId) {
-    const { rows } = await db.query(`
+    const { rows: [datos] } = await db.query(`
         SELECT COUNT(*) AS total
         FROM notificaciones
         WHERE usuario_id = $1 AND leida = FALSE
     `, [usuarioId]);
 
-    return Number(rows[0].total);
+    return Number(datos.total);
 }
 
-// =====================================
-// DASHBOARD
-// =====================================
-
 exports.dashboard = async (req, res) => {
-
-    const [{ rows: [datos] }, { rows: solicitudes }] =
+    const [{ rows: [datos] }, { rows: ordenes }, notificaciones] =
         await Promise.all([
+            db.query(`
+                SELECT
+                    (SELECT COUNT(*) FROM ordenes_trabajo
+                        WHERE creado_en >= CURRENT_DATE
+                        AND creado_en < CURRENT_DATE + INTERVAL '1 day'
+                        AND estado <> 'cancelado') AS trabajos_hoy,
+
+                    (SELECT COUNT(*) FROM ordenes_trabajo
+                        WHERE estado IN (
+                            'pendiente', 'diagnostico', 'en_proceso',
+                            'esperando_repuestos'
+                        )) AS en_taller,
+
+                    (SELECT COUNT(*) FROM asistencias
+                        WHERE estado IN (
+                            'pendiente', 'en_camino', 'en_servicio'
+                        )) AS asistencias,
+
+                    (SELECT COUNT(*) FROM ordenes_trabajo
+                        WHERE estado = 'listo') AS listos,
+
+                    (SELECT COALESCE(SUM(
+                        GREATEST(o.costo_estimado - COALESCE(p.total, 0), 0)
+                    ), 0)
+                    FROM ordenes_trabajo o
+                    LEFT JOIN (
+                        SELECT orden_id, SUM(monto) AS total
+                        FROM pagos
+                        GROUP BY orden_id
+                    ) p ON p.orden_id = o.id
+                    WHERE o.estado IN ('listo', 'entregado')) AS pendiente_cobro
+            `),
 
             db.query(`
                 SELECT
-                    (SELECT COUNT(*) FROM productos
-                        WHERE activo = TRUE) AS productos,
-
-                    (SELECT COUNT(*) FROM usuarios
-                        WHERE rol = 'cliente'
-                        AND activo = TRUE) AS clientes,
-
-                    (SELECT COUNT(*) FROM presupuestos p
-                        JOIN estados_presupuesto e
-                            ON e.id = p.estado_id
-                        WHERE e.codigo = 'pendiente') AS pendientes,
-
-                    (SELECT COUNT(DISTINCT presupuesto_id)
-                        FROM respuestas) AS respondidos,
-
-                    (SELECT COUNT(*) FROM notificaciones
-                        WHERE usuario_id = $1
-                        AND leida = FALSE) AS notificaciones
-            `, [req.usuario.id]),
-
-            db.query(`
-                SELECT
-                    p.id,
-                    COALESCE(u.usuario, p.nombre_invitado) AS cliente,
-
-                    CASE WHEN p.usuario_id IS NULL
-                        THEN 'Invitado'
-                        ELSE 'Registrado'
-                    END AS tipo,
-
-                    e.nombre AS estado,
-                    e.codigo AS estado_codigo,
-                    p.creado_en
-
-                FROM presupuestos p
-
-                LEFT JOIN usuarios u
-                    ON u.id = p.usuario_id
-
-                JOIN estados_presupuesto e
-                    ON e.id = p.estado_id
-
-                ORDER BY p.creado_en DESC, p.id DESC
+                    o.id,
+                    c.nombre AS cliente,
+                    CONCAT_WS(' ', v.marca, v.modelo) AS vehiculo,
+                    o.estado,
+                    o.progreso,
+                    o.actualizado_en
+                FROM ordenes_trabajo o
+                JOIN vehiculos_clientes vc
+                    ON vc.id = o.vehiculo_cliente_id
+                JOIN clientes c ON c.id = vc.cliente_id
+                JOIN vehiculos v ON v.id = vc.vehiculo_id
+                ORDER BY o.actualizado_en DESC, o.id DESC
                 LIMIT 10
-            `)
+            `),
+
+            obtenerNotificaciones(req.usuario.id)
         ]);
 
-    const panel = crearPanel(
-        'Panel administrativo',
-        'dashboard',
-        datos.notificaciones
-    );
+    const panel = crearPanel('Panel principal', 'dashboard', notificaciones);
 
     const tarjetas = [
         {
-            titulo: 'Productos activos',
-            valor: datos.productos,
-            icono: '📦',
-            color: 'celeste',
-            descripcion: 'Productos disponibles en el catálogo'
+            titulo: 'Trabajos de hoy',
+            valor: datos.trabajos_hoy,
+            icono: '📋',
+            color: 'naranja',
+            descripcion: 'Órdenes ingresadas hoy'
         },
         {
-            titulo: 'Clientes registrados',
-            valor: datos.clientes,
-            icono: '👥',
-            color: 'violeta',
-            descripcion: 'Cuentas de clientes activas'
-        },
-        {
-            titulo: 'Presupuestos pendientes',
-            valor: datos.pendientes,
-            icono: '⏳',
+            titulo: 'En taller',
+            valor: datos.en_taller,
+            icono: '🔧',
             color: 'amarillo',
-            descripcion: 'Solicitudes pendientes de revisión'
+            descripcion: 'Trabajos pendientes o en proceso'
         },
         {
-            titulo: 'Presupuestos respondidos',
-            valor: datos.respondidos,
+            titulo: 'Asistencia vial',
+            valor: datos.asistencias,
+            icono: '🚚',
+            color: 'azul',
+            descripcion: 'Servicios activos'
+        },
+        {
+            titulo: 'Listos para entregar',
+            valor: datos.listos,
             icono: '✓',
             color: 'verde',
-            descripcion: 'Solicitudes con respuesta registrada'
+            descripcion: 'Trabajos terminados'
+        },
+        {
+            titulo: 'Saldo estimado pendiente de cobro',
+            valor: `$ ${formatoMoneda.format(datos.pendiente_cobro)}`,
+            icono: '💰',
+            color: 'dinero',
+            descripcion: 'Órdenes listas o entregadas, menos pagos registrados'
         }
     ];
 
     res.render('admin/dashboard', {
         panel,
         tarjetas,
-        solicitudes
+        ordenes,
+        estadosOrden
     });
 };
 
-// =====================================
-// GESTIÓN DE PRODUCTOS
-// =====================================
-
 exports.productos = async (req, res) => {
-
-    const notificaciones = await obtenerNotificaciones(
-        req.usuario.id
-    );
+    const notificaciones = await obtenerNotificaciones(req.usuario.id);
 
     const panel = crearPanel(
-        'Gestión de productos',
-        'productos',
-        notificaciones
+        'Repuestos e inventario', 'productos', notificaciones
     );
 
     res.render('admin/productos', { panel });
 };
 
-// =====================================
-// GESTIÓN DE PRESUPUESTOS
-// =====================================
-
 exports.presupuestos = async (req, res) => {
-
-    const notificaciones = await obtenerNotificaciones(
-        req.usuario.id
-    );
+    const notificaciones = await obtenerNotificaciones(req.usuario.id);
 
     const panel = crearPanel(
-        'Gestión de presupuestos',
-        'presupuestos',
-        notificaciones
+        'Gestión de presupuestos', 'presupuestos', notificaciones
     );
 
     res.render('admin/presupuestos', { panel });

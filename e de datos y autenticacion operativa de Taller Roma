@@ -1,0 +1,14 @@
+ backend/config/database.js                |  25 [32m++[m[31m-[m
+ backend/controllers/auth.controller.js    |  54 [32m++[m[31m---[m
+ backend/routes/auth.routes.js             |   4 [32m+[m[31m-[m
+ backend/scripts/crear-admin.js            |  93 [32m+++++++++[m
+ backend/server.js                         |  30 [32m++[m[31m-[m
+ backend/services/auth.service.js          |  51 [32m+[m[31m----[m
+ backend/views/pages/login.ejs             | 170 [32m+++[m[31m-------------[m
+ database/migrations/001_tipo_vehiculo.sql |  19 [31m--[m
+ database/schema.sql                       | 318 [32m+++++++++++++++++++++++++[m[31m-----[m
+ database/seed.sql                         |  10 [32m+[m[31m-[m
+ frontend/js/login.js                      |  34 [32m+[m[31m---[m
+ package-lock.json                         |   9 [32m+[m[31m-[m
+ package.json                              |  13 [32m+[m[31m-[m
+ 13 files changed, 474 insertions(+), 356 deletions(-)

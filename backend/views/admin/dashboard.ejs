@@ -1,15 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Administración | BlackSteel Seller</title>
+    <title>Panel principal | Taller Roma</title>
 
     <link rel="stylesheet" href="/css/pages/dashboard.css">
 </head>
-
 <body class="panel-body">
 
     <%- include('../partials/panel-sidebar') %>
@@ -21,8 +18,11 @@
         <div class="panel-contenido">
 
             <div class="panel-titulo">
-                <h1>Panel administrativo</h1>
-                <p>Bienvenido, <%= usuario.nombre %>. Administrá BlackSteel Seller desde un solo lugar.</p>
+                <h1>Panel principal</h1>
+                <p>
+                    Bienvenido, <%= usuario.nombre %>.
+                    Gestioná todas las operaciones de Taller Roma.
+                </p>
             </div>
 
             <%- include('../partials/panel-stats') %>
@@ -30,74 +30,59 @@
             <section class="panel-seccion">
 
                 <div class="panel-seccion-titulo">
-                    <h2>Últimas solicitudes de presupuesto</h2>
-                    <p>Consultá las solicitudes más recientes de tus clientes.</p>
+                    <h2>Actividad reciente</h2>
+                    <p>Últimas órdenes de trabajo actualizadas.</p>
                 </div>
 
-                <% if (solicitudes.length) { %>
+                <% if (ordenes.length) { %>
 
                     <div class="panel-tabla-contenedor">
-
                         <table class="panel-tabla">
-
                             <thead>
                                 <tr>
-                                    <th>Número</th>
+                                    <th>Orden</th>
                                     <th>Cliente</th>
-                                    <th>Tipo</th>
-                                    <th>Fecha</th>
+                                    <th>Vehículo</th>
                                     <th>Estado</th>
+                                    <th>Progreso</th>
+                                    <th>Actualización</th>
                                 </tr>
                             </thead>
-
                             <tbody>
-
-                                <% solicitudes.forEach(s => { %>
-
+                                <% ordenes.forEach(orden => { %>
                                     <tr>
-                                        <td>#<%= String(s.id).padStart(4, '0') %></td>
-                                        <td><%= s.cliente %></td>
-                                        <td><%= s.tipo %></td>
-                                        <td><%= new Date(s.creado_en).toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }) %></td>
                                         <td>
-                                            <span class="panel-estado <%= s.estado_codigo %>">
-                                                <%= s.estado %>
+                                            #TR-<%= String(orden.id).padStart(4, '0') %>
+                                        </td>
+                                        <td><%= orden.cliente %></td>
+                                        <td><%= orden.vehiculo %></td>
+                                        <td>
+                                            <span class="panel-estado <%= orden.estado %>">
+                                                <%= estadosOrden[orden.estado] || orden.estado %>
                                             </span>
                                         </td>
+                                        <td><%= orden.progreso %>%</td>
+                                        <td>
+                                            <%= new Date(orden.actualizado_en).toLocaleDateString('es') %>
+                                        </td>
                                     </tr>
-
                                 <% }); %>
-
                             </tbody>
-
                         </table>
-
                     </div>
 
                 <% } else { %>
 
                     <div class="panel-vacio">
-                        <span class="panel-vacio-icono">📋</span>
-                        <h3>No hay solicitudes todavía</h3>
-                        <p>Los presupuestos recibidos aparecerán automáticamente en esta sección.</p>
+                        <span class="panel-vacio-icono">🔧</span>
+                        <h3>No hay actividad registrada</h3>
+                        <p>
+                            Las órdenes de trabajo aparecerán automáticamente
+                            en esta sección.
+                        </p>
                     </div>
 
                 <% } %>
-
-            </section>
-
-            <section class="panel-seccion">
-
-                <div class="panel-seccion-titulo">
-                    <h2>Gestión de reparaciones y mantenimientos</h2>
-                    <p>Seguimiento de los servicios asociados a los vehículos de los clientes.</p>
-                </div>
-
-                <div class="panel-vacio">
-                    <span class="panel-vacio-icono">🔧</span>
-                    <h3>Próximamente</h3>
-                    <p>Este módulo se habilitará en una próxima etapa del desarrollo.</p>
-                </div>
 
             </section>
 
@@ -106,5 +91,4 @@
     </main>
 
 </body>
-
 </html>

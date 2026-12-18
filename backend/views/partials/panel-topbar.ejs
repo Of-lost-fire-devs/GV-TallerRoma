@@ -7,16 +7,14 @@
     <div class="panel-cuenta">
 
         <div class="panel-campana"
-             aria-label="<%= panel.notificaciones %> notificaciones sin leer">
+            aria-label="<%= panel.notificaciones %> notificaciones sin leer">
 
             🔔
 
             <% if (panel.notificaciones > 0) { %>
-
                 <span class="panel-contador">
                     <%= panel.notificaciones %>
                 </span>
-
             <% } %>
 
         </div>
@@ -26,13 +24,14 @@
         </span>
 
         <div class="panel-identidad">
-
             <strong><%= usuario.usuario %></strong>
-
             <small>
-                <%= usuario.rol === 'admin' ? 'Administrador' : 'Cliente' %>
+                <%= ({
+                    admin: 'Administrador',
+                    tecnico: 'Técnico',
+                    cliente: 'Cliente'
+                })[usuario.rol] || 'Usuario' %>
             </small>
-
         </div>
 
     </div>
