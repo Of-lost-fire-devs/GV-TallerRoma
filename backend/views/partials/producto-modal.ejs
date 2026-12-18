@@ -1,0 +1,239 @@
+<dialog id="productoModal" class="producto-modal">
+
+    <form id="productoForm">
+
+        <div class="producto-modal-encabezado">
+            <div>
+                <h2 id="productoModalTitulo">Nuevo producto</h2>
+                <p>Completá los datos del repuesto.</p>
+            </div>
+
+            <button type="button" class="producto-cerrar"
+                id="cerrarProductoModal" aria-label="Cerrar">✕</button>
+        </div>
+
+        <input type="hidden" name="id" id="productoId">
+
+        <div class="producto-form-grid">
+
+            <label>
+                Código *
+                <input name="codigo" required maxlength="50"
+                    pattern="[A-Za-z0-9_-]+" placeholder="TR-032">
+            </label>
+
+            <label>
+                Nombre *
+                <input name="nombre" required maxlength="150"
+                    placeholder="Nombre del producto">
+            </label>
+
+            <div class="producto-campo">
+                <label for="productoCategoria">Categoría *</label>
+
+                <div class="producto-select-grupo">
+                    <select name="categoria_id"
+                        id="productoCategoria" required></select>
+
+                    <button type="button" class="producto-btn secundario"
+                        data-clasificacion="categorias"
+                        aria-label="Crear categoría">+</button>
+                </div>
+            </div>
+
+            <div class="producto-campo">
+                <label for="productoMarca">Marca *</label>
+
+                <div class="producto-select-grupo">
+                    <select name="marca_id"
+                        id="productoMarca" required></select>
+
+                    <button type="button" class="producto-btn secundario"
+                        data-clasificacion="marcas"
+                        aria-label="Crear marca">+</button>
+                </div>
+            </div>
+
+            <label>
+                Precio (ARS) *
+                <input type="number" name="precio" required
+                    min="0" max="9999999999.99" step="0.01">
+            </label>
+
+            <label id="productoStockCampo">
+                Stock inicial *
+                <input type="number" name="stock" required
+                    min="0" max="2147483647" step="1" value="0">
+            </label>
+
+            <label class="producto-campo-completo">
+                Descripción
+                <textarea name="descripcion" rows="4"
+                    maxlength="5000"
+                    placeholder="Características del repuesto..."></textarea>
+            </label>
+
+            <div class="producto-campo-completo producto-campo">
+
+    <label for="productoArchivo">Imagen del producto</label>
+
+    <input type="hidden" name="imagen" id="productoImagen">
+
+    <div class="imagen-selector">
+
+        <div class="imagen-preview" id="imagenPreview">
+
+            <span id="imagenPlaceholder">📷</span>
+
+            <img id="imagenVistaPrevia"
+                alt="Vista previa del producto" hidden>
+
+        </div>
+
+        <input type="file" id="productoArchivo"
+            accept="image/jpeg,image/png,image/webp" hidden>
+
+        <div class="imagen-acciones">
+
+            <button type="button"
+                class="producto-btn secundario"
+                id="seleccionarImagen">
+                Seleccionar imagen
+            </button>
+
+            <button type="button"
+                class="producto-btn secundario quitar-imagen"
+                id="quitarImagen" hidden>
+                ✕ Quitar imagen
+            </button>
+
+        </div>
+
+        <small>JPG, PNG o WEBP. Máximo 5 MB.</small>
+
+        <p id="imagenMensaje" class="producto-form-mensaje"
+            role="status" aria-live="polite"></p>
+
+    </div>
+
+</div>
+
+        </div>
+
+        <p id="productoFormMensaje" class="producto-form-mensaje"
+            role="status" aria-live="polite"></p>
+
+        <div class="producto-modal-pie">
+
+            <button type="button" class="producto-btn secundario"
+                id="cancelarProducto">Cancelar</button>
+
+            <button type="submit" class="producto-btn primario"
+                id="guardarProducto">Guardar producto</button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<dialog id="clasificacionModal" class="producto-modal modal-pequeno">
+
+    <form id="clasificacionForm">
+
+        <div class="producto-modal-encabezado">
+            <h2 id="clasificacionTitulo">Nueva categoría</h2>
+
+            <button type="button" class="producto-cerrar"
+                id="cerrarClasificacion" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="producto-form-grid">
+
+            <label class="producto-campo-completo">
+                Nombre *
+                <input name="nombre" required maxlength="100"
+                    autocomplete="off">
+            </label>
+
+        </div>
+
+        <p id="clasificacionMensaje" class="producto-form-mensaje"
+            role="status" aria-live="polite"></p>
+
+        <div class="producto-modal-pie">
+
+            <button type="submit" class="producto-btn primario"
+                id="guardarClasificacion">Guardar</button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<dialog id="stockModal" class="producto-modal modal-pequeno">
+
+    <form id="stockForm">
+
+        <div class="producto-modal-encabezado">
+            <div>
+                <h2>Gestionar stock</h2>
+                <p id="stockProducto"></p>
+            </div>
+
+            <button type="button" class="producto-cerrar"
+                id="cerrarStock" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="stock-actual">
+            <small>Stock actual</small>
+            <strong id="stockActual">0</strong>
+            <small>Unidades disponibles</small>
+        </div>
+
+        <div class="producto-form-grid">
+
+            <label class="producto-campo-completo">
+                Tipo de movimiento
+
+                <select name="tipo" id="stockTipo">
+                    <option value="entrada">+ Entrada de mercadería</option>
+                    <option value="salida">− Salida de mercadería</option>
+                    <option value="correccion">= Corregir stock total</option>
+                </select>
+            </label>
+
+            <label class="producto-campo-completo">
+                <span id="stockCantidadEtiqueta">Cantidad de unidades</span>
+
+                <input type="number" name="cantidad"
+                    id="stockCantidad" min="1"
+                    max="2147483647" step="1"
+                    value="1" required>
+            </label>
+
+        </div>
+
+        <div class="stock-resultado">
+            <span>Stock resultante</span>
+            <strong id="stockResultado">0</strong>
+        </div>
+
+        <p id="stockMensaje" class="producto-form-mensaje"
+            role="status" aria-live="polite"></p>
+
+        <div class="producto-modal-pie">
+
+            <button type="button" class="producto-btn secundario"
+                id="cancelarStock">Cancelar</button>
+
+            <button type="submit" class="producto-btn primario"
+                id="guardarStock">Confirmar movimiento</button>
+
+        </div>
+
+    </form>
+
+</dialog>

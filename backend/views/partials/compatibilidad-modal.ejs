@@ -1,0 +1,158 @@
+<dialog id="compatibilidadModal" class="producto-modal">
+
+    <div class="producto-modal-encabezado">
+        <div>
+            <h2>Compatibilidades</h2>
+            <p id="compatibilidadProducto"></p>
+        </div>
+
+        <button type="button" class="producto-cerrar"
+            id="cerrarCompatibilidad" aria-label="Cerrar">✕</button>
+    </div>
+
+    <form id="compatibilidadForm">
+
+        <div class="compatibilidad-encabezado">
+            <h3>Agregar vehículo compatible</h3>
+
+            <button type="button" class="producto-btn secundario"
+                id="nuevoVehiculo">+ Nuevo vehículo</button>
+        </div>
+
+        <div class="producto-form-grid">
+
+            <label>
+                Marca del vehículo *
+                <select id="compatibilidadMarca" required>
+                    <option value="">Seleccionar marca...</option>
+                </select>
+            </label>
+
+            <label>
+                Modelo *
+                <select name="vehiculo_id"
+                    id="compatibilidadModelo" required disabled>
+                    <option value="">Seleccionar modelo...</option>
+                </select>
+            </label>
+
+            <label>
+                Año desde *
+                <input type="number" name="desde"
+                    id="compatibilidadDesde"
+                    min="1900" max="2100" step="1" required>
+            </label>
+
+            <label>
+                Año hasta *
+                <input type="number" name="hasta"
+                    id="compatibilidadHasta"
+                    min="1900" max="2100" step="1" required>
+            </label>
+
+        </div>
+
+        <p id="compatibilidadMensaje" class="producto-form-mensaje"
+            role="status" aria-live="polite"></p>
+
+        <button type="submit" class="producto-btn primario"
+            id="agregarCompatibilidad">
+            + Agregar compatibilidad
+        </button>
+
+    </form>
+
+    <section class="compatibilidad-listado">
+
+        <div class="compatibilidad-encabezado">
+            <h3>Vehículos compatibles</h3>
+            <span id="compatibilidadCantidad">0 registros</span>
+        </div>
+
+        <div class="compatibilidad-tabla-contenedor">
+
+            <table class="compatibilidad-tabla">
+                <thead>
+                    <tr>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Años</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaCompatibilidades"></tbody>
+            </table>
+
+        </div>
+
+        <div class="panel-vacio" id="compatibilidadVacia" hidden>
+            <div class="panel-vacio-icono">🚗</div>
+            <h3>Sin compatibilidades</h3>
+            <p>Agregá los vehículos compatibles con este producto.</p>
+        </div>
+
+    </section>
+
+    <div class="producto-modal-pie">
+        <button type="button" class="producto-btn secundario"
+            id="finalizarCompatibilidad">Cerrar</button>
+    </div>
+
+</dialog>
+
+
+<dialog id="vehiculoModal" class="producto-modal modal-pequeno">
+
+    <form id="vehiculoForm">
+
+        <div class="producto-modal-encabezado">
+            <div>
+                <h2>Nuevo vehículo</h2>
+                <p>Registrá el tipo, marca y modelo.</p>
+            </div>
+
+            <button type="button" class="producto-cerrar"
+                id="cerrarVehiculo" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="producto-form-grid">
+
+            <label class="producto-campo-completo">
+                Tipo de vehículo *
+                <select name="tipo" required>
+                    <option value="">Seleccionar tipo...</option>
+                    <option value="auto">Auto</option>
+                    <option value="moto">Moto</option>
+                    <option value="camioneta">Camioneta</option>
+                    <option value="camion">Camión</option>
+                    <option value="utilitario">Utilitario</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </label>
+
+            <label class="producto-campo-completo">
+                Marca *
+                <input name="marca" maxlength="100"
+                    placeholder="Ej: Honda" required>
+            </label>
+
+            <label class="producto-campo-completo">
+                Modelo *
+                <input name="modelo" maxlength="100"
+                    placeholder="Ej: Wave 110" required>
+            </label>
+
+        </div>
+
+        <p id="vehiculoMensaje" class="producto-form-mensaje"
+            role="status" aria-live="polite"></p>
+
+        <div class="producto-modal-pie">
+            <button type="submit" class="producto-btn primario"
+                id="guardarVehiculo">Guardar vehículo</button>
+        </div>
+
+    </form>
+
+</dialog>

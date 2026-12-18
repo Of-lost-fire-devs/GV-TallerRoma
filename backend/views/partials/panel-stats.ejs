@@ -1,0 +1,29 @@
+<section class="panel-estadisticas">
+
+    <% tarjetas.forEach(tarjeta => { %>
+
+        <article class="panel-stat <%= tarjeta.color %>">
+
+            <div class="panel-stat-encabezado">
+
+                <span><%= tarjeta.titulo %></span>
+
+                <span class="panel-stat-icono">
+                    <%= tarjeta.icono %>
+                </span>
+
+            </div>
+
+            <strong><%= tarjeta.valor %></strong>
+
+            <% if (tarjeta.descripcion) { %>
+
+                <small><%= tarjeta.descripcion %></small>
+
+            <% } %>
+
+        </article>
+
+    <% }); %>
+
+</section>

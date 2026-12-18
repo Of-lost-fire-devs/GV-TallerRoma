@@ -1,0 +1,238 @@
+
+/* =====================================
+   BLACKSTEEL SELLER - LOGIN TRANSPARENTE
+===================================== */
+
+.login-section {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 45px 20px;
+
+    background:
+        linear-gradient(
+            rgba(15, 23, 42, 0.25),
+            rgba(15, 23, 42, 0.35)
+        ),
+        url("/imgs/login-fondo.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* PANEL TRANSPARENTE */
+
+.login-container {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    padding: 55px 50px;
+
+    background: rgba(255, 255, 255, 0.13);
+
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 22px;
+
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.20);
+}
+
+/* BOTÓN X PARA VOLVER AL INICIO */
+
+.cerrar-login {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(5, 15, 25, 0.55);
+    color: #00e5ed;
+
+    font-size: 48px;
+    font-weight: 300;
+    line-height: 1;
+    text-decoration: none;
+
+    border-radius: 0 20px 0 18px;
+
+    transition: 0.3s ease;
+}
+
+.cerrar-login:hover {
+    background: #00dce8;
+    color: #0f172a;
+}
+
+/* TÍTULOS */
+
+.form-contenedor h2 {
+    color: #00e5ed;
+    font-size: 36px;
+    text-align: center;
+    margin-bottom: 35px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.login-descripcion {
+    color: #ffffff;
+    text-align: center;
+    font-size: 14px;
+    margin-top: -20px;
+    margin-bottom: 30px;
+}
+
+/* CAMPOS */
+
+.input-contenedor {
+    margin-bottom: 35px;
+}
+
+.input-contenedor label {
+    display: block;
+    color: #ffffff;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.input-contenedor input {
+    width: 100%;
+    padding: 12px 5px;
+
+    background: rgba(255, 255, 255, 0.04);
+    border: none;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.65);
+    border-radius: 0;
+
+    color: #ffffff;
+    font-size: 16px;
+    font-family: inherit;
+
+    transition: 0.3s ease;
+}
+
+.input-contenedor input:focus {
+    outline: none;
+    border-bottom-color: #00e5ed;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.input-contenedor input::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+/* RECORDAR Y RECUPERAR */
+
+.aviso-recordar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin: 20px 0 30px;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.aviso-recordar label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.aviso-recordar input[type="checkbox"] {
+    accent-color: #00e5ed;
+    cursor: pointer;
+}
+
+/* BOTÓN PRINCIPAL */
+
+.boton-inicio {
+    width: 100%;
+    padding: 15px;
+
+    background: rgba(5, 10, 18, 0.85);
+    color: #00e5ed;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9px;
+
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: 0.3s ease;
+}
+
+.boton-inicio:hover {
+    background: #00dce8;
+    color: #0f172a;
+    transform: translateY(-2px);
+}
+
+/* ENLACES */
+
+.registro {
+    margin-top: 35px;
+    text-align: center;
+}
+
+.registro p {
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.link-formulario {
+    background: none;
+    border: none;
+    padding: 0;
+
+    color: #00e5ed;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.link-formulario:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* FORMULARIOS OCULTOS */
+
+.form-contenedor[hidden] {
+    display: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 550px) {
+    .login-container {
+        padding: 45px 25px 35px;
+    }
+
+    .form-contenedor h2 {
+        font-size: 28px;
+    }
+
+    .cerrar-login {
+        width: 48px;
+        height: 48px;
+        font-size: 40px;
+    }
+
+    .aviso-recordar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

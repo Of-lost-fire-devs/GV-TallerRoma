@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token" content="<%= csrf %>">
+
+    <title>Presupuestos | BlackSteel Seller</title>
+
+    <link rel="stylesheet" href="/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/css/pages/admin-presupuestos.css">
+
+    <script src="/js/admin-presupuestos.js" defer></script>
+</head>
+
+<body class="panel-body">
+
+    <%- include('../partials/panel-sidebar', { panel }) %>
+
+    <main class="panel-main">
+
+        <%- include('../partials/panel-topbar', { panel }) %>
+
+        <div class="presupuestos-contenido">
+
+            <section class="presupuestos-encabezado">
+                <h1>Gestión de presupuestos</h1>
+                <p>Administrá las solicitudes de tus clientes.</p>
+            </section>
+
+            <section class="presupuestos-estadisticas">
+
+                <article class="presupuesto-stat">
+                    <span>Total de solicitudes</span>
+                    <strong id="statTotal">—</strong>
+                </article>
+
+                <article class="presupuesto-stat amarillo">
+                    <span>Pendientes</span>
+                    <strong id="statPendientes">—</strong>
+                </article>
+
+                <article class="presupuesto-stat violeta">
+                    <span>En revisión</span>
+                    <strong id="statRevision">—</strong>
+                </article>
+
+                <article class="presupuesto-stat verde">
+                    <span>Respondidos</span>
+                    <strong id="statRespondidos">—</strong>
+                </article>
+
+                <article class="presupuesto-stat verde">
+                    <span>Listos</span>
+                    <strong id="statListos">—</strong>
+                </article>
+
+                <article class="presupuesto-stat">
+                    <span>Finalizados</span>
+                    <strong id="statFinalizados">—</strong>
+                </article>
+
+            </section>
+
+            <section class="presupuestos-panel">
+
+                <div class="presupuestos-filtros">
+
+                    <label>
+                        Buscar solicitud
+
+                        <input type="search"
+                            id="buscarPresupuesto"
+                            placeholder="Cliente, correo o número...">
+                    </label>
+
+                    <label>
+                        Tipo de cliente
+
+                        <select id="filtroCliente">
+                            <option value="">Todos</option>
+                            <option value="registrado">Registrados</option>
+                            <option value="invitado">Invitados</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Estado
+
+                        <select id="filtroEstado">
+                            <option value="">Todos</option>
+                        </select>
+                    </label>
+
+                    <button type="button"
+                        id="limpiarFiltros"
+                        class="presupuesto-btn">
+                        Limpiar filtros
+                    </button>
+
+                </div>
+
+                <h2>Últimas solicitudes de presupuesto</h2>
+
+                <div class="presupuestos-tabla-contenedor">
+
+                    <table class="presupuestos-tabla">
+
+                        <thead>
+                            <tr>
+                                <th>Solicitud</th>
+                                <th>Cliente</th>
+                                <th>Tipo</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaPresupuestos"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div id="presupuestosVacio"
+                    class="presupuestos-vacio"
+                    hidden>
+
+                    <p>No se encontraron solicitudes.</p>
+
+                </div>
+
+                <p id="presupuestosMensaje" role="status">
+                    Cargando solicitudes...
+                </p>
+
+                <div class="presupuestos-pie">
+
+                    <span id="presupuestosCantidad"></span>
+
+                    <div class="presupuestos-paginacion">
+
+                        <button type="button"
+                            class="presupuesto-btn"
+                            id="paginaAnterior"
+                            disabled>
+                            ‹
+                        </button>
+
+                        <span id="paginaActual">1 / 1</span>
+
+                        <button type="button"
+                            class="presupuesto-btn"
+                            id="paginaSiguiente"
+                            disabled>
+                            ›
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <%- include('../partials/presupuesto-modal') %>
+
+</body>
+
+</html>

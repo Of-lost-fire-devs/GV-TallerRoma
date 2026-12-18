@@ -1,0 +1,23 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Archivos privados
+*.backup
+*.dump
+
+# Imagenes cargadas
+frontend/imgs/productos/*
+frontend/imgs/reparaciones/*
+
+# Registros
+*.log
+logs/
+
+# Archivos temporales
+.DS_Store
+Thumbs.db

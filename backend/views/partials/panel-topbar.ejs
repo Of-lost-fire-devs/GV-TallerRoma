@@ -1,0 +1,40 @@
+<header class="panel-topbar">
+
+    <div class="panel-topbar-titulo">
+        <span><%= panel.titulo %></span>
+    </div>
+
+    <div class="panel-cuenta">
+
+        <div class="panel-campana"
+             aria-label="<%= panel.notificaciones %> notificaciones sin leer">
+
+            🔔
+
+            <% if (panel.notificaciones > 0) { %>
+
+                <span class="panel-contador">
+                    <%= panel.notificaciones %>
+                </span>
+
+            <% } %>
+
+        </div>
+
+        <span class="panel-avatar">
+            <%= usuario.nombre.charAt(0).toUpperCase() %>
+        </span>
+
+        <div class="panel-identidad">
+
+            <strong><%= usuario.usuario %></strong>
+
+            <small>
+                <%= usuario.rol === 'admin' ? 'Administrador' : 'Cliente' %>
+            </small>
+
+        </div>
+
+    </div>
+
+</header>

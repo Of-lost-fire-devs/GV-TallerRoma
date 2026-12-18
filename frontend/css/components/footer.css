@@ -1,0 +1,34 @@
+
+/* ==========================================
+   FOOTER - BLACKSTEEL SELLER
+========================================== */
+
+.footer {
+    background: linear-gradient(
+        135deg,
+        var(--color-primary),
+        var(--color-secondary)
+    );
+
+    color: var(--color-white);
+    padding: 35px 20px;
+    text-align: center;
+    border-top: 3px solid var(--color-accent);
+}
+
+.footer-content h3 {
+    color: var(--color-white);
+    margin-bottom: 12px;
+}
+
+.footer-content p {
+    color: #cbd5e1;
+    margin-bottom: 10px;
+}
+
+.footer-content .copyright {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 20px;
+    margin-bottom: 0;
+}

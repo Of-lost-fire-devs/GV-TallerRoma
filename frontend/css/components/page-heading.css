@@ -1,0 +1,31 @@
+/* ENCABEZADO DE PÁGINAS INTERNAS */
+
+.page-heading {
+    background: linear-gradient(120deg, #111827, #164e63);
+    color: var(--color-white);
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.page-heading-content {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.page-heading-content h2 {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.page-heading-content p {
+    color: #cbd5e1;
+    font-size: 16px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .page-heading-content h2 {
+        font-size: 29px;
+    }
+}

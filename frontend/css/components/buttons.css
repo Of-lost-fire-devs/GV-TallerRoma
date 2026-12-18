@@ -1,0 +1,121 @@
+
+/* ==========================================
+   BOTONES GENERALES
+========================================== */
+
+.cta-button {
+    display: inline-block;
+    padding: 13px 30px;
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 7px;
+    transition: all 0.3s ease;
+}
+
+.cta-button:hover {
+    background-color: var(--color-accent-hover);
+    color: var(--color-white);
+    transform: translateY(-3px);
+}
+
+/* BOTONES DEL CATÁLOGO */
+
+.limpiar-button,
+.producto-button {
+    border: none;
+    background: var(--color-primary);
+    color: var(--color-white);
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.limpiar-button:hover,
+.producto-button:hover {
+    background: var(--color-accent-hover);
+}
+
+.producto-button {
+    width: 100%;
+}
+
+/* SELECCIÓN DE PRODUCTOS */
+
+.seleccionar-producto {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-primary);
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.seleccionar-producto:hover,
+.seleccionar-producto.seleccionado {
+    background: var(--color-accent);
+    color: var(--color-white);
+}
+
+/* BOTÓN DESHABILITADO */
+
+#irPresupuesto:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* CERRAR MODAL */
+
+.cerrar-modal {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    border: none;
+    background: none;
+    font-size: 30px;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.cerrar-modal:hover {
+    color: var(--color-accent-hover);
+}
+
+/* CONTROLES DE CANTIDAD */
+
+.cantidad-controles button {
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 6px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.cantidad-controles button:hover {
+    background: var(--color-accent-hover);
+}
+
+/* ELIMINAR PRODUCTO */
+
+.eliminar-producto {
+    border: none;
+    background: #dc2626;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.eliminar-producto:hover {
+    background: #b91c1c;
+}

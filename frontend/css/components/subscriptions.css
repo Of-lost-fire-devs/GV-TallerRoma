@@ -1,0 +1,254 @@
+
+/* ==========================================
+   BLACKSTEEL SELLER - SUSCRIPCIONES
+========================================== */
+
+.suscripciones-page {
+    position: relative;
+    overflow: hidden;
+    padding: 85px 8%;
+    background:
+        radial-gradient(ellipse at 10% 15%, rgba(56, 189, 248, .17), transparent 35%),
+        radial-gradient(ellipse at 90% 85%, rgba(14, 165, 233, .13), transparent 35%),
+        linear-gradient(135deg, #0f172a, #172b43 55%, #0f172a);
+}
+
+/* Título */
+
+.suscripciones-heading {
+    position: relative;
+    text-align: center;
+    max-width: 750px;
+    margin: 0 auto 55px;
+    animation: aparecer 0.8s ease both;
+}
+
+.suscripciones-heading h2 {
+    color: #ffffff;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+.suscripciones-heading p {
+    color: #cbd5e1;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+/* Distribución de las tarjetas */
+
+.suscripciones-lista {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    max-width: 1150px;
+    margin: 0 auto;
+}
+
+/* Tarjetas */
+
+.suscripcion-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 35px 30px;
+    min-height: 340px;
+    background: linear-gradient(145deg, #ffffff, #eaf3fa);
+    border: 1px solid rgba(125, 211, 252, .5);
+    border-radius: 18px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, .22);
+    animation: aparecer 0.8s ease both;
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+.suscripcion-card:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.suscripcion-card:nth-child(3) {
+    animation-delay: .3s;
+}
+
+/* Detalle luminoso superior */
+
+.suscripcion-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #7dd3fc);
+}
+
+.suscripcion-card:hover {
+    transform: translateY(-10px);
+    border-color: #38bdf8;
+    box-shadow: 0 22px 45px rgba(56, 189, 248, .2);
+}
+
+/* Textos */
+
+.suscripcion-card h3 {
+    color: #0f172a;
+    font-size: 1.55rem;
+    margin: 5px 0 15px;
+}
+
+.suscripcion-card p {
+    color: #64748b;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.suscripcion-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 28px;
+}
+
+.suscripcion-card li {
+    color: #334155;
+    padding: 11px 0;
+    border-bottom: 1px solid #dbe5ee;
+}
+
+.suscripcion-card li::before {
+    content: "✓";
+    color: #0284c7;
+    font-weight: 800;
+    margin-right: 10px;
+}
+
+/* Botones */
+
+.suscripcion-card .btn-primary,
+.suscripcion-card .cta-button {
+    display: block;
+    margin-top: auto;
+    padding: 13px 18px;
+    text-align: center;
+    text-decoration: none;
+    color: #ffffff;
+    background: linear-gradient(110deg, #0369a1, #0ea5e9);
+    border: none;
+    border-radius: 9px;
+    font-weight: 700;
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        background .25s ease;
+}
+
+.suscripcion-card .btn-primary:hover,
+.suscripcion-card .cta-button:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(110deg, #0284c7, #38bdf8);
+    box-shadow: 0 8px 20px rgba(14, 165, 233, .3);
+}
+
+/* Plan Premium: tarjeta horizontal */
+
+.suscripcion-card:nth-child(3) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+    align-items: center;
+    min-height: 230px;
+    padding: 35px 40px;
+    background: linear-gradient(120deg, #e0f2fe, #ffffff 65%);
+}
+
+.suscripcion-card:nth-child(3) h3 {
+    grid-column: 1;
+    align-self: end;
+    font-size: 1.8rem;
+}
+
+.suscripcion-card:nth-child(3) p {
+    grid-column: 1;
+    margin-bottom: 0;
+}
+
+.suscripcion-card:nth-child(3) ul {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0;
+}
+
+.suscripcion-card:nth-child(3) a {
+    grid-column: 1 / -1;
+    margin-top: 25px;
+}
+
+/* Animación de entrada */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Tablets */
+
+@media (max-width: 850px) {
+    .suscripciones-page {
+        padding: 65px 5%;
+    }
+
+    .suscripcion-card {
+        padding: 28px 22px;
+    }
+}
+
+/* Celulares */
+
+@media (max-width: 600px) {
+    .suscripciones-lista {
+        grid-template-columns: 1fr;
+    }
+
+    .suscripcion-card:nth-child(3) {
+        grid-column: auto;
+        display: flex;
+        min-height: 340px;
+        padding: 28px 22px;
+    }
+
+    .suscripcion-card:nth-child(3) ul {
+        margin-bottom: 28px;
+    }
+
+    .suscripcion-card:nth-child(3) a {
+        margin-top: auto;
+    }
+}
+
+/* Accesibilidad: reducir movimiento si está configurado */
+
+@media (prefers-reduced-motion: reduce) {
+    .suscripcion-card,
+    .suscripciones-heading {
+        animation: none;
+        transition: none;
+    }
+
+    .suscripcion-card:hover,
+    .suscripcion-card .btn-primary:hover,
+    .suscripcion-card .cta-button:hover {
+        transform: none;
+    }
+}

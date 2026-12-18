@@ -1,0 +1,303 @@
+<dialog id="presupuestoModal" class="presupuesto-modal" aria-labelledby="detalleTitulo">
+
+    <!-- ENCABEZADO -->
+
+    <div class="presupuesto-modal-encabezado">
+        <div>
+            <h2 id="detalleTitulo">Detalle del presupuesto</h2>
+            <p>Información de la solicitud</p>
+        </div>
+
+        <button type="button" id="cerrarPresupuesto"
+            class="presupuesto-modal-cerrar" aria-label="Cerrar detalle">
+            &times;
+        </button>
+    </div>
+
+    <p id="detalleMensaje" role="status"></p>
+
+    <div id="detalleContenido" hidden>
+
+        <!-- INFORMACIÓN DEL CLIENTE -->
+
+        <section class="presupuesto-detalle-seccion">
+            <div class="presupuesto-detalle-encabezado">
+                <h3>Información del cliente</h3>
+                <span id="detalleEstado" class="presupuesto-estado"></span>
+            </div>
+
+            <div class="presupuesto-detalle-grid">
+                <div>
+                    <span>Nombre del cliente</span>
+                    <strong id="detalleCliente"></strong>
+                </div>
+                <div>
+                    <span>Tipo de cliente</span>
+                    <strong id="detalleTipo"></strong>
+                </div>
+                <div>
+                    <span>Usuario</span>
+                    <strong id="detalleUsuario"></strong>
+                </div>
+                <div>
+                    <span>Correo electrónico</span>
+                    <strong id="detalleEmail"></strong>
+                </div>
+                <div>
+                    <span>Teléfono</span>
+                    <strong id="detalleTelefono"></strong>
+                </div>
+                <div>
+                    <span>Fecha de solicitud</span>
+                    <strong id="detalleFecha"></strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCTOS SOLICITADOS -->
+
+        <section class="presupuesto-detalle-seccion">
+            <h3>Productos solicitados</h3>
+
+            <div id="detalleProductos" class="presupuesto-detalle-productos"></div>
+
+            <div class="presupuesto-detalle-total">
+                <div>
+                    <span>Productos solicitados</span>
+                    <strong id="detalleCantidad">0</strong>
+                </div>
+                <div>
+                    <span>Total solicitado</span>
+                    <strong id="detalleTotal">$0</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- REVISIÓN ADMINISTRATIVA -->
+
+        <section id="revisionContenido" class="presupuesto-detalle-seccion" hidden>
+            <h3>Revisión administrativa</h3>
+
+            <p class="presupuesto-revision-ayuda">
+                Confirmá las cantidades disponibles y los precios
+                que se ofrecerán al cliente.
+            </p>
+
+            <form id="revisionForm">
+                <div id="revisionProductos" class="presupuesto-detalle-productos"></div>
+
+                <div class="presupuesto-detalle-total">
+                    <div>
+                        <span>Unidades confirmadas</span>
+                        <strong id="revisionCantidad">0</strong>
+                    </div>
+                    <div>
+                        <span>Total confirmado</span>
+                        <strong id="revisionTotal">$0,00</strong>
+                    </div>
+                </div>
+
+                <p id="revisionDisponibilidad" role="status"></p>
+                <p id="revisionMensaje" role="status"></p>
+            </form>
+        </section>
+
+        <!-- OBSERVACIONES DEL CLIENTE -->
+
+        <section class="presupuesto-detalle-seccion">
+            <h3>Observaciones del cliente</h3>
+            <p id="detalleObservaciones" class="presupuesto-observaciones"></p>
+        </section>
+
+        <!-- RESPUESTA ADMINISTRATIVA -->
+
+        <section id="respuestaContenido" class="presupuesto-detalle-seccion" hidden>
+            <h3>Respuesta administrativa</h3>
+
+            <p class="presupuesto-respuesta-ayuda">
+                Revisá las cantidades y los precios confirmados
+                antes de registrar la respuesta al cliente.
+            </p>
+
+            <div class="presupuesto-detalle-grid">
+                <div>
+                    <span>Destinatario</span>
+                    <strong id="respuestaDestinatario"></strong>
+                </div>
+                <div>
+                    <span>Canal de comunicación previsto</span>
+                    <strong id="respuestaCanal"></strong>
+                </div>
+            </div>
+
+            <div id="respuestaProductos" class="presupuesto-detalle-productos"></div>
+
+            <div class="presupuesto-detalle-total">
+                <div>
+                    <span>Unidades confirmadas</span>
+                    <strong id="respuestaCantidad">0</strong>
+                </div>
+                <div>
+                    <span>Total confirmado</span>
+                    <strong id="respuestaTotal">$0,00</strong>
+                </div>
+            </div>
+
+            <p id="respuestaDisponibilidad" role="status"></p>
+
+            <form id="respuestaForm">
+                <div class="presupuesto-respuesta-campo">
+                    <label for="respuestaTexto">Mensaje de respuesta</label>
+
+                    <textarea id="respuestaTexto" name="mensaje"
+                        rows="5" maxlength="2000"
+                        placeholder="Escribí la respuesta para el cliente..."
+                        aria-describedby="respuestaContador"
+                        required></textarea>
+
+                    <span id="respuestaContador" class="presupuesto-respuesta-contador">
+                        0 / 2000 caracteres
+                    </span>
+                </div>
+
+                <p class="presupuesto-respuesta-aviso">
+                    Al registrar la respuesta, el presupuesto cambiará al estado
+                    Respondido. El registro no reserva ni descuenta existencias
+                    y todavía no envía correos ni notificaciones.
+                </p>
+
+                <p id="respuestaMensaje" role="status"></p>
+            </form>
+        </section>
+
+        <!-- RESPUESTA REGISTRADA -->
+
+        <section id="respuestaRegistrada" class="presupuesto-detalle-seccion" hidden>
+            <div class="presupuesto-detalle-encabezado">
+                <h3>Respuesta registrada</h3>
+                <span class="presupuesto-respuesta-etiqueta">Respondido</span>
+            </div>
+
+            <div class="presupuesto-detalle-grid">
+                <div>
+                    <span>Administrador responsable</span>
+                    <strong id="respuestaResponsable"></strong>
+                </div>
+                <div>
+                    <span>Fecha de respuesta</span>
+                    <strong id="respuestaFecha"></strong>
+                </div>
+            </div>
+
+            <p id="respuestaMensajeRegistrado" class="presupuesto-observaciones"></p>
+        </section>
+
+        <!-- GESTIÓN DE ESTADOS -->
+
+        <section id="estadoContenido" class="presupuesto-detalle-seccion" hidden>
+            <h3 id="estadoTitulo">Gestión del presupuesto</h3>
+
+            <p id="estadoDescripcion" class="presupuesto-estado-descripcion"></p>
+
+            <div class="presupuesto-detalle-grid">
+                <div>
+                    <span>Estado actual</span>
+                    <strong id="estadoActual"></strong>
+                </div>
+                <div>
+                    <span>Nuevo estado</span>
+                    <strong id="estadoNuevo"></strong>
+                </div>
+            </div>
+
+            <p id="estadoDisponibilidad" role="status"></p>
+
+            <form id="estadoForm">
+                <p id="estadoAviso" class="presupuesto-estado-aviso"></p>
+                <p id="estadoMensaje" role="status"></p>
+            </form>
+        </section>
+
+        <!-- HISTORIAL DE ESTADOS -->
+
+        <section class="presupuesto-detalle-seccion">
+            <h3>Historial de estados</h3>
+            <div id="detalleHistorial" class="presupuesto-historial"></div>
+        </section>
+
+    </div>
+
+    <!-- ACCIONES DEL MODAL -->
+
+    <div class="presupuesto-modal-pie">
+
+        <button type="button" id="finalizarDetalle" class="presupuesto-btn">
+            Cerrar
+        </button>
+
+        <!-- ACCIONES ADMINISTRATIVAS -->
+
+        <button type="button" id="revisarPresupuesto"
+            class="presupuesto-btn presupuesto-btn-primario" disabled>
+            Revisar presupuesto
+        </button>
+
+        <button type="button" id="responderPresupuesto"
+            class="presupuesto-btn presupuesto-btn-responder" disabled hidden>
+            Responder presupuesto
+        </button>
+
+        <button type="button" id="marcarListo"
+            class="presupuesto-btn presupuesto-btn-listo" disabled hidden>
+            Marcar como listo
+        </button>
+
+        <button type="button" id="finalizarPresupuesto"
+            class="presupuesto-btn presupuesto-btn-finalizar" disabled hidden>
+            Finalizar presupuesto
+        </button>
+
+        <button type="button" id="cancelarPresupuesto"
+            class="presupuesto-btn presupuesto-btn-peligro" disabled hidden>
+            Cancelar presupuesto
+        </button>
+
+        <!-- ACCIONES DE REVISIÓN -->
+
+        <button type="button" id="cancelarRevision"
+            class="presupuesto-btn" hidden>
+            Cancelar revisión
+        </button>
+
+        <button type="submit" id="guardarRevision" form="revisionForm"
+            class="presupuesto-btn presupuesto-btn-primario" hidden>
+            Guardar revisión
+        </button>
+
+        <!-- ACCIONES DE RESPUESTA -->
+
+        <button type="button" id="cancelarRespuesta"
+            class="presupuesto-btn" hidden>
+            Cancelar respuesta
+        </button>
+
+        <button type="submit" id="guardarRespuesta" form="respuestaForm"
+            class="presupuesto-btn presupuesto-btn-responder" disabled hidden>
+            Registrar respuesta
+        </button>
+
+        <!-- ACCIONES DE CAMBIO DE ESTADO -->
+
+        <button type="button" id="cancelarEstado"
+            class="presupuesto-btn" hidden>
+            Volver
+        </button>
+
+        <button type="submit" id="guardarEstado" form="estadoForm"
+            class="presupuesto-btn presupuesto-btn-estado" disabled hidden>
+            Confirmar estado
+        </button>
+
+    </div>
+
+</dialog>
