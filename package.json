@@ -1,15 +1,14 @@
 {
-  "name": "gventas",
-  "version": "1.0.0",
+  "name": "taller-roma",
+  "version": "0.0.0",
+  "description": "Sistema integral de gestion de Taller Roma",
+  "private": true,
   "main": "backend/server.js",
+  "type": "commonjs",
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon --exec node backend/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "connect-pg-simple": "^10.0.0",

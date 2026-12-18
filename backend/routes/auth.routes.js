@@ -9,10 +9,8 @@ const limite = rateLimit({
     message: 'Demasiados intentos. Volvé a intentar en 15 minutos.'
 });
 
-router.get(['/login', '/registro'], auth.mostrar);
-
+router.get('/login', auth.mostrar);
 router.post('/login', limite, validarCSRF, auth.login);
-router.post('/registro', limite, validarCSRF, auth.registrar);
 router.post('/logout', validarCSRF, auth.logout);
 
 module.exports = router;
