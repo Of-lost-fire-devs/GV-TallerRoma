@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </td>
             <td>
                 <span class="presupuesto-tipo ${registrado ? 'registrado' : 'invitado'}">
-                    ${registrado ? 'Registrado' : 'Invitado'}
+                    ${registrado ? 'Registrado' : p.tipo_cliente === 'taller' ? 'Cliente del taller' : 'Invitado'}
                 </span>
             </td>
             <td>${escapar(formatearFecha(p.creado_en))}</td>
@@ -740,7 +740,7 @@ document.addEventListener('DOMContentLoaded', () => {
             registrado ? p.usuario || p.cliente : p.cliente || 'No informado');
 
         texto('respuestaCanal',
-            registrado ? 'Notificación interna' : p.email || 'Correo no informado');
+            'Registro interno (no se envía automáticamente)');
 
         renderizarColeccion('respuestaProductos', productos, crearProductoDetalle);
 
@@ -979,7 +979,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const campos = {
                 detalleCliente: p.cliente || 'No informado',
-                detalleTipo: p.tipo_cliente === 'registrado' ? 'Registrado' : 'Invitado',
+                detalleTipo: p.tipo_cliente === 'registrado' ? 'Registrado' : p.tipo_cliente === 'taller' ? 'Cliente del taller' : 'Invitado',
                 detalleUsuario: p.usuario || 'No registrado',
                 detalleEmail: p.email || 'No informado',
                 detalleTelefono: p.telefono || 'No informado',

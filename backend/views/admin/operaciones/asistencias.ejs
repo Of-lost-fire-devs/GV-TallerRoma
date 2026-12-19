@@ -1,0 +1,36 @@
+<section class="panel-seccion">
+    <h2>Registrar asistencia</h2>
+    <p>Registro interno. No despacha una grúa ni envía avisos externos. Se vincula la suscripción vigente si existe, sin prometer cobertura.</p>
+    <form method="post" action="/admin/asistencias" class="op-form">
+        <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <label>Vehículo <select name="vehiculo_cliente_id" required><option value="">Elegir</option>
+            <% datos.vehiculos.forEach(v=>{ %><option value="<%= v.id %>"><%= v.etiqueta %></option><% }); %></select></label>
+        <label>Técnico <select name="tecnico_id"><option value="">Sin asignar</option>
+            <% datos.tecnicos.forEach(t=>{ %><option value="<%= t.id %>"><%= t.etiqueta %></option><% }); %></select></label>
+        <label>Tipo <select name="tipo"><% datos.tiposAsistencia.forEach(t=>{ %><option><%= t %></option><% }); %></select></label>
+        <label>Ubicación <input name="ubicacion" required maxlength="250"></label>
+        <label>Destino <input name="destino" maxlength="250"></label>
+        <label>Distancia (km) <input name="distancia_km" type="number" step="0.01" min="0"></label>
+        <label>Costo asentado <input name="costo" type="number" step="0.01" min="0" value="0"></label>
+        <label>Descripción <textarea name="descripcion" maxlength="2000"></textarea></label>
+        <button <%= datos.vehiculos.length ? '' : 'disabled' %>>Registrar asistencia</button>
+    </form>
+</section>
+<section class="panel-seccion"><h2>Asistencias recientes</h2>
+    <% if (!datos.asistencias.length) { %><p>Todavía no hay asistencias.</p><% } %>
+    <% datos.asistencias.forEach(a=>{ %><article class="op-fila">
+        <strong>#<%= a.id %> · <%= a.vehiculo %> · <%= a.tipo %> · <%= a.estado.replaceAll('_',' ') %></strong>
+        <p><%= a.ubicacion %><%= a.destino ? ' → '+a.destino : '' %> · Técnico: <%= a.tecnico || 'Sin asignar' %></p>
+        <p><%= a.descripcion || '' %> · <%= a.suscripcion_id ? 'Suscripción #'+a.suscripcion_id : 'Sin suscripción vigente al ingreso' %> · $ <%= a.costo %></p>
+        <% if (datos.pasosAsistencia[a.estado]?.length) { %>
+        <form method="post" action="/admin/asistencias/<%= a.id %>/asignar" class="op-form">
+            <input name="_csrf" type="hidden" value="<%= csrf %>">
+            <label>Cambiar técnico <select name="tecnico_id"><option value="">Sin asignar</option>
+                <% datos.tecnicos.forEach(t=>{ %><option value="<%= t.id %>" <%= t.id===a.tecnico_id?'selected':'' %>><%= t.etiqueta %></option><% }); %>
+            </select></label><button>Guardar asignación</button>
+        </form><form method="post" action="/admin/asistencias/<%= a.id %>/estado" class="op-acciones">
+            <input name="_csrf" type="hidden" value="<%= csrf %>">
+            <% datos.pasosAsistencia[a.estado].forEach(e=>{ %><button name="estado" value="<%= e %>"><%= e.replaceAll('_',' ') %></button><% }); %>
+        </form><% } %>
+    </article><% }); %>
+</section>

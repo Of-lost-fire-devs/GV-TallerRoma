@@ -1,0 +1,29 @@
+<section class="panel-seccion">
+    <h2>Nueva suscripción</h2>
+    <p>Se guarda pendiente con el precio actual del plan. La activación no cobra automáticamente.</p>
+    <form method="post" action="/admin/suscripciones" class="op-form">
+        <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <label>Vehículo <select name="vehiculo_cliente_id" required><option value="">Elegir</option>
+            <% datos.vehiculos.forEach(v=>{ %><option value="<%= v.id %>"><%= v.etiqueta %></option><% }); %></select></label>
+        <label>Plan activo <select name="plan_id" required><option value="">Elegir</option>
+            <% datos.planes.forEach(p=>{ %><option value="<%= p.id %>"><%= p.nombre %> · $ <%= p.precio_mensual %></option><% }); %></select></label>
+        <label>Inicio <input name="fecha_inicio" type="date" required></label>
+        <label>Vencimiento (inclusive) <input name="fecha_vencimiento" type="date" required></label>
+        <button <%= datos.vehiculos.length && datos.planes.length ? '' : 'disabled' %>>Registrar</button>
+    </form>
+</section>
+<section class="panel-seccion"><h2>Suscripciones recientes</h2>
+    <% if (!datos.suscripciones.length) { %><p>Todavía no hay suscripciones.</p><% } %>
+    <% datos.suscripciones.forEach(s=>{ %><article class="op-fila">
+        <strong>#<%= s.id %> · <%= s.vehiculo %> · <%= s.plan %></strong>
+        <p><%= s.estado_visible %> · $ <%= s.precio_mensual %> ·
+        <%= s.inicio_iso ? s.inicio_iso.split('-').reverse().join('/') : '—' %> a
+        <%= s.fin_iso ? s.fin_iso.split('-').reverse().join('/') : '—' %></p>
+        <% if (['pendiente','activa'].includes(s.estado) && s.estado_visible!=='vencida') { %>
+        <form method="post" action="/admin/suscripciones/<%= s.id %>/estado" class="op-acciones">
+            <input name="_csrf" type="hidden" value="<%= csrf %>">
+            <% if (s.estado==='pendiente') { %><button name="estado" value="activa">Activar</button><% } %>
+            <button name="estado" value="cancelada" class="op-secundario">Cancelar suscripción</button>
+        </form><% } %>
+    </article><% }); %>
+</section>

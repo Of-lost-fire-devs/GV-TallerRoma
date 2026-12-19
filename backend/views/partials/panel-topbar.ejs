@@ -6,7 +6,7 @@
 
     <div class="panel-cuenta">
 
-        <div class="panel-campana"
+        <a href="<%= panel.notificacionesUrl || '/admin/notificaciones' %>" class="panel-campana"
             aria-label="<%= panel.notificaciones %> notificaciones sin leer">
 
             🔔
@@ -17,7 +17,7 @@
                 </span>
             <% } %>
 
-        </div>
+        </a>
 
         <span class="panel-avatar">
             <%= usuario.nombre.charAt(0).toUpperCase() %>

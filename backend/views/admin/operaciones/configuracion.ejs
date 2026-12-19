@@ -1,0 +1,22 @@
+<section class="panel-seccion">
+    <h2>Alta de técnico</h2>
+    <p>Un técnico solo ve sus órdenes y asistencias asignadas. No puede acceder al panel de administración.</p>
+    <form method="post" action="/admin/configuracion/tecnicos" class="op-form">
+        <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <label>Nombre <input name="nombre" maxlength="100" required></label>
+        <label>Usuario <input name="usuario" minlength="3" maxlength="50" required></label>
+        <label>Correo <input type="email" name="email" maxlength="254" required></label>
+        <label>Contraseña inicial <input type="password" name="password" minlength="12" autocomplete="new-password" required></label>
+        <button>Crear técnico</button>
+    </form>
+</section>
+<section class="panel-seccion"><h2>Técnicos</h2>
+    <% if (!datos.tecnicos.length) { %><p>Todavía no hay técnicos.</p><% } %>
+    <% datos.tecnicos.forEach(t=>{ %><article class="op-fila"><strong><%= t.nombre %> · <%= t.usuario %></strong>
+        <p><%= t.email %> · <%= t.activo ? 'Activo' : 'Inactivo' %></p>
+        <form method="post" action="/admin/configuracion/tecnicos/<%= t.id %>" class="op-acciones">
+            <input name="_csrf" type="hidden" value="<%= csrf %>">
+            <button name="activo" value="<%= !t.activo %>"><%= t.activo?'Desactivar':'Reactivar' %></button>
+        </form>
+    </article><% }); %>
+</section>

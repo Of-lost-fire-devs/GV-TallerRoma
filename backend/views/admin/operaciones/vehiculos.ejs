@@ -1,0 +1,28 @@
+<section class="panel-seccion">
+    <h2>Catálogo de modelos</h2>
+    <p>Estos modelos se pueden asociar a vehículos de clientes y a repuestos compatibles.</p>
+    <form method="post" action="/admin/vehiculos" class="op-form">
+        <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <label>Marca <input name="marca" required maxlength="100"></label>
+        <label>Modelo <input name="modelo" required maxlength="100"></label>
+        <label>Tipo <select name="tipo" required><% datos.tiposVehiculo.forEach(t=>{ %><option><%= t %></option><% }); %></select></label>
+        <button>Agregar modelo</button>
+    </form>
+</section>
+<section class="panel-seccion">
+    <h2>Modelos registrados</h2>
+    <% if (!datos.modelos.length) { %><p>Todavía no hay modelos.</p><% } %>
+    <% datos.modelos.forEach(v=>{ %><details class="op-fila">
+        <summary><%= v.marca %> <%= v.modelo %> · <%= v.tipo || 'Sin clasificar' %></summary>
+        <form method="post" action="/admin/vehiculos/<%= v.id %>" class="op-form">
+            <input name="_csrf" type="hidden" value="<%= csrf %>">
+            <label>Marca <input name="marca" required maxlength="100" value="<%= v.marca %>"></label>
+            <label>Modelo <input name="modelo" required maxlength="100" value="<%= v.modelo %>"></label>
+            <label>Tipo <select name="tipo" required>
+                <option value="">Elegir tipo</option>
+                <% datos.tiposVehiculo.forEach(t=>{ %><option <%= v.tipo===t ? 'selected' : '' %>><%= t %></option><% }); %>
+            </select></label>
+            <button>Guardar modelo</button>
+        </form>
+    </details><% }); %>
+</section>

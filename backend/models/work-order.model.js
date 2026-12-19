@@ -270,8 +270,16 @@ exports.crear = (datos, usuarioId) =>
             'Orden de trabajo registrada.'
         );
 
+        if (orden.tecnico_id) await notificarAsignacion(conexion, orden);
         return orden;
     });
+
+async function notificarAsignacion(conexion, orden) {
+    await conexion.query(
+        'INSERT INTO notificaciones(usuario_id,orden_id,titulo,mensaje) VALUES($1,$2,$3,$4)',
+        [orden.tecnico_id, orden.id, 'Orden asignada', `Se te asignó la orden TR-${orden.id}.`]
+    );
+}
 
 
 // ACTUALIZACION DE REPARACIONES
@@ -323,6 +331,8 @@ exports.actualizar = (id, datos, usuarioId) =>
             'Información de reparación actualizada.'
         );
 
+        if (orden.tecnico_id && orden.tecnico_id !== anterior.tecnico_id)
+            await notificarAsignacion(conexion, orden);
         return orden;
     });
 

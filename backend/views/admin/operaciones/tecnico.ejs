@@ -1,0 +1,29 @@
+<section class="panel-seccion"><h2>Órdenes asignadas</h2>
+    <% if (!datos.ordenes.length) { %><p>No hay órdenes asignadas.</p><% } %>
+    <% datos.ordenes.forEach(o=>{ %><details class="op-fila">
+        <summary>TR-<%= o.id %> · <%= o.vehiculo %> · <%= o.patente || 'Sin patente' %> · <%= o.estado.replaceAll('_',' ') %></summary>
+        <p><%= o.motivo %> · <%= o.progreso %>%</p>
+        <% if (!['listo','entregado','cancelado'].includes(o.estado)) { %>
+            <form method="post" action="/tecnico/ordenes/<%= o.id %>" class="op-form">
+                <input name="_csrf" type="hidden" value="<%= csrf %>">
+                <label>Diagnóstico <textarea name="diagnostico" maxlength="5000"><%= o.diagnostico || '' %></textarea></label>
+                <label>Trabajo realizado <textarea name="trabajo_realizado" maxlength="5000"><%= o.trabajo_realizado || '' %></textarea></label>
+                <label>Avance (%) <input type="number" name="progreso" min="0" max="99" required value="<%= o.progreso %>"></label>
+                <button>Guardar avance</button>
+            </form>
+        <% } else { %><p><%= o.trabajo_realizado || 'Sin detalle.' %></p><% } %>
+    </details><% }); %>
+</section>
+<section class="panel-seccion"><h2>Asistencias asignadas</h2>
+    <% if (!datos.asistencias.length) { %><p>No hay asistencias asignadas.</p><% } %>
+    <% datos.asistencias.forEach(a=>{ %><article class="op-fila">
+        <strong>#<%= a.id %> · <%= a.tipo %> · <%= a.estado.replaceAll('_',' ') %></strong>
+        <p><%= a.ubicacion %><%= a.destino ? ' → '+a.destino : '' %> · <%= a.descripcion || '' %></p>
+        <% const pasos=(datos.pasosAsistencia[a.estado]||[]).filter(e=>e!=='cancelado'); if (pasos.length) { %>
+        <form method="post" action="/tecnico/asistencias/<%= a.id %>" class="op-acciones">
+            <input name="_csrf" type="hidden" value="<%= csrf %>">
+            <% pasos.forEach(e=>{ %><button name="estado" value="<%= e %>"><%= e.replaceAll('_',' ') %></button><% }); %>
+        </form><% } %>
+    </article><% }); %>
+</section>
+<%- include('notificaciones') %>

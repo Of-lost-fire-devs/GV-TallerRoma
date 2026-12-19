@@ -1,0 +1,27 @@
+<% const campos = (p)=>{ %>
+    <label>Nombre <input name="nombre" required maxlength="100" value="<%= p.nombre || '' %>"></label>
+    <label>Precio mensual <input name="precio_mensual" type="number" step="0.01" min="0" required value="<%= p.precio_mensual ?? '' %>"></label>
+    <label>Cobertura (km, opcional) <input name="cobertura_km" type="number" min="0" value="<%= p.cobertura_km ?? '' %>"></label>
+    <label>Descripción <textarea name="descripcion" maxlength="2000"><%= p.descripcion || '' %></textarea></label>
+    <label>Beneficios <textarea name="beneficios" maxlength="4000"><%= p.beneficios || '' %></textarea></label>
+<% }; %>
+<section class="panel-seccion">
+    <h2>Nuevo plan</h2>
+    <form method="post" action="/admin/planes" class="op-form">
+        <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <% campos({}); %><button>Crear plan</button>
+    </form>
+</section>
+<section class="panel-seccion"><h2>Planes registrados</h2>
+    <% if (!datos.planes.length) { %><p>Todavía no hay planes.</p><% } %>
+    <% datos.planes.forEach(p=>{ %><details class="op-fila">
+        <summary><%= p.nombre %> · $ <%= p.precio_mensual %> · <%= p.activo ? 'Activo' : 'Inactivo' %></summary>
+        <form method="post" action="/admin/planes/<%= p.id %>" class="op-form">
+            <input name="_csrf" type="hidden" value="<%= csrf %>">
+            <% campos(p); %>
+            <label>Estado <select name="activo"><option value="true" <%= p.activo?'selected':'' %>>Activo</option>
+                <option value="false" <%= !p.activo?'selected':'' %>>Inactivo</option></select></label>
+            <button>Guardar plan</button>
+        </form>
+    </details><% }); %>
+</section>

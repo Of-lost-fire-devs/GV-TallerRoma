@@ -33,7 +33,7 @@ async function iniciar() {
     origin = `http://${host}:${puertoApp}`;
     child = spawn(process.execPath, ['backend/server.js'], {
         env: { ...process.env, DB_HOST: host, DB_PORT: String(port), DB_USER: user,
-            DB_NAME: database, DB_PASSWORD: password, PORT: String(puertoApp), HOST: host,
+            DB_NAME: database, DB_PASSWORD: password, DB_SSL:'false', DB_SSL_CA_FILE:'', PORT: String(puertoApp), HOST: host,
             SESSION_SECRET: secret, NODE_ENV: 'production', TRUST_PROXY: 'loopback',
             STORAGE_DIR: almacenamiento },
         stdio: 'inherit'
@@ -72,10 +72,34 @@ async function main() {
  assert.ok(vacia, 'Usá una base local sin tablas, creada solo para esta prueba.');
  await db.query(fs.readFileSync('database/schema.sql','utf8'));
  await db.query(fs.readFileSync('database/seed.sql','utf8'));
+ const migracion=fs.readFileSync('database/migrations/001_operaciones_taller.sql','utf8');
+ await db.query('DROP INDEX pagos_operacion_idx; ALTER TABLE pagos DROP COLUMN operacion_id, DROP COLUMN anulado_en, DROP COLUMN anulado_por, DROP COLUMN motivo_anulacion');
+ await db.query(migracion);
+ await db.query(migracion);
+ console.log('OK: migración de pagos aplicada y repetible');
  await db.query("insert into usuarios(nombre,usuario,email,password_hash,rol) values('Admin ficticio','demo_admin','demo@example.invalid',$1,'admin')",[await bcrypt.hash('ficticio-no-usar-2026',10)]);
  await iniciar();
- let r=await req('/login');assert.equal(r.status,200);csrf=(await r.text()).match(/name="_csrf" value="([^"]+)/)[1];
- r=await req('/login',{method:'POST',body:new URLSearchParams({_csrf:csrf,identificador:'demo_admin',password:'ficticio-no-usar-2026'})});assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/admin');
+ let r;
+ async function login(identificador,password,destino) {
+     cookie=undefined;
+     const pagina=await req('/login');
+     assert.equal(pagina.status,200);
+     const token=(await pagina.text()).match(/name="_csrf" value="([^"]+)/)[1];
+     const envio=await req('/login',{method:'POST',body:new URLSearchParams({_csrf:token,identificador,password})});
+     assert.equal(envio.status,302);
+     assert.equal(envio.headers.get('location'),destino);
+ }
+ async function form(ruta,datos,expected=303) {
+     const datosForm=new URLSearchParams({_csrf:csrf});
+     for (const [key,value] of Object.entries(datos)) {
+         for(const v of [value].flat()) datosForm.append(key,v);
+     }
+     const re=await req(ruta,{method:'POST',body:datosForm});
+     const html=await re.text();
+     assert.equal(re.status,expected,ruta+' '+html.slice(0,1200));
+     return html;
+ }
+ await login('demo_admin','ficticio-no-usar-2026','/admin');
  for(const p of ['/admin','/admin/productos','/admin/presupuestos','/admin/clientes','/admin/ordenes']){r=await req(p);assert.equal(r.status,200,p);const h=await r.text();if(p==='/admin/ordenes')csrf=h.match(/name="csrf-token" content="([^"]+)/)[1];}
  console.log('OK: login de admin y cinco pantallas administrativas');
  const c=await api('/clientes','POST',{tipo:'particular',nombre:'Cliente ficticio'},201);
@@ -149,6 +173,91 @@ async function main() {
  const historial = await db.query("SELECT tipo, cantidad FROM movimientos_stock WHERE orden_id=$1 ORDER BY id",[o2.id]);
  assert.deepEqual(historial.rows,[{tipo:'salida',cantidad:1},{tipo:'devolucion',cantidad:1}]);
  console.log('OK: cancelación sin reposición automática y devolución posterior trazable, una sola vez');
+ // Aprobar los flujos de cada módulo por las mismas rutas de los formularios.
+ for(const vista of ['vehiculos','pagos','planes','suscripciones','asistencias','configuracion','notificaciones','presupuestos/nuevo','movimientos'])
+     assert.equal((await req('/admin/'+vista)).status,200,vista);
+ await form('/admin/vehiculos',{marca:'Demo',modelo:'Tractor local',tipo:'tractor'});
+ const tractor=(await db.query("SELECT id FROM vehiculos WHERE modelo='Tractor local'")).rows[0].id;
+ await form('/admin/vehiculos/'+tractor,{marca:'Demo',modelo:'Excavadora local',tipo:'excavadora'});
+ assert.match(await (await req('/admin/vehiculos')).text(),/Excavadora local/);
+ const cobro={orden_id:o.id,monto:'10.50',metodo:'efectivo',operacion_id:randomUUID()};
+ await form('/admin/pagos',cobro);
+ await form('/admin/pagos',cobro);
+ await form('/admin/pagos',{...cobro,monto:'50',operacion_id:randomUUID()},409);
+ const {rows:[saldo]}=await db.query('SELECT count(*)::int n,SUM(monto)::text total FROM pagos WHERE orden_id=$1',[o.id]);
+ assert.deepEqual(saldo,{n:1,total:'10.50'});
+ const pago=(await db.query('SELECT id FROM pagos WHERE orden_id=$1',[o.id])).rows[0].id;
+ await form('/admin/pagos/'+pago+'/anular',{motivo:'Registro de prueba corregido'});
+ await form('/admin/pagos/'+pago+'/anular',{motivo:'Reintento'},409);
+ await form('/admin/pagos',{...cobro,monto:'40',operacion_id:randomUUID()});
+ const neto=(await db.query('SELECT SUM(monto)::text AS total FROM pagos WHERE orden_id=$1 AND anulado_en IS NULL',[o.id])).rows[0].total;
+ assert.equal(neto,'40.00');
+
+ await form('/admin/planes',{nombre:'Plan demo',precio_mensual:'18.25',cobertura_km:'25'});
+ const plan=(await db.query("SELECT id FROM planes WHERE nombre='Plan demo'")).rows[0].id;
+ const sus={vehiculo_cliente_id:v.id,plan_id:plan,fecha_inicio:'2020-01-01',fecha_vencimiento:'2099-12-31'};
+ await form('/admin/suscripciones',sus);
+ const susId=(await db.query('SELECT max(id) AS id FROM suscripciones')).rows[0].id;
+ await form('/admin/suscripciones/'+susId+'/estado',{estado:'activa'});
+ await form('/admin/suscripciones',sus);
+ const sus2=(await db.query('SELECT max(id) AS id FROM suscripciones')).rows[0].id;
+ await form('/admin/suscripciones/'+sus2+'/estado',{estado:'activa'},409);
+ await form('/admin/planes/'+plan,{nombre:'Plan demo',precio_mensual:25,activo:'true'});
+ const precio=(await db.query('SELECT precio_mensual FROM suscripciones WHERE id=$1',[susId])).rows[0].precio_mensual;
+ assert.equal(precio,'18.25');
+ await form('/admin/configuracion/tecnicos',{nombre:'Técnico ficticio',usuario:'tech_demo',email:'tech@example.invalid',password:'clave-ficticia-tec-2026'});
+ const tecnico=(await db.query("SELECT id FROM usuarios WHERE usuario='tech_demo'")).rows[0].id;
+ const asignada=await api('/ordenes','POST',{...base,tecnico_id:tecnico},201);
+ await form('/admin/asistencias',{vehiculo_cliente_id:v.id,tipo:'grua',ubicacion:'Lugar ficticio'});
+ const asistencia=(await db.query('SELECT id,suscripcion_id FROM asistencias ORDER BY id DESC LIMIT 1')).rows[0];
+ assert.equal(asistencia.suscripcion_id,susId);
+ await form('/admin/asistencias/'+asistencia.id+'/asignar',{tecnico_id:tecnico});
+ await form('/admin/presupuestos/nuevo',{cliente_id:c.id,orden_id:asignada.id,codigo:['DEMO-1',''],cantidad:['1','']});
+ const presupuesto=(await db.query('SELECT id,cliente_id,orden_id FROM presupuestos ORDER BY id DESC LIMIT 1')).rows[0];
+ assert.equal(presupuesto.cliente_id,c.id);
+ assert.equal(presupuesto.orden_id,asignada.id);
+ const detalle=await api('/presupuestos/'+presupuesto.id);
+ assert.equal(detalle.presupuesto.tipo_cliente,'taller');
+ assert.equal(detalle.presupuesto.cliente,'Cliente ficticio');
+ await api('/presupuestos/'+presupuesto.id+'/revision','PATCH',{productos:[{producto_id:prod.id,cantidad_confirmada:1,precio_confirmado:'12.00'}]});
+ await api('/presupuestos/'+presupuesto.id+'/respuesta','POST',{mensaje:'Solo registro interno.'},201);
+ await api('/presupuestos/'+presupuesto.id+'/estado','PATCH',{estado:'listo'});
+ await api('/presupuestos/'+presupuesto.id+'/estado','PATCH',{estado:'finalizado'});
+ assert.equal(await stock(),4);
+ await api('/inventario/'+prod.id,'POST',{tipo:'entrada',cantidad:1});
+ await api('/inventario/'+prod.id,'PUT',{cantidad:4,stock_visto:4},409);
+ assert.equal(await stock(),5);
+ await api('/inventario/'+prod.id,'PUT',{cantidad:4,stock_visto:5});
+ assert.equal(await stock(),4);
+ assert.match(await (await req('/admin/movimientos?producto='+prod.id)).text(),/Repuesto editado/);
+ for (const vista of ['pagos','planes','suscripciones','asistencias','configuracion','presupuestos/nuevo'])
+     assert.equal((await req('/admin/'+vista)).status,200,vista);
+ console.log('OK: modelos, cobro idempotente, planes, vigencia, asistencia y presupuesto interno de punta a punta');
+
+ const adminCookie=cookie, adminCsrf=csrf;
+ await login('tech_demo','clave-ficticia-tec-2026','/tecnico');
+ const techPagina=await req('/tecnico');
+ assert.equal(techPagina.status,200);
+ const techHtml=await techPagina.text();
+ csrf=techHtml.match(/name="_csrf" value="([^"]+)/)[1];
+ assert.match(techHtml,new RegExp('TR-'+asignada.id));
+ assert.doesNotMatch(techHtml,new RegExp('TR-'+o.id+' ·'));
+ assert.equal((await req('/admin/pagos')).status,403);
+ await form('/tecnico/ordenes/'+o.id,{progreso:20},404);
+ await form('/tecnico/ordenes/'+asignada.id,{progreso:35,diagnostico:'Diagnóstico de prueba'});
+ assert.equal((await db.query('SELECT progreso FROM ordenes_trabajo WHERE id=$1',[asignada.id])).rows[0].progreso,35);
+ for(const estado of ['en_camino','en_servicio','finalizado'])
+     await form('/tecnico/asistencias/'+asistencia.id,{estado});
+ const aviso=(await db.query('SELECT id FROM notificaciones WHERE usuario_id=$1 ORDER BY id LIMIT 1',[tecnico])).rows[0];
+ await form('/tecnico/notificaciones/'+aviso.id+'/leer',{});
+ assert.equal((await db.query('SELECT leida FROM notificaciones WHERE id=$1',[aviso.id])).rows[0].leida,true);
+ const techCookie=cookie;
+ cookie=adminCookie; csrf=adminCsrf;
+ await form('/admin/configuracion/tecnicos/'+tecnico,{activo:'false'});
+ cookie=techCookie;
+ assert.equal((await req('/tecnico')).status,302);
+ cookie=adminCookie;
+ console.log('OK: técnico solo opera sus asignaciones, recibe avisos y pierde acceso al desactivarlo');
  r=await req('/logout',{method:'POST',body:new URLSearchParams({_csrf:csrf})});assert.equal(r.status,302);
  r = await req(fotoPrivada);
  assert.equal(r.status,302);

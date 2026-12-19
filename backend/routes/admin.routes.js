@@ -15,6 +15,7 @@ const { requerirSesion, requerirAdmin, validarCSRF } = require('../middlewares/a
 const router = express.Router();
 
 router.use(requerirSesion, requerirAdmin);
+router.use(require('./operations.routes'));
 
 // PÁGINAS ADMINISTRATIVAS
 

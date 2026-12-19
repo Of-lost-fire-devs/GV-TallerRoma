@@ -11,8 +11,8 @@ const iniciarSesion = (req, id) => new Promise((resolve, reject) => {
 });
 
 exports.mostrar = (req, res) => {
-    if (req.usuario?.rol === 'admin')
-        return res.redirect('/admin');
+    if (req.usuario?.rol === 'admin') return res.redirect('/admin');
+    if (req.usuario?.rol === 'tecnico') return res.redirect('/tecnico');
 
     res.render('pages/login', {
         vista: 'login',
@@ -25,11 +25,11 @@ exports.login = async (req, res) => {
         const id = await Auth.autenticar(req.body);
         const usuario = await User.buscarPorId(id);
 
-        if (!usuario || usuario.rol !== 'admin')
+        if (!usuario || !['admin','tecnico'].includes(usuario.rol))
             throw Object.assign(new Error('Acceso no autorizado.'), { status: 403 });
 
         await iniciarSesion(req, id);
-        res.redirect('/admin');
+        res.redirect(usuario.rol === 'admin' ? '/admin' : '/tecnico');
     } catch (error) {
         const status = error.status || 500;
 

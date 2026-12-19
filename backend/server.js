@@ -52,6 +52,7 @@ app.use(cargarUsuario);
 app.get('/', (req, res) => res.redirect('/login'));
 
 app.use('/admin', adminRoutes);
+app.use('/tecnico', require('./routes/technician.routes'));
 app.use('/', authRoutes);
 
 async function iniciarServidor() {

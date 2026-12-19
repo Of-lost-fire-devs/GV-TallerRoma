@@ -1,0 +1,18 @@
+<section class="panel-seccion">
+    <h2>Últimos 200 movimientos</h2>
+    <form method="get" action="/admin/movimientos" class="op-form">
+        <label>Repuesto <select name="producto"><option value="">Todos</option>
+            <% datos.productos.forEach(p=>{ %><option value="<%= p.id %>" <%= String(p.id)===datos.producto?'selected':'' %>>
+                <%= p.codigo %> · <%= p.nombre %>
+            </option><% }); %></select></label><button>Filtrar</button>
+    </form>
+    <% if (!datos.movimientos.length) { %><p>No hay movimientos en este filtro.</p><% } %>
+    <div class="panel-tabla-contenedor"><table class="panel-tabla">
+        <thead><tr><th>Repuesto</th><th>Movimiento</th><th>Anterior / nuevo</th><th>Orden</th><th>Motivo</th><th>Registró</th><th>Fecha</th></tr></thead>
+        <tbody><% datos.movimientos.forEach(m=>{ %><tr><td><%= m.codigo %> · <%= m.nombre %></td>
+            <td><%= m.tipo %> · <%= m.cantidad %></td><td><%= m.stock_anterior %> → <%= m.stock_nuevo %></td>
+            <td><%= m.orden_id ? 'TR-'+m.orden_id : '—' %></td><td><%= m.motivo %></td>
+            <td><%= m.responsable || '—' %></td><td><%= new Date(m.creado_en).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'}) %></td>
+        </tr><% }); %></tbody>
+    </table></div>
+</section>

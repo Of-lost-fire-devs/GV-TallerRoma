@@ -9,7 +9,7 @@
 
     <meta name="csrf-token" content="<%= csrf %>">
 
-    <title>Presupuestos | BlackSteel Seller</title>
+    <title>Presupuestos | Taller Roma</title>
 
     <link rel="stylesheet" href="/css/pages/dashboard.css">
     <link rel="stylesheet" href="/css/pages/admin-presupuestos.css">
@@ -30,6 +30,7 @@
             <section class="presupuestos-encabezado">
                 <h1>Gestión de presupuestos</h1>
                 <p>Administrá las solicitudes de tus clientes.</p>
+                <a class="presupuesto-btn" href="/admin/presupuestos/nuevo">Nuevo presupuesto interno</a>
             </section>
 
             <section class="presupuestos-estadisticas">
@@ -83,6 +84,7 @@
 
                         <select id="filtroCliente">
                             <option value="">Todos</option>
+                            <option value="taller">Cliente del taller</option>
                             <option value="registrado">Registrados</option>
                             <option value="invitado">Invitados</option>
                         </select>

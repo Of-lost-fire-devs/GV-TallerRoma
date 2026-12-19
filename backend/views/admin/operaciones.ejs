@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= panel.titulo %> | Taller Roma</title>
+    <link rel="stylesheet" href="/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/css/pages/operaciones.css">
+    <% if (modulo==='nuevo') { %><script src="/js/presupuesto-nuevo.js" defer></script><% } %>
+</head>
+<body class="panel-body">
+<%- include('../partials/panel-sidebar') %>
+<main class="panel-main">
+    <%- include('../partials/panel-topbar') %>
+    <div class="panel-contenido operaciones">
+        <div class="panel-titulo"><h1><%= panel.titulo %></h1></div>
+        <% if (error) { %><p class="op-aviso error" role="alert"><%= error %></p><% }
+           else if (guardado) { %><p class="op-aviso" role="status">Cambios guardados.</p><% } %>
+        <%- include('operaciones/' + modulo) %>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<section class="panel-seccion">
+    <h2>Registrar un cobro ya recibido</h2>
+    <p>No procesa tarjetas, transferencias ni cobros en línea. El saldo se calcula sobre el costo estimado de la orden.</p>
+    <form method="post" action="/admin/pagos" class="op-form">
+        <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <input name="operacion_id" type="hidden" value="<%= operacion %>">
+        <label>Orden con saldo <select name="orden_id" required>
+            <option value="">Elegir orden</option>
+            <% datos.ordenes.filter(o=>Number(o.saldo)>0).forEach(o=>{ %>
+                <option value="<%= o.id %>">TR-<%= o.id %> · <%= o.cliente %> · Saldo $ <%= o.saldo %></option>
+            <% }); %>
+        </select></label>
+        <label>Monto <input name="monto" type="number" step="0.01" min="0.01" required></label>
+        <label>Método <select name="metodo"><% datos.metodos.forEach(m=>{ %><option><%= m %></option><% }); %></select></label>
+        <label>Referencia <input name="referencia" maxlength="150"></label>
+        <label>Observación <input name="observaciones" maxlength="2000"></label>
+        <button <%= datos.ordenes.some(o=>Number(o.saldo)>0) ? '' : 'disabled' %>>Registrar</button>
+    </form>
+</section>
+<section class="panel-seccion">
+    <h2>Últimos 200 cobros registrados</h2>
+    <% if (!datos.pagos.length) { %><p>Todavía no hay cobros registrados.</p><% } %>
+    <div class="panel-tabla-contenedor"><table class="panel-tabla">
+        <thead><tr><th>Orden</th><th>Monto</th><th>Método</th><th>Referencia</th><th>Registró</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody><% datos.pagos.forEach(p=>{ %><tr><td>TR-<%= p.orden_id %></td><td>$ <%= p.monto %></td>
+            <td><%= p.metodo %></td><td><%= p.referencia || '—' %></td><td><%= p.responsable %></td>
+            <td><%= new Date(p.creado_en).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'}) %></td>
+            <td><% if (p.anulado_en) { %>Anulado · <%= p.motivo_anulacion %><% } else { %>
+                <details><summary>Corregir registro</summary>
+                    <form method="post" action="/admin/pagos/<%= p.id %>/anular" class="op-acciones">
+                        <input name="_csrf" type="hidden" value="<%= csrf %>">
+                        <label>Motivo <input name="motivo" required maxlength="250"></label>
+                        <button>Anular registro (sin reembolso)</button>
+                    </form>
+                </details>
+            <% } %></td></tr><% }); %></tbody>
+    </table></div>
+</section>

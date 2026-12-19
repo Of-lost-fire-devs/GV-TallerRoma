@@ -743,6 +743,7 @@ formStock.addEventListener('submit', async evento => {
 
     const metodo =
         datos.tipo === 'correccion' ? 'PUT' : 'POST';
+    if (metodo === 'PUT') datos.stock_visto = productoStock.stock;
 
     if (datos.tipo === 'correccion' && !window.confirm(
         `¿Establecer el stock total en ${datos.cantidad} unidades?`

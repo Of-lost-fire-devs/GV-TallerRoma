@@ -203,13 +203,16 @@ exports.ajustarStock = async (id, cantidad, usuarioId, motivo) => {
 
 // CORRECCIÓN DIRECTA DE EXISTENCIAS
 
-exports.establecerStock = async (id, cantidad, usuarioId, motivo) => {
+exports.establecerStock = async (id, cantidad, usuarioId, motivo, stockVisto) => {
     return modificarStock(
         id,
         usuarioId,
         'ajuste',
         motivo,
-        () => cantidad
+        stock => {
+            if (stock !== stockVisto) error('El stock cambió. Cerrá y volvé a abrir el ajuste antes de confirmar.', 409);
+            return cantidad;
+        }
     );
 };
 

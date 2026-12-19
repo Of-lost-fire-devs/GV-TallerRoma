@@ -1,0 +1,28 @@
+<section class="panel-seccion">
+    <h2>Registrar presupuesto de repuestos</h2>
+    <p>Se registra como pendiente para revisar. No reserva stock ni se envía al cliente.</p>
+    <form method="post" action="/admin/presupuestos/nuevo" class="op-form">
+        <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <label>Cliente <select id="clientePresupuesto" name="cliente_id" required><option value="">Elegir</option>
+            <% datos.clientes.forEach(c=>{ %><option value="<%= c.id %>"><%= c.nombre %></option><% }); %></select></label>
+        <label>Orden vinculada (opcional) <select id="ordenPresupuesto" name="orden_id"><option value="">Sin vincular</option>
+            <% datos.ordenes.forEach(o=>{ %><option value="<%= o.id %>" data-cliente="<%= o.cliente_id %>">TR-<%= o.id %> · <%= o.cliente %></option><% }); %>
+        </select></label>
+        <label>Observaciones <textarea name="mensaje" maxlength="2000"></textarea></label>
+        <fieldset class="op-lineas"><legend>Repuestos</legend>
+            <% const linea=(obligatoria)=>{ %><div class="op-renglon">
+                <label>Repuesto <select name="codigo" <%= obligatoria?'required':'' %>>
+                    <option value="">Elegir</option>
+                    <% datos.productos.forEach(p=>{ %><option value="<%= p.codigo %>"><%= p.codigo %> · <%= p.nombre %> (<%= p.stock %>)</option><% }); %>
+                </select></label>
+                <label>Cantidad <input name="cantidad" type="number" min="1" value="<%= obligatoria ? 1 : '' %>" <%= obligatoria ? 'required' : '' %>></label>
+                <% if (!obligatoria) { %><button type="button" class="op-secundario" data-quitar>Quitar</button><% } %>
+            </div><% }; %>
+            <div id="renglones"><% linea(true); %></div>
+            <template id="renglonNuevo"><% linea(false); %></template>
+            <button type="button" id="anadirRenglon" class="op-secundario">Agregar otro repuesto</button>
+        </fieldset>
+        <button <%= datos.clientes.length && datos.productos.length?'':'disabled' %>>Registrar presupuesto</button>
+        <a href="/admin/presupuestos">Volver</a>
+    </form>
+</section>

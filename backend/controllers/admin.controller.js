@@ -4,14 +4,14 @@ const menuAdmin = [
     { id: 'dashboard', nombre: 'Panel principal', icono: '▦', url: '/admin' },
     { id: 'ordenes', nombre: 'Órdenes de trabajo', icono: '🔧', url: '/admin/ordenes'},
     { id: 'clientes', nombre: 'Clientes y vehículos', icono: '👥', url: '/admin/clientes'},
-    { id: 'vehiculos', nombre: 'Vehículos y maquinaria', icono: '🚜' },
+    { id: 'vehiculos', nombre: 'Vehículos y maquinaria', icono: '🚜', url: '/admin/vehiculos' },
     { id: 'productos', nombre: 'Repuestos e inventario', icono: '📦', url: '/admin/productos' },
     { id: 'presupuestos', nombre: 'Presupuestos', icono: '📋', url: '/admin/presupuestos' },
-    { id: 'pagos', nombre: 'Cobros y pagos', icono: '💰' },
-    { id: 'asistencias', nombre: 'Asistencia vial', icono: '🚚' },
-    { id: 'planes', nombre: 'Club Auxilio', icono: '🛡' },
-    { id: 'suscripciones', nombre: 'Suscripciones', icono: '📅' },
-    { id: 'configuracion', nombre: 'Configuración', icono: '⚙' }
+    { id: 'pagos', nombre: 'Cobros y pagos', icono: '💰', url: '/admin/pagos' },
+    { id: 'asistencias', nombre: 'Asistencia vial', icono: '🚚', url: '/admin/asistencias' },
+    { id: 'planes', nombre: 'Club Auxilio', icono: '🛡', url: '/admin/planes' },
+    { id: 'suscripciones', nombre: 'Suscripciones', icono: '📅', url: '/admin/suscripciones' },
+    { id: 'configuracion', nombre: 'Configuración', icono: '⚙', url: '/admin/configuracion' }
 ];
 
 const estadosOrden = {
@@ -82,6 +82,7 @@ exports.dashboard = async (req, res) => {
                     LEFT JOIN (
                         SELECT orden_id, SUM(monto) AS total
                         FROM pagos
+                        WHERE anulado_en IS NULL
                         GROUP BY orden_id
                     ) p ON p.orden_id = o.id
                     WHERE o.estado IN ('listo', 'entregado')) AS pendiente_cobro
@@ -211,3 +212,4 @@ exports.ordenes = async (req, res, next) => {
         next(error);
     }
 };
+exports.panel = async (titulo, activo, usuarioId) => crearPanel(titulo, activo, await obtenerNotificaciones(usuarioId));

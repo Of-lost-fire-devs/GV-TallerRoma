@@ -1,0 +1,10 @@
+<section class="panel-seccion" id="avisos">
+    <h2>Avisos internos</h2>
+    <% if (!datos.notificaciones.length) { %><p>No tenés avisos.</p><% } %>
+    <% datos.notificaciones.forEach(n=>{ %><article class="op-fila">
+        <strong><%= n.titulo %><%= n.leida ? '' : ' · Nuevo' %></strong><p><%= n.mensaje %></p>
+        <% if (!n.leida) { %><form method="post" action="<%= modulo==='tecnico'?'/tecnico':'/admin' %>/notificaciones/<%= n.id %>/leer" class="op-acciones">
+            <input name="_csrf" type="hidden" value="<%= csrf %>"><button>Marcar como leído</button>
+        </form><% } %>
+    </article><% }); %>
+</section>

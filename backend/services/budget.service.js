@@ -177,3 +177,14 @@ exports.cambiarEstado = async (id, datos, usuario) => {
 
     return Budget.cambiarEstado(presupuestoId, adminId, nuevoEstado);
 };
+exports.crearInterno = (datos, usuario) => {
+    const adminId = validarAdmin(usuario);
+    const clienteId = V.id(datos.cliente_id, 'Cliente');
+    const ordenId = datos.orden_id ? V.id(datos.orden_id, 'Orden') : null;
+    const codigos = [datos.codigo ?? []].flat(), cantidades = [datos.cantidad ?? []].flat();
+    if (codigos.length !== cantidades.length || codigos.length > 100) V.error('Productos no válidos.');
+    const productos = validarProductos(codigos.flatMap((codigo, i) =>
+        codigo || cantidades[i] ? [{ codigo, cantidad: cantidades[i] }] : []));
+    return Budget.crear({ usuarioId: null, adminId, clienteId, ordenId,
+        mensaje: V.texto(datos.mensaje, 'Observaciones', 2000, false), productos });
+};

@@ -88,7 +88,8 @@ exports.establecer = async (id, datos, usuario) => {
         V.id(id, 'Producto'),
         V.entero(datos.cantidad, 'Stock', 0),
         usuarioId,
-        validarMotivo(datos, 'Corrección manual de existencias.')
+        validarMotivo(datos, 'Corrección manual de existencias.'),
+        V.entero(datos.stock_visto, 'Stock observado', 0)
     );
 };
 

@@ -123,14 +123,15 @@ function validarDisponibilidad(detalles) {
 
 const consultaBase = `
     SELECT p.*, e.codigo AS estado_codigo, e.nombre AS estado, u.usuario,
-           COALESCE(u.nombre, p.nombre_invitado) AS cliente,
-           COALESCE(u.email, p.email_invitado) AS email,
-           COALESCE(u.telefono, p.telefono_invitado) AS telefono,
-           CASE WHEN p.usuario_id IS NULL THEN 'invitado'
+           COALESCE(c.nombre, u.nombre, p.nombre_invitado) AS cliente,
+           COALESCE(c.email, u.email, p.email_invitado) AS email,
+           COALESCE(c.telefono, u.telefono, p.telefono_invitado) AS telefono,
+           CASE WHEN p.cliente_id IS NOT NULL THEN 'taller' WHEN p.usuario_id IS NULL THEN 'invitado'
                 ELSE 'registrado' END AS tipo_cliente
     FROM presupuestos p
     JOIN estados_presupuesto e ON e.id = p.estado_id
     LEFT JOIN usuarios u ON u.id = p.usuario_id
+    LEFT JOIN clientes c ON c.id = p.cliente_id
 `;
 
 const orden = 'ORDER BY p.creado_en DESC, p.id DESC';
@@ -209,8 +210,19 @@ exports.estadisticas = async () => {
 
 // CREAR SOLICITUD
 
-exports.crear = ({ usuarioId, cliente, mensaje, productos }) =>
+exports.crear = ({ usuarioId, cliente, clienteId = null, ordenId = null, adminId = null, mensaje, productos }) =>
     transaccion(async conexion => {
+        if (adminId) {
+            await validarAdministrador(conexion, adminId);
+            const { rows: [activo] } = await conexion.query('SELECT id FROM clientes WHERE id=$1 AND activo FOR SHARE',[clienteId]);
+            if (!activo) error('Cliente inexistente o inactivo.');
+            if (ordenId) {
+                const { rows: [orden] } = await conexion.query(`SELECT o.id FROM ordenes_trabajo o
+                    JOIN vehiculos_clientes v ON v.id=o.vehiculo_cliente_id
+                    WHERE o.id=$1 AND v.cliente_id=$2 AND o.estado<>'cancelado' FOR SHARE OF o,v`, [ordenId,clienteId]);
+                if (!orden) error('La orden no pertenece al cliente o está cancelada.');
+            }
+        }
         const estadoId = await obtenerEstado(conexion, 'pendiente');
         const codigos = productos.map(p => p.codigo);
 
@@ -240,16 +252,16 @@ exports.crear = ({ usuarioId, cliente, mensaje, productos }) =>
         const { rows: [presupuesto] } = await conexion.query(`
             INSERT INTO presupuestos (
                 usuario_id, nombre_invitado, email_invitado,
-                telefono_invitado, estado_id, observaciones
+                telefono_invitado, estado_id, observaciones, cliente_id, orden_id
             )
-            VALUES ($1, $2, $3, $4, $5, $6)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING id, creado_en
         `, [
             usuarioId,
-            usuarioId ? null : cliente.nombre,
-            usuarioId ? null : cliente.email,
-            usuarioId ? null : cliente.telefono,
-            estadoId, mensaje
+            cliente?.nombre ?? null,
+            cliente?.email ?? null,
+            cliente?.telefono ?? null,
+            estadoId, mensaje, clienteId, ordenId
         ]);
 
         for (const item of productos) {
@@ -263,7 +275,7 @@ exports.crear = ({ usuarioId, cliente, mensaje, productos }) =>
             `, [presupuesto.id, producto.id, item.cantidad, producto.precio]);
         }
 
-        await registrarHistorial(conexion, presupuesto.id, estadoId, usuarioId);
+        await registrarHistorial(conexion, presupuesto.id, estadoId, adminId ?? usuarioId);
 
         return {
             id: presupuesto.id,

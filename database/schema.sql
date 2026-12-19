@@ -294,9 +294,16 @@ CREATE TABLE pagos (
         'efectivo', 'transferencia', 'tarjeta', 'otro'
     )),
     referencia VARCHAR(150),
+    operacion_id UUID,
+    anulado_en TIMESTAMPTZ,
+    anulado_por INTEGER REFERENCES usuarios(id),
+    motivo_anulacion VARCHAR(250),
     observaciones TEXT,
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+
+CREATE UNIQUE INDEX pagos_operacion_idx ON pagos(operacion_id);
 
 
 -- PLANES CLUB AUXILIO
