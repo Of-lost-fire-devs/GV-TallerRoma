@@ -1,6 +1,27 @@
 const Product = require('../models/product.model');
 const V = require('../utils/validation');
 
+// VALIDACIONES
+
+function validarAdmin(usuario) {
+    if (!usuario || usuario.rol !== 'admin')
+        V.error('Administrador no autorizado.', 403);
+
+    return V.id(usuario.id, 'Administrador');
+}
+
+function validarDatos(datos) {
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos))
+        V.error('Los datos enviados no son válidos.');
+}
+
+function validarMotivo(datos, predeterminado) {
+    return V.texto(datos.motivo, 'Motivo', 250, false)
+        || predeterminado;
+}
+
+// CONSULTAR PRODUCTO
+
 exports.consultar = async id => {
     const producto = await Product.buscarPorId(V.id(id));
 
@@ -12,17 +33,25 @@ exports.consultar = async id => {
         codigo: producto.codigo,
         nombre: producto.nombre,
         stock: producto.stock,
+        stock_minimo: producto.stock_minimo,
         activo: producto.activo,
+
         estado: producto.stock === 0
             ? 'agotado'
-            : producto.stock <= 5
+            : producto.stock <= producto.stock_minimo
                 ? 'bajo'
                 : 'normal'
     };
 };
 
-exports.ajustar = async (id, datos) => {
-    const productoId = V.id(id);
+// ENTRADAS Y SALIDAS
+
+exports.ajustar = async (id, datos, usuario) => {
+    const usuarioId = validarAdmin(usuario);
+
+    validarDatos(datos);
+
+    const productoId = V.id(id, 'Producto');
 
     const cantidad = V.entero(
         datos.cantidad, 'Cantidad', 1
@@ -31,40 +60,38 @@ exports.ajustar = async (id, datos) => {
     if (!['entrada', 'salida'].includes(datos.tipo))
         V.error('El tipo de movimiento no es válido.');
 
-    const producto = await Product.buscarPorId(productoId);
+    const entrada = datos.tipo === 'entrada';
 
-    if (!producto)
-        V.error('Producto no encontrado.', 404);
-
-    const movimiento = datos.tipo === 'entrada'
-        ? cantidad
-        : -cantidad;
-
-    const actualizado = await Product.ajustarStock(
-        productoId, movimiento
+    const motivo = validarMotivo(
+        datos,
+        entrada
+            ? 'Entrada manual de inventario.'
+            : 'Salida manual de inventario.'
     );
 
-    if (!actualizado)
-        V.error('Stock insuficiente o producto no disponible.', 409);
-
-    return actualizado;
+    return Product.ajustarStock(
+        productoId,
+        entrada ? cantidad : -cantidad,
+        usuarioId,
+        motivo
+    );
 };
+
+// CORRECCIÓN DIRECTA
+
+exports.establecer = async (id, datos, usuario) => {
+    const usuarioId = validarAdmin(usuario);
+
+    validarDatos(datos);
+
+    return Product.establecerStock(
+        V.id(id, 'Producto'),
+        V.entero(datos.cantidad, 'Stock', 0),
+        usuarioId,
+        validarMotivo(datos, 'Corrección manual de existencias.')
+    );
+};
+
+// ESTADÍSTICAS
 
 exports.estadisticas = () => Product.estadisticas();
-
-exports.establecer = async (id, datos) => {
-    const productoId = V.id(id);
-
-    const cantidad = V.entero(
-        datos.cantidad, 'Stock', 0
-    );
-
-    const producto = await Product.establecerStock(
-        productoId, cantidad
-    );
-
-    if (!producto)
-        V.error('Producto no encontrado.', 404);
-
-    return producto;
-};

@@ -6,7 +6,11 @@ exports.consultar = responder(
 );
 
 exports.ajustar = responder(
-    req => Inventory.ajustar(req.params.id, req.body)
+    req => Inventory.ajustar(
+        req.params.id,
+        req.body,
+        req.usuario
+    )
 );
 
 exports.estadisticas = responder(
@@ -14,5 +18,9 @@ exports.estadisticas = responder(
 );
 
 exports.establecer = responder(
-    req => Inventory.establecer(req.params.id, req.body)
+    req => Inventory.establecer(
+        req.params.id,
+        req.body,
+        req.usuario
+    )
 );
