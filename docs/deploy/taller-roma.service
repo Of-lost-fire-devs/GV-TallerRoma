@@ -1,0 +1,22 @@
+[Unit]
+Description=Taller Roma
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=tallerroma
+Group=tallerroma
+WorkingDirectory=/opt/taller-roma
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/taller-roma/backend/server.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+StateDirectory=taller-roma
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

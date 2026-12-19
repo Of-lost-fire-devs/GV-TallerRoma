@@ -1,0 +1,84 @@
+# Entrega y despliegue de Taller Roma
+
+## Elegir dónde vive la base
+
+| Instalación | Taller durante un corte de Internet | Clientes fuera del taller |
+| --- | --- | --- |
+| Node y PostgreSQL instalados en el taller (recomendado para trabajar sin Internet) | Sí, en el equipo anfitrión y en la red local operativa. | Sí, solo mientras el taller tenga Internet y el ingreso HTTPS esté accesible. |
+| Node y PostgreSQL en un hosting | No. | Sí, mientras el hosting esté operativo y el cliente tenga conexión. |
+
+Usá **una base y un almacenamiento**. El modo local no copia ni sincroniza datos entre dos instalaciones: el panel y el portal consultan la misma base. No hay cola de escrituras sin servidor ni caché de clientes en el navegador. Si deja de funcionar el servidor, PostgreSQL o el router local, recuperá ese servicio primero. Para una instalación comercial con operación local conviene un equipo siempre encendido, UPS y una copia protegida fuera del equipo.
+
+## 1. Instalar y preparar la base
+
+- Instalá Node.js 24 y PostgreSQL (probado con 17). En un directorio de la rama de entrega ejecutá `npm ci --omit=dev`. No hace falta un build separado.
+- Para una base nueva, como administrador de PostgreSQL:
+
+  ```sql
+  CREATE ROLE taller_roma_app LOGIN;
+  \password taller_roma_app
+  CREATE DATABASE taller_roma OWNER taller_roma_app;
+  ```
+
+  `\password` es un comando de `psql` y solicita la clave sin escribirla en SQL ni dejarla en el historial. Ajustá el puerto si corresponde.
+
+  ```sh
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/schema.sql
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/seed.sql
+  ```
+
+- Si la base ya existe, **no corras `schema.sql`**. Hacé el respaldo del punto 4 y ejecutá **en orden**:
+
+  ```sh
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/001_operaciones_taller.sql
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/002_portal_clientes.sql
+  ```
+
+- Copiá `.env.example` a `.env` con permisos privados. Completá DB y una clave de sesión larga, aleatoria y exclusiva de esta instalación. No uses datos de prueba. Si hay PostgreSQL administrado, configurá TLS y la CA indicada por el proveedor, sin desactivar la validación. La base debe conservar el nombre y el rol anteriores.
+- Por única vez, con la configuración ya preparada, ejecutá `node backend/scripts/crear-admin.js` como usuario del servicio. No compartas esa cuenta con clientes.
+- `WHATSAPP_NUMBER` es el número **confirmado por el taller**, en formato internacional, solo dígitos (sin `+`, espacios ni guiones). Vacío: no se presenta un enlace. Probar que abre el contacto correcto sin enviar un mensaje. El enlace es optativo; no envía nada por sí solo y no funciona sin Internet.
+
+## 2. Levantarlo y elegir cómo se accede
+
+### Equipo del taller (Linux)
+
+1. Mantené PostgreSQL escuchando solo en loopback, sin publicar el puerto 5432. Reservá una IP para el anfitrión en el router y resolvé el nombre local por DNS del taller, no por un DNS externo. No abras Node ni PostgreSQL al exterior.
+2. Para el ejemplo de [servicio systemd](deploy/taller-roma.service), prepará el usuario de sistema `tallerroma`, clon en `/opt/taller-roma`, Node 24 accesible en `/usr/bin/node` y `.env` legible solo por el servicio. Si tu ruta o servicio PostgreSQL difieren, adaptá el archivo. Usá `HOST=127.0.0.1`, `PORT=3002`, `STORAGE_DIR=/var/lib/taller-roma`, `TRUST_PROXY=loopback` y `NODE_ENV=production`. `StateDirectory` prepara el directorio de datos al instalar el servicio. Instalá la unidad en `/etc/systemd/system/taller-roma.service`, luego ejecutá `sudo systemctl daemon-reload` y `sudo systemctl enable --now taller-roma`. Mirá fallos con `sudo journalctl -u taller-roma -n 50`.
+3. Poné un proxy HTTPS local delante. El [ejemplo de Caddy](deploy/Caddyfile.example) usa un nombre local; el DNS de la red tiene que resolverlo aun sin Internet. Si usás una CA interna, instalá su certificado **raíz público** como confiable en cada equipo autorizado; nunca distribuyas la clave privada. No desactives la validación de certificados. Usá el enlace HTTPS local para operar, incluso cuando Internet anda.
+4. Para clientes remotos, usá un dominio HTTPS propio o un ingreso configurado para reenviar **solo** el portal y sus recursos. El bloque opcional del ejemplo separa el dominio de clientes del local. Comprobá que /admin y /tecnico den 404 desde afuera; mantené los respaldos y el volumen fuera de cualquier ruta pública. Si el ISP no admite conexiones entrantes, necesitás un ingreso compatible con tu red. No publiques los puertos de Node o PostgreSQL para resolverlo.
+
+### Hosting
+
+Configurá inicio `npm start`, puerto del proveedor, `HOST=0.0.0.0` si su plataforma lo requiere, HTTPS y `NODE_ENV=production`. Usá `TRUST_PROXY` solo para la IP o red real de un proxy que sobrescribe las cabeceras reenviadas y bloquea el acceso directo. Asegurá las credenciales, TLS de PostgreSQL cuando aplique y un volumen persistente en la ruta absoluta `STORAGE_DIR`. No hay operación local durante un corte con esta opción.
+
+## 3. Prueba de entrega con datos ficticios
+
+1. Entrá como administrador; creá dos clientes y dos máquinas distintas. Vinculá un usuario a cada cliente. Desde dos sesiones separadas, verificá que cada cliente vea solo su máquina, sus órdenes y sus presupuestos; el portal no debe abrir el panel admin ni fotos privadas por URL.
+2. Desde un celular pedí un presupuesto para la máquina. Desde el taller abrilo, revisá cantidades y precios, registrá una respuesta y comprobá en la cuenta correcta qué quedó visible. Repetí en PC. Un presupuesto no cobra, no reserva stock y no dispara un WhatsApp.
+3. Creá una orden, asigná un técnico, probá el avance con ese usuario y revisá el cambio en el portal. Probá también un ajuste de stock, una orden cancelada con devolución física, el registro manual de un cobro y una asistencia.
+4. Probá desde el equipo del taller con la **salida a Internet del router desconectada**, sin apagar Wi-Fi/LAN ni servidor. Volvé a abrir la URL local, iniciá sesión y guardá una operación reversible sobre datos ficticios. Volvé a abrirla para comprobar que se guardó. Al reconectar Internet, confirmá que el portal remoto ve lo que corresponde sin importar archivos ni esperar una sincronización.
+5. Reiniciá el proceso y verificá que una foto del taller siga disponible solo como admin. Probá desde fuera de la red el inicio de sesión HTTPS y que tus puertos privados no aparezcan publicados.
+
+`GET /prueba-servidor` devuelve 200 si PostgreSQL responde o 503 si no está disponible. No sustituye la prueba de una orden real.
+
+## 4. Respaldo y restauración
+
+En una ventana de mantenimiento **detené la app** para que no cambien filas ni imágenes mientras se copian. PostgreSQL debe quedar encendido. Entrá con un usuario que pueda leer el volumen y guardá las copias con permisos privados; ajustá las rutas y opciones de conexión.
+
+```sh
+umask 077
+dir="$(mktemp -d /ruta/privada/roma-XXXXXX)"
+pg_dump -h 127.0.0.1 -U taller_roma_app -d taller_roma -Fc -f "$dir/taller_roma.dump"
+tar -C /var/lib/taller-roma -czf "$dir/imagenes.tar.gz" productos reparaciones
+```
+
+Revisá ambos estados de salida antes de dar la copia por buena, volvé a iniciar el servicio y guardá una copia cifrada fuera del anfitrión. Resguardá los secretos de configuración por separado. Usá las herramientas cliente de la misma versión mayor de PostgreSQL que el servidor o una compatible.
+
+Antes de la entrega, en **otro servidor descartable** con una base `taller_roma` vacía, rol `taller_roma_app` y un volumen limpio, restaurá la base, extraé la copia de imágenes y verificá login, orden y foto. No ejecutes esto contra la base que está en uso ni desempaquetes archivos de origen desconocido:
+
+```sh
+pg_restore -h 127.0.0.1 -U taller_roma_app -d taller_roma --no-owner --no-privileges --exit-on-error /ruta/privada/copia/taller_roma.dump
+tar -xzf /ruta/privada/copia/imagenes.tar.gz -C /ruta/del/volumen-de-prueba
+```
+
+Para una recuperación real, usá el mismo procedimiento en una instalación vacía, con versión de app compatible con la copia. Si rotás el secreto de sesión, todos deberán volver a iniciar sesión.

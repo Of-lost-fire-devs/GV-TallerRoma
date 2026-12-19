@@ -1,0 +1,33 @@
+<h1>Pedir presupuesto de repuestos</h1>
+<section class="portal-tarjeta">
+    <% if (!datos.productos.length) { %>
+        <p>No hay repuestos para solicitar desde el portal. Podés consultar al taller por el canal habitual.</p>
+    <% } else { %>
+    <p>Indicá qué necesitás. El taller te confirmará cantidades y precios en tu cuenta.</p>
+    <datalist id="repuestos"><% for (const p of datos.productos) { %><option value="<%= p.codigo %>"><%= p.nombre %></option><% } %></datalist>
+    <form action="/cliente/presupuestos/nuevo" method="post" class="portal-form" id="solicitar-presupuesto">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <% if (datos.ordenes.length) { %>
+        <label>Orden y equipo (opcional)
+            <select name="orden_id">
+                <option value="">Sin orden vinculada</option>
+                <% for (const o of datos.ordenes) { %>
+                <option value="<%= o.id %>" <%= String(o.id)===String(datos.ordenId) ? 'selected' : '' %>>
+                    TR-<%= o.id %> · <%= o.equipo %><%= o.patente || o.numero_serie ? ' · '+(o.patente || o.numero_serie) : '' %>
+                </option>
+                <% } %>
+            </select>
+        </label>
+        <% } %>
+        <% for (let i=0;i<Math.max(3,datos.codigos?.length ?? 0);i++) { %>
+        <%- include('solicitud-linea',{ i,codigo:datos.codigos?.[i],cantidad:datos.cantidades?.[i] }) %>
+        <% } %>
+        <template id="plantilla-repuesto"><%- include('solicitud-linea',{ i:1,codigo:'',cantidad:'' }) %></template>
+        <button type="button" class="portal-boton" id="agregar-repuesto" hidden>Agregar otro repuesto</button>
+        <label>Indicaciones para el taller (opcional)
+            <textarea name="mensaje" rows="4" maxlength="2000"><%= datos.mensaje || '' %></textarea>
+        </label>
+        <button class="portal-boton" type="submit">Enviar solicitud</button>
+    </form>
+    <% } %>
+</section>

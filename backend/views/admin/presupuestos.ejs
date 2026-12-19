@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/css/pages/dashboard.css">
     <link rel="stylesheet" href="/css/pages/admin-presupuestos.css">
 
-    <script src="/js/admin-presupuestos.js" defer></script>
+    <script type="module" src="/js/admin-presupuestos.js"></script>
 </head>
 
 <body class="panel-body">
@@ -110,20 +110,20 @@
 
                 <div class="presupuestos-tabla-contenedor">
 
-                    <table class="presupuestos-tabla">
+                    <table class="presupuestos-tabla" role="table" aria-label="Solicitudes de presupuesto">
 
-                        <thead>
-                            <tr>
-                                <th>Solicitud</th>
-                                <th>Cliente</th>
-                                <th>Tipo</th>
-                                <th>Fecha</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Solicitud</th>
+                                <th scope="col" role="columnheader">Cliente</th>
+                                <th scope="col" role="columnheader">Tipo</th>
+                                <th scope="col" role="columnheader">Fecha</th>
+                                <th scope="col" role="columnheader">Estado</th>
+                                <th scope="col" role="columnheader">Acciones</th>
                             </tr>
                         </thead>
 
-                        <tbody id="tablaPresupuestos"></tbody>
+                        <tbody id="tablaPresupuestos" role="rowgroup"></tbody>
 
                     </table>
 

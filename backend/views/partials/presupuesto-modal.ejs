@@ -125,7 +125,7 @@
                     <strong id="respuestaDestinatario"></strong>
                 </div>
                 <div>
-                    <span>Canal de comunicación previsto</span>
+                    <span>Visibilidad de la respuesta</span>
                     <strong id="respuestaCanal"></strong>
                 </div>
             </div>
@@ -160,10 +160,14 @@
                     </span>
                 </div>
 
+                <label id="respuestaPublicacion" class="presupuesto-publicacion" hidden>
+                    <input type="checkbox" id="respuestaPublicar" name="publicar_cliente">
+                    Mostrar esta respuesta y sus importes al cliente en el portal
+                </label>
                 <p class="presupuesto-respuesta-aviso">
                     Al registrar la respuesta, el presupuesto cambiará al estado
                     Respondido. El registro no reserva ni descuenta existencias
-                    y todavía no envía correos ni notificaciones.
+                    y no envía correos ni mensajes de WhatsApp.
                 </p>
 
                 <p id="respuestaMensaje" role="status"></p>
@@ -175,7 +179,7 @@
         <section id="respuestaRegistrada" class="presupuesto-detalle-seccion" hidden>
             <div class="presupuesto-detalle-encabezado">
                 <h3>Respuesta registrada</h3>
-                <span class="presupuesto-respuesta-etiqueta">Respondido</span>
+                <span class="presupuesto-respuesta-etiqueta" id="respuestaVisibilidad"></span>
             </div>
 
             <div class="presupuesto-detalle-grid">
@@ -190,6 +194,14 @@
             </div>
 
             <p id="respuestaMensajeRegistrado" class="presupuesto-observaciones"></p>
+            <form id="respuestaPublicarForm" method="post" hidden>
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <label class="presupuesto-publicacion">
+                    <input type="checkbox" name="confirmar" value="true" required>
+                    Confirmo que el cliente podrá ver este mensaje y los importes en su portal.
+                </label>
+                <button type="submit" class="presupuesto-btn">Publicar respuesta registrada</button>
+            </form>
         </section>
 
         <!-- GESTIÓN DE ESTADOS -->

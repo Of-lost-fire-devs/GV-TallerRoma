@@ -71,10 +71,13 @@ exports.actualizar = async (id, datos) => {
 
 exports.cambiarEstado = async (id, activo) => {
     const { rows } = await db.query(`
-        UPDATE clientes
-        SET activo = $2
-        WHERE id = $1
-        RETURNING ${campos}
+        WITH ficha AS (
+            UPDATE clientes SET activo=$2 WHERE id=$1 RETURNING ${campos}
+        ), revocacion AS (
+            UPDATE usuarios u SET version_credenciales=version_credenciales+1
+            FROM ficha WHERE u.cliente_id=ficha.id AND NOT ficha.activo
+        )
+        SELECT * FROM ficha
     `, [id, activo]);
 
     return rows[0];

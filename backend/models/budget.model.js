@@ -42,7 +42,7 @@ async function obtenerEstado(conexion, codigo) {
 
 async function bloquearPresupuesto(conexion, id) {
     const { rows: [presupuesto] } = await conexion.query(`
-        SELECT p.id, p.usuario_id, e.codigo AS estado_codigo
+        SELECT p.id, p.usuario_id, p.cliente_id, e.codigo AS estado_codigo
         FROM presupuestos p
         JOIN estados_presupuesto e ON e.id = p.estado_id
         WHERE p.id = $1
@@ -210,7 +210,7 @@ exports.estadisticas = async () => {
 
 // CREAR SOLICITUD
 
-exports.crear = ({ usuarioId, cliente, clienteId = null, ordenId = null, adminId = null, mensaje, productos }) =>
+exports.crear = ({ usuarioId, cliente, clienteId = null, ordenId = null, adminId = null, desdePortal = false, mensaje, productos }) =>
     transaccion(async conexion => {
         if (adminId) {
             await validarAdministrador(conexion, adminId);
@@ -221,6 +221,19 @@ exports.crear = ({ usuarioId, cliente, clienteId = null, ordenId = null, adminId
                     JOIN vehiculos_clientes v ON v.id=o.vehiculo_cliente_id
                     WHERE o.id=$1 AND v.cliente_id=$2 AND o.estado<>'cancelado' FOR SHARE OF o,v`, [ordenId,clienteId]);
                 if (!orden) error('La orden no pertenece al cliente o está cancelada.');
+            }
+        }
+        if (desdePortal) {
+            const { rows: [cuenta] } = await conexion.query(`SELECT u.id FROM usuarios u
+                JOIN clientes c ON c.id=u.cliente_id WHERE u.id=$1 AND c.id=$2 AND c.activo
+                AND u.activo AND u.rol='cliente' AND NOT u.clave_temporal FOR SHARE OF u,c`,[usuarioId,clienteId]);
+            if (!cuenta) error('Cuenta de cliente no autorizada.',403);
+            if (ordenId) {
+                const { rowCount } = await conexion.query(`SELECT o.id
+                    FROM ordenes_trabajo o JOIN vehiculos_clientes v ON v.id=o.vehiculo_cliente_id
+                    WHERE o.id=$1 AND v.cliente_id=$2 AND v.activo
+                    AND o.estado NOT IN ('entregado','cancelado') FOR SHARE OF o,v`,[ordenId,clienteId]);
+                if (!rowCount) error('Orden no encontrada o ya cerrada.',404);
             }
         }
         const estadoId = await obtenerEstado(conexion, 'pendiente');
@@ -243,7 +256,7 @@ exports.crear = ({ usuarioId, cliente, clienteId = null, ordenId = null, adminId
                 error(`El producto ${item.codigo} ya no está disponible.`);
             }
 
-            if (item.cantidad > producto.stock) {
+            if (!desdePortal && item.cantidad > producto.stock) {
                 error(`Stock insuficiente para ${producto.nombre}. ` +
                     `Disponible: ${producto.stock}.`);
             }
@@ -341,7 +354,7 @@ exports.revisar = (presupuestoId, adminId, productos) =>
 
 // RESPUESTA ADMINISTRATIVA
 
-exports.responder = (presupuestoId, adminId, mensaje) =>
+exports.responder = (presupuestoId, adminId, mensaje, publicar = false) =>
     transaccion(async conexion => {
         const presupuesto = await bloquearPresupuesto(conexion, presupuestoId);
 
@@ -351,6 +364,8 @@ exports.responder = (presupuestoId, adminId, mensaje) =>
 
         await validarAdministrador(conexion, adminId);
 
+        if (publicar && !presupuesto.cliente_id) error('El presupuesto no está vinculado a un cliente del taller.');
+
         if (await existeRespuesta(conexion, presupuestoId)) {
             error('El presupuesto ya tiene una respuesta.');
         }
@@ -359,10 +374,10 @@ exports.responder = (presupuestoId, adminId, mensaje) =>
         validarDisponibilidad(detalles);
 
         const { rows: [respuesta] } = await conexion.query(`
-            INSERT INTO respuestas (presupuesto_id, admin_id, mensaje)
-            VALUES ($1, $2, $3)
-            RETURNING id, mensaje, creado_en
-        `, [presupuestoId, adminId, mensaje]);
+            INSERT INTO respuestas (presupuesto_id, admin_id, mensaje, visible_cliente)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id, mensaje, creado_en, visible_cliente
+        `, [presupuestoId, adminId, mensaje, publicar]);
 
         await actualizarEstado(conexion, presupuestoId, 'respondido', adminId);
 
@@ -377,7 +392,7 @@ exports.responder = (presupuestoId, adminId, mensaje) =>
 exports.buscarRespuesta = async presupuestoId => {
     const { rows } = await db.query(`
         SELECT r.id, r.presupuesto_id, r.admin_id, r.mensaje,
-               r.creado_en, u.nombre AS responsable
+               r.creado_en, r.visible_cliente, u.nombre AS responsable
         FROM respuestas r
         JOIN usuarios u ON u.id = r.admin_id
         WHERE r.presupuesto_id = $1
@@ -430,3 +445,12 @@ exports.cambiarEstado = (presupuestoId, adminId, nuevoEstado) =>
             tipo_cliente: presupuesto.usuario_id ? 'registrado' : 'invitado'
         };
     });
+
+exports.publicar = (presupuestoId,adminId) => transaccion(async conexion => {
+    const presupuesto = await bloquearPresupuesto(conexion,presupuestoId);
+    await validarAdministrador(conexion,adminId);
+    if (!presupuesto.cliente_id || !['respondido','listo','finalizado'].includes(presupuesto.estado_codigo))
+        error('Solo se puede publicar una respuesta registrada de un cliente del taller.');
+    const { rowCount } = await conexion.query('UPDATE respuestas SET visible_cliente=TRUE WHERE presupuesto_id=$1',[presupuestoId]);
+    if (!rowCount) error('No hay una respuesta registrada.');
+});

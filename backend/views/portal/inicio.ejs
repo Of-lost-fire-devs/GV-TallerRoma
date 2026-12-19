@@ -1,0 +1,41 @@
+<h1>Hola, <%= usuario.nombre %></h1>
+<p>Consultá tus equipos, el avance de las reparaciones y las respuestas a tus presupuestos.</p>
+<div class="portal-paneles">
+    <section class="portal-tarjeta">
+        <h2>Mis equipos</h2>
+        <% if (!datos.maquinas.length) { %><p>No hay equipos en esta página.</p><% } %>
+        <ul class="portal-lista">
+            <% for (const m of datos.maquinas.slice(0,25)) { %>
+            <li><strong><%= m.equipo %></strong>
+                <small><%= [m.patente,m.numero_serie,m.anio].filter(Boolean).join(' · ') %></small></li>
+            <% } %>
+        </ul>
+    </section>
+    <section class="portal-tarjeta">
+        <h2>Mis órdenes</h2>
+        <% if (!datos.trabajos.length) { %><p>No hay órdenes en esta página.</p><% } %>
+        <ul class="portal-lista">
+            <% for (const o of datos.trabajos.slice(0,25)) { %>
+            <li><a href="/cliente/ordenes/<%= o.id %>">TR-<%= o.id %> · <%= o.equipo %></a>
+                <small><%= o.patente || o.numero_serie || '' %> <%= estados[o.estado] %> · <%= o.progreso %>%</small></li>
+            <% } %>
+        </ul>
+    </section>
+    <section class="portal-tarjeta">
+        <h2>Mis presupuestos</h2>
+        <a class="portal-boton" href="/cliente/presupuestos/nuevo">Pedir presupuesto de repuestos</a>
+        <% if (!datos.cotizaciones.length) { %><p>No hay presupuestos en esta página.</p><% } %>
+        <ul class="portal-lista">
+            <% for (const p of datos.cotizaciones.slice(0,25)) { %>
+            <li><a href="/cliente/presupuestos/<%= p.id %>">Presupuesto #<%= p.id %></a>
+                <small><%= estados[p.estado] %> · <%= fecha(p.creado_en) %></small></li>
+            <% } %>
+        </ul>
+    </section>
+</div>
+<nav class="portal-paginas" aria-label="Páginas de resultados">
+    <% if (datos.pagina) { %><a href="/cliente?pagina=<%= datos.pagina %>">‹ Anterior</a><% } %>
+    <% if ([datos.maquinas,datos.trabajos,datos.cotizaciones].some(lista=>lista.length>25)) { %>
+        <a href="/cliente?pagina=<%= datos.pagina+2 %>">Siguiente ›</a>
+    <% } %>
+</nav>

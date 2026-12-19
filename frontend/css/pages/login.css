@@ -1,4 +1,4 @@
-/* BLACKSTEEL SELLER - AUTENTICACIÓN */
+/* TALLER ROMA - AUTENTICACIÓN */
 
 .login-section {
     min-height: 80vh;
@@ -222,6 +222,24 @@
     text-align: center;
 }
 
+.login-alternativa .contacto-whatsapp {
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.75rem;
+    border: 1px solid #4ade80;
+    border-radius: 9px;
+    text-align: center;
+    color: #bbf7d0;
+}
+
+.login-alternativa .contacto-whatsapp:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 3px;
+}
+
 /* MENSAJES DE ERROR */
 
 .login-container .login-error {
@@ -233,6 +251,15 @@
     color: #fca5a5;
     font-size: 13px;
     line-height: 1.5;
+}
+
+.login-container .login-exito {
+    margin: 0 0 20px;
+    padding: 12px;
+    background: #22c55e15;
+    border: 1px solid #4ade80;
+    border-radius: 8px;
+    color: #bbf7d0;
 }
 
 /* RESPONSIVE */

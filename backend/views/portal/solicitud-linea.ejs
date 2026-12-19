@@ -1,0 +1,5 @@
+<fieldset class="portal-renglon">
+    <legend>Repuesto <%= i+1 %></legend>
+    <label>Código <input name="codigo" list="repuestos" maxlength="50" autocomplete="off" value="<%= codigo || '' %>" <%= i===0 ? 'required' : '' %>></label>
+    <label>Cantidad <input name="cantidad" type="number" min="1" max="999" inputmode="numeric" value="<%= cantidad || '' %>" <%= i===0 ? 'required' : '' %>></label>
+</fieldset>

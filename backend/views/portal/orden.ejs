@@ -1,0 +1,32 @@
+<% const t=datos.trabajo; %>
+<h1>Orden TR-<%= t.id %></h1>
+<section class="portal-tarjeta">
+    <h2><%= t.equipo %><%= t.patente || t.numero_serie ? ' · '+(t.patente || t.numero_serie) : '' %></h2>
+    <p>Estado: <strong><%= estados[t.estado] %></strong></p>
+    <label for="avance">Avance informado: <%= t.progreso %>%</label>
+    <progress id="avance" value="<%= t.progreso %>" max="100"><%= t.progreso %>%</progress>
+    <% if (!['entregado','cancelado'].includes(t.estado)) { %>
+        <p><a href="/cliente/presupuestos/nuevo?orden=<%= t.id %>">Pedir presupuesto para este equipo</a></p>
+    <% } %>
+    <p>Actualizado: <%= fecha(t.actualizado_en) %></p>
+    <% if (['listo','entregado'].includes(t.estado)) { %>
+      <p>Trabajo terminado: <%= fecha(t.fecha_finalizacion) %></p>
+    <% } else if (t.estado !== 'cancelado') { %>
+      <p>Fecha estimada: <%= fecha(t.fecha_estimada) %></p>
+    <% } %>
+</section>
+<section class="portal-tarjeta">
+    <h2>Información que enviaste</h2>
+    <% if (!['listo','entregado','cancelado'].includes(t.estado)) { %>
+        <form method="post" action="/cliente/ordenes/<%= t.id %>/notas" class="portal-form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label>¿Qué debería saber el taller? <textarea name="mensaje" rows="4" maxlength="2000" required></textarea></label>
+            <button class="portal-boton" type="submit">Enviar información</button>
+        </form>
+    <% } else { %><p>La orden no recibe más información por el portal.</p><% } %>
+    <% if (!datos.notas.length) { %><p>Todavía no enviaste información.</p><% } %>
+    <ul class="portal-lista">
+        <% for (const n of datos.notas) { %><li><p class="portal-texto"><%= n.mensaje %></p>
+            <small><%= fecha(n.creado_en) %> · <%= n.leida_en ? 'Leída por el taller' : 'Recibida' %></small></li><% } %>
+    </ul>
+</section>

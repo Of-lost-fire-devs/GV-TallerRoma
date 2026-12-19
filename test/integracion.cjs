@@ -35,7 +35,7 @@ async function iniciar() {
         env: { ...process.env, DB_HOST: host, DB_PORT: String(port), DB_USER: user,
             DB_NAME: database, DB_PASSWORD: password, DB_SSL:'false', DB_SSL_CA_FILE:'', PORT: String(puertoApp), HOST: host,
             SESSION_SECRET: secret, NODE_ENV: 'production', TRUST_PROXY: 'loopback',
-            STORAGE_DIR: almacenamiento },
+            STORAGE_DIR: almacenamiento, WHATSAPP_NUMBER: '5491100000000' },
         stdio: 'inherit'
     });
     for (let i = 0; i < 40; i++) {
@@ -77,6 +77,12 @@ async function main() {
  await db.query(migracion);
  await db.query(migracion);
  console.log('OK: migración de pagos aplicada y repetible');
+ const migracionPortal = fs.readFileSync('database/migrations/002_portal_clientes.sql','utf8');
+ await db.query(`DROP TABLE notas_cliente_orden; ALTER TABLE respuestas DROP COLUMN visible_cliente;
+     ALTER TABLE usuarios DROP COLUMN cliente_id, DROP COLUMN clave_temporal, DROP COLUMN version_credenciales`);
+ await db.query(migracionPortal);
+ await db.query(migracionPortal);
+ console.log('OK: migración de portal aplicable a esquema anterior y repetible');
  await db.query("insert into usuarios(nombre,usuario,email,password_hash,rol) values('Admin ficticio','demo_admin','demo@example.invalid',$1,'admin')",[await bcrypt.hash('ficticio-no-usar-2026',10)]);
  await iniciar();
  let r;
@@ -258,10 +264,22 @@ async function main() {
  assert.equal((await req('/tecnico')).status,302);
  cookie=adminCookie;
  console.log('OK: técnico solo opera sus asignaciones, recibe avisos y pierde acceso al desactivarlo');
+ await require('./portal.cjs')({ origin, db, cliente:c, vehiculo:v, orden:asignada, presupuesto, producto:prod, fotoPrivada });
+ if (process.env.ROMA_TEST_BROWSER === '1') {
+     const ordenCancelada = await api('/ordenes','POST',base,201);
+     await api('/ordenes/'+ordenCancelada.id+'/repuestos','POST',{producto_id:prod.id,cantidad:1},201);
+     await api('/ordenes/'+ordenCancelada.id+'/estado','PATCH',{estado:'cancelado',observaciones:'Cancelación para prueba en navegador'});
+     const { repuestos: [repuestoCancelado] } = await api('/ordenes/'+ordenCancelada.id+'/repuestos');
+     await require('./navegador.cjs')({ origin, cliente:c, orden:asignada, ordenCancelada, repuestoCancelado, producto:prod, db });
+ }
  r=await req('/logout',{method:'POST',body:new URLSearchParams({_csrf:csrf})});assert.equal(r.status,302);
  r = await req(fotoPrivada);
  assert.equal(r.status,302);
  assert.equal(r.headers.get('location'),'/login');
  console.log('OK: logout y acceso autenticado a evidencia');
+ if (process.env.ROMA_TEST_RESTORE_PORT) {
+     await detener();
+     await require('./respaldo.cjs')({ db, host, port, user, database, password, almacenamiento });
+ }
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await detener();await db.end();fs.rmSync(almacenamiento,{recursive:true,force:true});});

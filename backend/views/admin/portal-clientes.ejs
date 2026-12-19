@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portal de clientes | Taller Roma</title>
+    <link rel="stylesheet" href="/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/css/pages/operaciones.css">
+</head>
+<body class="panel-body">
+<%- include('../partials/panel-sidebar') %>
+<main class="panel-main">
+    <%- include('../partials/panel-topbar') %>
+    <div class="panel-contenido operaciones">
+        <div class="panel-titulo"><h1>Portal de clientes</h1></div>
+        <p><a href="/admin/configuracion">← Configuración</a> · <a href="/admin/presupuestos">Presupuestos</a></p>
+        <% if (error) { %><p class="op-aviso error" role="alert"><%= error %></p>
+           <% } else if (guardado) { %><p class="op-aviso" role="status">Cambios guardados.</p><% } %>
+        <section class="panel-seccion">
+            <h2>Habilitar acceso</h2>
+            <p>Revisá que la ficha y el correo correspondan al cliente correcto. Entregá la contraseña temporal al titular en privado; el portal no envía mensajes. No uses una contraseña que ya utilices.</p>
+            <% if (disponibles.length) { %>
+              <form action="/admin/portal-clientes" method="post" class="op-form">
+                <input name="_csrf" type="hidden" value="<%= csrf %>">
+                <label>Cliente <select name="cliente_id" required>
+                    <option value="">Elegí una ficha</option>
+                    <% for (const c of disponibles) { %>
+                        <option value="<%= c.id %>"><%= [c.nombre,c.documento,c.email,'#'+c.id].filter(Boolean).join(' · ') %></option>
+                    <% } %>
+                </select></label>
+                <label>Usuario <input name="usuario" minlength="3" maxlength="50" autocomplete="off" required></label>
+                <label>Correo <input name="email" type="email" maxlength="254" autocomplete="off" required></label>
+                <label>Contraseña temporal <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+                <button type="submit">Crear acceso</button>
+              </form>
+            <% } else { %><p>No hay fichas activas sin acceso. Primero creá un cliente en <a href="/admin/clientes">Clientes</a>.</p><% } %>
+        </section>
+        <section class="panel-seccion">
+            <h2>Cuentas</h2>
+            <% if (!cuentas.length) { %><p>Todavía no hay cuentas de clientes.</p><% } %>
+            <% for (const c of cuentas) { %>
+                <details class="op-fila">
+                    <summary><strong><%= c.nombre %> · <%= c.usuario %></strong>
+                        · <%= !c.cliente_activo ? 'Ficha inactiva' : !c.activo ? 'Sin acceso' : c.clave_temporal ? 'Pendiente de primera entrada' : 'Activo' %></summary>
+                    <p><%= c.email %><%= c.documento?' · '+c.documento:'' %></p>
+                    <% if (c.activo || c.cliente_activo) { %>
+                      <form action="/admin/portal-clientes/cuentas/<%= c.id %>/estado" method="post" class="op-acciones">
+                        <input name="_csrf" type="hidden" value="<%= csrf %>">
+                        <button name="activo" value="<%= !c.activo %>"><%= c.activo ? 'Desactivar acceso' : 'Reactivar acceso' %></button>
+                      </form>
+                    <% } %>
+                    <form action="/admin/portal-clientes/cuentas/<%= c.id %>/clave" method="post" class="op-form">
+                        <input name="_csrf" type="hidden" value="<%= csrf %>">
+                        <label>Nueva contraseña temporal <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+                        <button type="submit">Restablecer contraseña y cerrar accesos anteriores</button>
+                    </form>
+                </details>
+            <% } %>
+        </section>
+        <section class="panel-seccion">
+            <h2>Información enviada por clientes</h2>
+            <% if (!notas.length) { %><p>No hay mensajes en esta página.</p><% } %>
+            <% for (const n of notas.slice(0,25)) { %>
+                <article class="op-fila">
+                    <strong><%= n.nombre %> · TR-<%= n.orden_id %></strong>
+                    <p style="white-space:pre-wrap"><%= n.mensaje %></p>
+                    <p><%= new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeZone:'America/Argentina/Buenos_Aires'}).format(n.creado_en) %>
+                        · <%= n.leida_en?'Leída':'Nueva' %></p>
+                    <% if (!n.leida_en) { %>
+                    <form method="post" action="/admin/portal-clientes/notas/<%= n.id %>/leer" class="op-acciones">
+                        <input name="_csrf" type="hidden" value="<%= csrf %>">
+                        <button>Marcar como leída</button>
+                    </form>
+                    <% } %>
+                </article>
+            <% } %>
+            <nav class="op-acciones" aria-label="Páginas de mensajes">
+                <% if (pagina) { %><a href="/admin/portal-clientes?pagina=<%= pagina %>">‹ Anterior</a><% } %>
+                <% if (notas.length>25) { %><a href="/admin/portal-clientes?pagina=<%= pagina+2 %>">Siguiente ›</a><% } %>
+            </nav>
+        </section>
+    </div>
+</main>
+</body>
+</html>

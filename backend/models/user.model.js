@@ -12,20 +12,21 @@ exports.crear = async ({ nombre, usuario, email, telefono, passwordHash }) => {
 
 exports.buscarCredenciales = async identificador => {
     const { rows } = await db.query(`
-        SELECT id, password_hash
+        SELECT id, password_hash, version_credenciales
         FROM usuarios
         WHERE activo = TRUE
         AND (LOWER(usuario) = LOWER($1) OR LOWER(email) = LOWER($1))
+        LIMIT 2
     `, [identificador]);
 
-    return rows[0];
+    return rows.length === 1 ? rows[0] : null;
 };
 
 exports.buscarPorId = async id => {
     const { rows } = await db.query(`
-        SELECT id, nombre, usuario, email, telefono, rol
-        FROM usuarios
-        WHERE id = $1 AND activo = TRUE
+        SELECT u.id,u.nombre,u.usuario,u.email,u.telefono,u.rol,u.cliente_id,u.clave_temporal,u.version_credenciales
+        FROM usuarios u LEFT JOIN clientes c ON c.id=u.cliente_id
+        WHERE u.id=$1 AND u.activo AND (u.rol <> 'cliente' OR c.activo)
     `, [id]);
 
     return rows[0];

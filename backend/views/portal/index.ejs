@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi taller | Taller Roma</title>
+    <link rel="stylesheet" href="/css/pages/operaciones.css">
+    <link rel="stylesheet" href="/css/pages/portal.css">
+    <% if (vista === 'solicitud') { %><script src="/js/portal-presupuesto.js" defer></script><% } %>
+</head>
+<body>
+<header class="portal-cabecera">
+    <div class="portal-ancho portal-barra">
+        <a href="/cliente" class="portal-marca">Taller Roma <span>Mi taller</span></a>
+        <nav aria-label="Cuenta">
+            <% if (!usuario.clave_temporal) { %><a href="/cliente/clave">Cambiar contraseña</a><% } %>
+            <form action="/logout" method="post">
+                <input name="_csrf" type="hidden" value="<%= csrf %>">
+                <button type="submit" class="portal-boton">Salir</button>
+            </form>
+        </nav>
+    </div>
+</header>
+<main class="portal-ancho portal-contenido">
+    <% if (vista !== 'inicio' && !usuario.clave_temporal) { %><a href="/cliente">← Volver a Mi taller</a><% } %>
+    <% if (error) { %><p class="op-aviso error" role="alert"><%= error %></p>
+       <% } else if (guardado) { %><p class="op-aviso" role="status"><%= vista === 'presupuesto' ? 'Solicitud enviada al taller.' : 'Información enviada al taller.' %></p><% } %>
+    <%- include(vista) %>
+    <%- include('../partials/contacto-whatsapp', { whatsappUrl: typeof whatsappUrl === 'string' ? whatsappUrl : '' }) %>
+</main>
+</body>
+</html>

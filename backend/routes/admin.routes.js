@@ -16,6 +16,7 @@ const router = express.Router();
 
 router.use(requerirSesion, requerirAdmin);
 router.use(require('./operations.routes'));
+router.use(require('./portal-admin.routes'));
 
 // PÁGINAS ADMINISTRATIVAS
 

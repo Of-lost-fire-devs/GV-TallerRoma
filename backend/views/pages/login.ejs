@@ -21,6 +21,8 @@
 
             <% if (error) { %>
                 <p class="login-error" role="alert"><%= error %></p>
+            <% } else if (typeof claveActualizada !== 'undefined' && claveActualizada) { %>
+                <p class="login-exito" role="status">Contraseña actualizada. Iniciá sesión de nuevo.</p>
             <% } %>
 
             <section data-panel="login">
@@ -64,7 +66,8 @@
                 </form>
 
                 <div class="login-alternativa">
-                    <p>Acceso exclusivo para personal autorizado.</p>
+                    <p>Para clientes y personal con una cuenta habilitada por el taller.</p>
+                    <%- include('../partials/contacto-whatsapp') %>
                 </div>
             </section>
 

@@ -158,7 +158,8 @@ exports.responder = async (id, datos, usuario) => {
     return Budget.responder(
         V.id(id, 'Presupuesto'),
         adminId,
-        V.texto(datos.mensaje, 'Mensaje de respuesta', 2000)
+        V.texto(datos.mensaje, 'Mensaje de respuesta', 2000),
+        datos.publicar_cliente == null ? false : V.booleano(datos.publicar_cliente)
     );
 };
 
@@ -181,10 +182,24 @@ exports.crearInterno = (datos, usuario) => {
     const adminId = validarAdmin(usuario);
     const clienteId = V.id(datos.cliente_id, 'Cliente');
     const ordenId = datos.orden_id ? V.id(datos.orden_id, 'Orden') : null;
-    const codigos = [datos.codigo ?? []].flat(), cantidades = [datos.cantidad ?? []].flat();
-    if (codigos.length !== cantidades.length || codigos.length > 100) V.error('Productos no válidos.');
-    const productos = validarProductos(codigos.flatMap((codigo, i) =>
-        codigo || cantidades[i] ? [{ codigo, cantidad: cantidades[i] }] : []));
+    const productos = productosDeFormulario(datos);
     return Budget.crear({ usuarioId: null, adminId, clienteId, ordenId,
         mensaje: V.texto(datos.mensaje, 'Observaciones', 2000, false), productos });
 };
+
+
+function productosDeFormulario(datos,max=100) {
+    const codigos = [datos.codigo ?? []].flat(), cantidades = [datos.cantidad ?? []].flat();
+    if (codigos.length !== cantidades.length || codigos.length > max) V.error('Productos no válidos.');
+    return validarProductos(codigos.flatMap((codigo,i)=>codigo || cantidades[i]
+        ? [{ codigo, cantidad: V.entero(cantidades[i],'Cantidad',1,max===10 ? 999 : 2147483647) }] : []));
+}
+exports.crearPortal = (datos,cuenta) => {
+    if (cuenta.rol !== 'cliente' || !cuenta.cliente_id || cuenta.clave_temporal) V.error('Cuenta no autorizada.',403);
+    return Budget.crear({
+        usuarioId:cuenta.id,clienteId:cuenta.cliente_id,desdePortal:true,
+        ordenId:datos.orden_id ? V.id(datos.orden_id,'Orden') : null,
+        mensaje:V.texto(datos.mensaje,'Observaciones',2000,false),productos:productosDeFormulario(datos,10)
+    });
+};
+exports.publicar = (id,usuario) => Budget.publicar(V.id(id,'Presupuesto'),validarAdmin(usuario));

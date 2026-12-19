@@ -1,0 +1,25 @@
+<% const p=datos.cotizacion; %>
+<h1>Presupuesto #<%= p.id %></h1>
+<section class="portal-tarjeta">
+    <p>Estado: <strong><%= estados[p.estado] %></strong> · <%= fecha(p.creado_en) %></p>
+    <% if (p.orden_id) { %><p>Orden asociada: <a href="/cliente/ordenes/<%= p.orden_id %>">TR-<%= p.orden_id %></a></p><% } %>
+    <% if (!p.respuesta) { %><p>Todavía no hay una respuesta publicada.</p><% } %>
+    <h2>Repuestos</h2>
+    <ul class="portal-lista">
+        <% for (const item of datos.items) { %>
+        <li><strong><%= item.nombre %></strong><small><%= item.codigo %> · <%= item.cantidad %> solicitadas</small>
+            <% if (p.respuesta && item.cantidad_confirmada !== null) { %>
+                <% if (item.cantidad_confirmada) { %>
+                    <small><%= item.cantidad_confirmada %> confirmadas × <%= pesos(item.precio_confirmado) %> = <strong><%= pesos(item.subtotal) %></strong></small>
+                <% } else { %><small>Sin unidades confirmadas</small><% } %>
+            <% } %>
+        </li>
+        <% } %>
+    </ul>
+    <% if (p.respuesta) { %>
+    <p>Total confirmado por el taller: <strong><%= pesos(datos.total ?? 0) %></strong></p>
+    <h2>Respuesta del taller</h2>
+    <p class="portal-texto"><%= p.respuesta %></p>
+    <p>El presupuesto no reserva repuestos ni realiza cobros.</p>
+    <% } %>
+</section>
