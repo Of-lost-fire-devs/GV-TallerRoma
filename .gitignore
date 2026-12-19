@@ -21,3 +21,6 @@ logs/
 # Archivos temporales
 .DS_Store
 Thumbs.db
+
+# Almacenamiento privado de Taller Roma
+storage/

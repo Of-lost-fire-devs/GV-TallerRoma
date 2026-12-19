@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<%= csrf %>">
+
+    <title>Órdenes de trabajo | Taller Roma</title>
+
+    <link rel="stylesheet" href="/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/css/pages/admin-clientes.css">
+    <link rel="stylesheet" href="/css/pages/admin-ordenes.css">
+
+    <script src="/js/admin-ordenes.js" defer></script>
+</head>
+
+<body class="panel-body">
+
+    <%- include('../partials/panel-sidebar') %>
+
+    <main class="panel-main">
+
+        <%- include('../partials/panel-topbar') %>
+
+        <div class="panel-contenido">
+
+            <header class="panel-titulo clientes-encabezado">
+
+                <div>
+                    <h1>Órdenes de trabajo</h1>
+                    <p>Control de reparaciones y mantenimiento.</p>
+                </div>
+
+                <button type="button"
+                        id="nuevaOrden"
+                        class="cliente-btn principal">
+                    + Nueva orden de trabajo
+                </button>
+
+            </header>
+
+            <section class="panel-estadisticas">
+
+                <% [
+                    ['Pendientes', 'pendientes', 'naranja', '⏱'],
+                    ['En proceso', 'en_proceso', 'azul', '🔧'],
+                    ['Esperando repuestos', 'esperando_repuestos', 'amarillo', '📦'],
+                    ['Listos para entregar', 'listos', 'verde', '✓']
+                ].forEach(([titulo, id, color, icono]) => { %>
+
+                    <article class="panel-stat <%= color %>">
+
+                        <div class="panel-stat-encabezado">
+                            <span><%= titulo %></span>
+                            <span class="panel-stat-icono">
+                                <%= icono %>
+                            </span>
+                        </div>
+
+                        <strong data-stat="<%= id %>">—</strong>
+
+                    </article>
+
+                <% }); %>
+
+            </section>
+
+            <section class="panel-seccion">
+
+                <div class="panel-seccion-titulo">
+                    <h2>Registro de trabajos</h2>
+                    <p>Consultá el estado de cada unidad.</p>
+                </div>
+
+                <div class="clientes-filtros">
+
+                    <input type="search"
+                           id="buscarOrden"
+                           aria-label="Buscar orden"
+                           placeholder="Buscar orden, cliente, vehículo o patente...">
+
+                    <select id="filtroEstado"
+                            aria-label="Estado de la orden">
+
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="diagnostico">Diagnóstico</option>
+                        <option value="en_proceso">En proceso</option>
+                        <option value="esperando_repuestos">Esperando repuestos</option>
+                        <option value="listo">Listo</option>
+                        <option value="entregado">Entregado</option>
+                        <option value="cancelado">Cancelado</option>
+
+                    </select>
+
+                    <select id="filtroTipo"
+                            aria-label="Tipo de trabajo">
+
+                        <option value="">Todos los trabajos</option>
+                        <option value="reparacion">Reparación</option>
+                        <option value="mantenimiento">Mantenimiento</option>
+                        <option value="diagnostico">Diagnóstico</option>
+
+                    </select>
+
+                </div>
+
+                <p id="ordenesMensaje"
+                   class="cliente-mensaje"
+                   role="status"></p>
+
+                <div id="ordenesListado"
+                     class="clientes-listado"
+                     aria-live="polite">
+
+                    <div class="panel-vacio">
+                        <p>Cargando órdenes...</p>
+                    </div>
+
+                </div>
+
+                <div id="ordenesPaginacion"
+                     class="clientes-paginacion"></div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <%- include('../partials/orden-modal') %>
+
+</body>
+</html>

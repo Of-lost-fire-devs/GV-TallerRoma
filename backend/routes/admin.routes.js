@@ -7,6 +7,7 @@ const classification = require('../controllers/classification.controller');
 const image = require('../controllers/image.controller');
 const budget = require('../controllers/budget.controller');
 const clientRoutes = require('./client.routes');
+const workOrderRoutes = require('./work-order.routes');
 
 const { recibirImagen } = require('../middlewares/upload.middleware');
 const { requerirSesion, requerirAdmin, validarCSRF } = require('../middlewares/auth.middleware');
@@ -22,6 +23,7 @@ router.get('/productos', admin.productos);
 router.get('/presupuestos', admin.presupuestos);
 
 router.get('/clientes', admin.clientes);
+router.get('/ordenes', admin.ordenes);
 
 // PRODUCTOS
 
@@ -66,6 +68,6 @@ router.post('/api/presupuestos/:id/respuesta', validarCSRF, budget.responder);
 router.patch('/api/presupuestos/:id/estado', validarCSRF, budget.cambiarEstado);
 
 router.use('/api', clientRoutes);
-
+router.use('/api', workOrderRoutes);
 
 module.exports = router;

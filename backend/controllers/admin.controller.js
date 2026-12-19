@@ -2,7 +2,7 @@ const db = require('../config/database');
 
 const menuAdmin = [
     { id: 'dashboard', nombre: 'Panel principal', icono: '▦', url: '/admin' },
-    { id: 'ordenes', nombre: 'Órdenes de trabajo', icono: '🔧' },
+    { id: 'ordenes', nombre: 'Órdenes de trabajo', icono: '🔧', url: '/admin/ordenes'},
     { id: 'clientes', nombre: 'Clientes y vehículos', icono: '👥', url: '/admin/clientes'},
     { id: 'vehiculos', nombre: 'Vehículos y maquinaria', icono: '🚜' },
     { id: 'productos', nombre: 'Repuestos e inventario', icono: '📦', url: '/admin/productos' },
@@ -188,6 +188,25 @@ exports.clientes = async (req, res, next) => {
         );
 
         res.render('admin/clientes', { panel });
+    } catch (error) {
+        next(error);
+    }
+};
+
+exports.ordenes = async (req, res, next) => {
+    try {
+        const notificaciones = await obtenerNotificaciones(
+            req.usuario.id
+        );
+
+        const panel = crearPanel(
+            'Órdenes de trabajo',
+            'ordenes',
+            notificaciones
+        );
+
+        res.render('admin/ordenes', { panel });
+
     } catch (error) {
         next(error);
     }

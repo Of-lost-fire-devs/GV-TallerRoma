@@ -1,0 +1,411 @@
+<!-- REGISTRO Y EDICIÓN DE ÓRDENES -->
+
+<dialog id="ordenModal" class="cliente-modal" aria-labelledby="ordenModalTitulo">
+
+    <header class="cliente-modal-header">
+        <h2 id="ordenModalTitulo">Nueva orden</h2>
+        <button type="button" data-cerrar="ordenModal" aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="ordenForm">
+
+        <input type="hidden" name="id">
+
+        <div class="cliente-form-grid">
+
+            <label class="campo-completo">Cliente y vehículo *
+                <select name="vehiculo_cliente_id" required>
+                    <option value="">Seleccionar unidad</option>
+                </select>
+            </label>
+
+            <label>Tipo de trabajo *
+                <select name="tipo" required>
+                    <option value="reparacion">Reparación</option>
+                    <option value="mantenimiento">Mantenimiento</option>
+                    <option value="diagnostico">Diagnóstico</option>
+                </select>
+            </label>
+
+            <label>Técnico responsable
+                <select name="tecnico_id">
+                    <option value="">Sin asignar</option>
+                </select>
+            </label>
+
+            <label class="campo-completo">Motivo de ingreso *
+                <textarea name="motivo" maxlength="2000" rows="3" required></textarea>
+            </label>
+
+            <label>Fecha estimada de entrega
+                <input type="date" name="fecha_estimada">
+            </label>
+
+            <label>Mano de obra
+                <input type="number" name="mano_obra"
+                    min="0" max="9999999999.99" step="0.01" value="0" required>
+            </label>
+
+            <label>Costo estimado total
+                <input type="number" name="costo_estimado"
+                    min="0" max="9999999999.99" step="0.01" value="0" required>
+            </label>
+
+        </div>
+
+        <div id="camposReparacion" class="cliente-form-grid orden-reparacion" hidden>
+
+            <label class="campo-completo">Diagnóstico
+                <textarea name="diagnostico" maxlength="5000" rows="4"></textarea>
+            </label>
+
+            <label class="campo-completo">Trabajo realizado
+                <textarea name="trabajo_realizado" maxlength="5000" rows="4"></textarea>
+            </label>
+
+            <label class="campo-completo">Progreso de reparación:
+                <strong id="progresoValor">0%</strong>
+                <input type="range" name="progreso" min="0" max="99" value="0">
+            </label>
+
+        </div>
+
+        <p id="ordenFormMensaje" class="cliente-mensaje" role="status"></p>
+
+        <footer class="cliente-modal-footer">
+            <button type="button" class="cliente-btn" data-cerrar="ordenModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="cliente-btn principal">
+                Guardar orden
+            </button>
+        </footer>
+
+    </form>
+
+</dialog>
+
+
+<!-- DETALLE DE ORDEN -->
+
+<dialog id="ordenDetalleModal" class="cliente-modal" aria-labelledby="ordenDetalleTitulo">
+
+    <header class="cliente-modal-header">
+        <h2 id="ordenDetalleTitulo">Detalle de orden</h2>
+        <button type="button" data-cerrar="ordenDetalleModal" aria-label="Cerrar">×</button>
+    </header>
+
+    <div id="ordenDetalleDatos"></div>
+
+    <section class="orden-seccion">
+        <h3>Diagnóstico y reparación</h3>
+        <div id="ordenReparacion"></div>
+    </section>
+
+    <section class="orden-seccion">
+
+        <div class="orden-fotos-encabezado">
+            <h3>Evidencia fotográfica</h3>
+            <span id="ordenFotosCantidad">0 fotos</span>
+        </div>
+
+        <div id="ordenFotosGaleria" class="orden-fotos-galeria"></div>
+
+        <p id="ordenFotosMensaje" class="cliente-mensaje" role="status"></p>
+
+        <button type="button" id="agregarFotoOrden"
+            class="cliente-btn principal orden-foto-agregar">
+            + Agregar fotografía
+        </button>
+
+    </section>
+
+    <section class="orden-seccion">
+
+        <div class="orden-repuestos-encabezado">
+            <h3>Repuestos utilizados</h3>
+            <span id="ordenRepuestosCantidad">0 registros</span>
+        </div>
+
+        <div id="ordenRepuestosListado" class="orden-repuestos-listado"></div>
+
+        <div class="orden-repuestos-total">
+            <span>Total de repuestos</span>
+            <strong id="ordenRepuestosTotal">$ 0,00</strong>
+        </div>
+
+        <p id="ordenRepuestosMensaje" class="cliente-mensaje" role="status"></p>
+
+        <button type="button" id="agregarRepuestoOrden"
+            class="cliente-btn principal orden-repuesto-agregar">
+            + Agregar repuesto
+        </button>
+
+    </section>
+
+    <section class="orden-seccion">
+        <h3>Costos del trabajo</h3>
+        <div id="ordenCostos" class="cliente-detalle-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="orden-seccion">
+        <h3>Historial de actividad</h3>
+        <div id="ordenHistorial" class="orden-historial"></div>
+    </section>
+
+    <p id="ordenDetalleMensaje" class="cliente-mensaje" role="status"></p>
+
+    <footer class="cliente-modal-footer">
+
+        <button type="button" id="editarOrden" class="cliente-btn">
+            Editar reparación
+        </button>
+
+        <button type="button" id="cambiarEstadoOrden" class="cliente-btn principal">
+            Cambiar estado
+        </button>
+
+    </footer>
+
+</dialog>
+
+
+<!-- CAMBIO DE ESTADO -->
+
+<dialog id="ordenEstadoModal" class="cliente-modal compacto"
+    aria-labelledby="ordenEstadoTitulo">
+
+    <header class="cliente-modal-header">
+        <h2 id="ordenEstadoTitulo">Cambiar estado</h2>
+        <button type="button" data-cerrar="ordenEstadoModal" aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="ordenEstadoForm">
+
+        <div class="cliente-form-grid">
+
+            <div class="campo-completo cliente-dato">
+                <small>Estado actual</small>
+                <strong id="ordenEstadoActual"></strong>
+            </div>
+
+            <label class="campo-completo">Nuevo estado *
+                <select name="estado" required></select>
+            </label>
+
+            <label class="campo-completo">Observaciones
+                <textarea name="observaciones" maxlength="2000" rows="4"></textarea>
+            </label>
+
+        </div>
+
+        <p class="cliente-ayuda">
+            Los cambios quedarán registrados en el historial.
+            La cancelación requiere un motivo.
+        </p>
+
+        <p id="ordenEstadoMensaje" class="cliente-mensaje" role="status"></p>
+
+        <footer class="cliente-modal-footer">
+
+            <button type="button" class="cliente-btn" data-cerrar="ordenEstadoModal">
+                Volver
+            </button>
+
+            <button type="submit" class="cliente-btn principal">
+                Confirmar cambio
+            </button>
+
+        </footer>
+
+    </form>
+
+</dialog>
+
+
+<!-- EVIDENCIA FOTOGRÁFICA -->
+
+<dialog id="ordenFotoModal" class="cliente-modal compacto"
+    aria-labelledby="ordenFotoTitulo">
+
+    <header class="cliente-modal-header">
+        <h2 id="ordenFotoTitulo">Agregar fotografía</h2>
+        <button type="button" data-cerrar="ordenFotoModal" aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="ordenFotoForm" enctype="multipart/form-data">
+
+        <div class="cliente-form-grid">
+
+            <label class="campo-completo">Seleccionar fotografía *
+                <input type="file" id="ordenFotoArchivo" name="foto"
+                    accept="image/jpeg,image/png,image/webp" required>
+            </label>
+
+            <div class="campo-completo orden-foto-preview" id="ordenFotoPreview" hidden>
+                <img id="ordenFotoImagen" alt="Vista previa de la fotografía">
+            </div>
+
+            <label class="campo-completo">Descripción
+                <textarea name="descripcion" maxlength="250" rows="3"
+                    placeholder="Ej.: Estado del motor al ingresar al taller"></textarea>
+            </label>
+
+        </div>
+
+        <p class="cliente-ayuda">
+            Formatos permitidos: JPEG, PNG y WebP. Tamaño máximo: 5 MB.
+        </p>
+
+        <p id="ordenFotoMensaje" class="cliente-mensaje" role="status"></p>
+
+        <footer class="cliente-modal-footer">
+
+            <button type="button" class="cliente-btn" data-cerrar="ordenFotoModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="cliente-btn principal">
+                Guardar fotografía
+            </button>
+
+        </footer>
+
+    </form>
+
+</dialog>
+
+
+<!-- SELECTOR DE REPUESTOS -->
+
+<dialog id="ordenRepuestoModal" class="cliente-modal"
+    aria-labelledby="ordenRepuestoTitulo">
+
+    <header class="cliente-modal-header">
+        <h2 id="ordenRepuestoTitulo">Agregar repuesto</h2>
+        <button type="button" data-cerrar="ordenRepuestoModal" aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="ordenRepuestoForm">
+
+        <input type="hidden" name="producto_id">
+
+        <div class="orden-repuesto-selector">
+
+            <label>Buscar repuesto
+                <input type="search" id="buscarRepuestoOrden"
+                    placeholder="Código, nombre o marca..." autocomplete="off">
+            </label>
+
+            <div id="ordenRepuestosDisponibles" class="orden-repuestos-disponibles"></div>
+
+            <div id="ordenRepuestoSeleccionado" class="orden-repuesto-seleccionado" hidden>
+
+                <strong id="ordenRepuestoNombre"></strong>
+
+                <div class="cliente-detalle-grid">
+
+                    <div class="cliente-dato">
+                        <small>Stock disponible</small>
+                        <strong id="ordenRepuestoStock">0</strong>
+                    </div>
+
+                    <div class="cliente-dato">
+                        <small>Precio unitario</small>
+                        <strong id="ordenRepuestoPrecio">$ 0,00</strong>
+                    </div>
+
+                    <div class="cliente-dato">
+                        <small>Ubicación</small>
+                        <strong id="ordenRepuestoUbicacion">—</strong>
+                    </div>
+
+                    <div class="cliente-dato">
+                        <small>Stock restante</small>
+                        <strong id="ordenRepuestoStockRestante">0</strong>
+                    </div>
+
+                </div>
+
+                <label>Cantidad utilizada
+                    <input type="number" name="cantidad" id="ordenRepuestoCantidad"
+                        min="1" step="1" value="1" required>
+                </label>
+
+                <div class="orden-repuestos-total">
+                    <span>Subtotal</span>
+                    <strong id="ordenRepuestoSubtotal">$ 0,00</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <p id="ordenRepuestoMensaje" class="cliente-mensaje" role="status"></p>
+
+        <footer class="cliente-modal-footer">
+
+            <button type="button" class="cliente-btn" data-cerrar="ordenRepuestoModal">
+                Cancelar
+            </button>
+
+            <button type="submit" id="guardarRepuestoOrden"
+                class="cliente-btn principal" disabled>
+                Agregar a la reparación
+            </button>
+
+        </footer>
+
+    </form>
+
+</dialog>
+
+
+<!-- DEVOLUCIÓN AL INVENTARIO -->
+
+<dialog id="ordenDevolucionModal" class="cliente-modal compacto"
+    aria-labelledby="ordenDevolucionTitulo">
+
+    <header class="cliente-modal-header">
+        <h2 id="ordenDevolucionTitulo">Devolver repuesto</h2>
+        <button type="button" data-cerrar="ordenDevolucionModal" aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="ordenDevolucionForm">
+
+        <input type="hidden" name="repuesto_id">
+
+        <div id="ordenDevolucionDatos" class="orden-devolucion-datos"></div>
+
+        <div class="orden-devolucion-aviso">
+            Las unidades serán retiradas de la reparación y restituidas
+            al inventario. Esta operación no genera reembolsos monetarios.
+        </div>
+
+        <div class="cliente-form-grid">
+
+            <label class="campo-completo">Motivo de devolución
+                <textarea name="motivo" maxlength="250" rows="3"
+                    placeholder="Ingresá el motivo de devolución..." required></textarea>
+            </label>
+
+        </div>
+
+        <p id="ordenDevolucionMensaje" class="cliente-mensaje" role="status"></p>
+
+        <footer class="cliente-modal-footer">
+
+            <button type="button" class="cliente-btn" data-cerrar="ordenDevolucionModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="cliente-btn peligro">
+                Confirmar devolución
+            </button>
+
+        </footer>
+
+    </form>
+
+</dialog>

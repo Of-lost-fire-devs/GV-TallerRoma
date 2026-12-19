@@ -1,0 +1,447 @@
+/* TALLER ROMA — ÓRDENES DE TRABAJO */
+
+:root {
+    --orden-acento: #f59e0b;
+    --orden-amarillo: #fbbf24;
+    --orden-texto: #f5f5f5;
+    --orden-muted: #a3a3a3;
+    --orden-panel: #151515;
+    --orden-fondo: #101010;
+    --orden-borde: #333;
+    --orden-verde: #4ade80;
+    --orden-rojo: #f87171;
+}
+
+/* BASES COMPARTIDAS */
+
+.orden-texto, .orden-evento, .orden-foto-card, .orden-foto-preview,
+.orden-repuesto-card, .orden-repuesto-opcion, .orden-devolucion-datos {
+    border: 1px solid var(--orden-borde);
+    background: var(--orden-panel);
+}
+
+.orden-foto-card, .orden-foto-preview, .orden-repuesto-card,
+.orden-repuesto-seleccionado, .orden-devolucion-datos {
+    border-radius: 10px;
+}
+
+.orden-progreso-info, .orden-fotos-encabezado, .orden-repuestos-encabezado,
+.orden-repuesto-fila, .orden-repuestos-total, .orden-costo-total {
+    display: flex;
+    justify-content: space-between;
+}
+
+.orden-fotos-encabezado, .orden-repuestos-encabezado,
+.orden-repuesto-fila, .orden-repuestos-total, .orden-costo-total {
+    align-items: center;
+    gap: 12px;
+}
+
+.orden-progreso, .orden-historial, .orden-fotos-galeria, .orden-foto-info,
+.orden-repuestos-listado, .orden-repuesto-card, .orden-repuesto-selector,
+.orden-repuesto-selector label, .orden-repuestos-disponibles,
+.orden-repuesto-opcion, .orden-repuesto-seleccionado, .orden-devolucion-datos {
+    display: grid;
+}
+
+.orden-texto, .orden-repuesto-card, .orden-repuesto-seleccionado,
+.orden-devolucion-datos {
+    padding: 14px;
+}
+
+.orden-evento small, .orden-foto-info span, #ordenFotosCantidad,
+#ordenRepuestosCantidad, .orden-repuesto-card small, .orden-repuesto-card p,
+.orden-repuesto-opcion small, .orden-devolucion-datos small {
+    color: var(--orden-muted);
+}
+
+#ordenFotosCantidad, #ordenRepuestosCantidad, .orden-repuesto-card small,
+.orden-repuesto-opcion small, .orden-devolucion-datos small {
+    font-size: 12px;
+}
+
+.orden-texto p, .orden-evento p, .orden-foto-info strong,
+.orden-foto-info span, .orden-repuesto-card strong,
+.orden-repuesto-opcion strong, .orden-devolucion-datos > strong {
+    overflow-wrap: anywhere;
+}
+
+.orden-reparacion[hidden], .orden-foto-preview[hidden],
+.orden-repuesto-seleccionado[hidden] {
+    display: none;
+}
+
+/* ESTADOS Y PROGRESO */
+
+.orden-numero {
+    color: var(--orden-acento);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.orden-estado {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #a3a3a31a;
+    color: var(--orden-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.orden-estado.diagnostico { background: #60a5fa1a; color: #60a5fa; }
+.orden-estado.en_proceso { background: #f59e0b1a; color: var(--orden-acento); }
+.orden-estado.esperando_repuestos { background: #fbbf241a; color: var(--orden-amarillo); }
+.orden-estado.listo, .orden-estado.entregado { background: #22c55e1a; color: var(--orden-verde); }
+.orden-estado.cancelado { background: #ef44441a; color: var(--orden-rojo); }
+
+.orden-progreso { gap: 8px; }
+.orden-progreso-info { font-size: 13px; }
+
+.orden-barra {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--orden-borde);
+}
+
+.orden-barra > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--orden-acento);
+    transition: width .25s ease;
+}
+
+.orden-barra.completa > span { background: #22c55e; }
+
+/* DETALLE E HISTORIAL */
+
+.orden-seccion {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--orden-borde);
+}
+
+.orden-seccion h3 { margin: 0 0 16px; font-size: 16px; }
+.orden-reparacion { margin-top: 20px; }
+
+.orden-reparacion input[type="range"] {
+    padding: 0;
+    accent-color: var(--orden-acento);
+}
+
+.orden-texto { margin-bottom: 16px; border-radius: 8px; }
+
+.orden-texto p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.orden-historial {
+    gap: 12px;
+    padding-left: 16px;
+    border-left: 2px solid var(--orden-borde);
+}
+
+.orden-evento {
+    position: relative;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.orden-evento::before {
+    position: absolute;
+    top: 18px;
+    left: -23px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--orden-acento);
+    content: '';
+}
+
+.orden-evento p { margin: 8px 0; font-size: 13px; }
+
+/* FOTOGRAFÍAS Y REPUESTOS */
+
+.orden-fotos-encabezado, .orden-repuestos-encabezado { margin-bottom: 14px; }
+.orden-fotos-encabezado h3, .orden-repuestos-encabezado h3 { margin: 0; }
+#ordenFotosCantidad { white-space: nowrap; }
+
+.orden-fotos-vacio, .orden-repuestos-vacio {
+    padding: 24px 12px;
+    border: 1px dashed #444;
+    border-radius: 10px;
+    text-align: center;
+    color: var(--orden-muted);
+    font-size: 13px;
+}
+
+.orden-fotos-vacio { grid-column: 1 / -1; padding-inline: 14px; }
+
+.orden-foto-agregar, .orden-repuesto-agregar { width: 100%; }
+.orden-foto-agregar { margin-top: 14px; }
+.orden-repuesto-agregar { margin-top: 10px; }
+
+/* EVIDENCIA FOTOGRÁFICA */
+
+.orden-fotos-galeria {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.orden-foto-card { min-width: 0; overflow: hidden; }
+
+.orden-foto-card a {
+    display: block;
+    overflow: hidden;
+    background: var(--orden-fondo);
+}
+
+.orden-foto-card img, .orden-foto-preview img {
+    display: block;
+    width: 100%;
+}
+
+.orden-foto-card img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform .2s ease;
+}
+
+.orden-foto-card a:hover img { transform: scale(1.04); }
+
+.orden-foto-card a:focus-visible {
+    outline: 2px solid var(--orden-acento);
+    outline-offset: -2px;
+}
+
+.orden-foto-info { gap: 5px; padding: 12px; }
+
+.orden-foto-info strong {
+    color: var(--orden-texto);
+    font-size: 13px;
+}
+
+.orden-foto-info span { font-size: 11px; }
+
+#ordenFotoArchivo {
+    width: 100%;
+    padding: 12px;
+    background: var(--orden-fondo);
+    border: 1px dashed #555;
+    border-radius: 8px;
+    color: var(--orden-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#ordenFotoArchivo::file-selector-button {
+    margin-right: 10px;
+    padding: 9px 12px;
+    background: var(--orden-acento);
+    border: 0;
+    border-radius: 6px;
+    color: var(--orden-fondo);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#ordenFotoArchivo::file-selector-button:hover { background: var(--orden-amarillo); }
+
+.orden-foto-preview {
+    overflow: hidden;
+    background: var(--orden-fondo);
+}
+
+.orden-foto-preview img {
+    max-height: 280px;
+    object-fit: contain;
+}
+
+/* REPUESTOS Y RESUMEN ECONÓMICO */
+
+.orden-repuestos-listado, .orden-repuesto-card { gap: 10px; }
+
+.orden-repuesto-fila, .orden-repuestos-total, .orden-costo-total {
+    flex-wrap: wrap;
+}
+
+.orden-repuesto-card strong { color: var(--orden-texto); }
+.orden-repuesto-card p { margin: 0; font-size: 13px; }
+
+.orden-repuestos-total {
+    padding: 14px 0;
+    margin-top: 10px;
+    border-top: 1px solid var(--orden-borde);
+}
+
+.orden-repuestos-total strong {
+    color: var(--orden-acento);
+    font-size: 19px;
+}
+
+.orden-costo-total {
+    grid-column: 1 / -1;
+    padding: 16px;
+    border: 1px solid #f59e0b44;
+    border-radius: 8px;
+    background: #f59e0b0d;
+    color: var(--orden-texto);
+}
+
+.orden-costo-total strong {
+    color: var(--orden-acento);
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+/* SELECTOR DE REPUESTOS */
+
+.orden-repuesto-selector, .orden-repuesto-seleccionado { gap: 14px; }
+
+.orden-repuesto-selector label {
+    gap: 7px;
+    color: var(--orden-texto);
+    font-size: 13px;
+}
+
+.orden-repuesto-selector input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    color: var(--orden-texto);
+    background: var(--orden-fondo);
+    border: 1px solid #444;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.orden-repuesto-selector input:focus {
+    outline: 1px solid var(--orden-acento);
+    border-color: var(--orden-acento);
+}
+
+.orden-repuestos-disponibles {
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.orden-repuesto-opcion {
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    text-align: left;
+    color: var(--orden-texto);
+    border-radius: 9px;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color .2s, background .2s;
+}
+
+.orden-repuesto-opcion:is(:hover, :focus-visible, .seleccionado) {
+    border-color: var(--orden-acento);
+}
+
+.orden-repuesto-opcion.seleccionado { background: #f59e0b0d; }
+
+.orden-repuesto-opcion:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.orden-repuesto-stock {
+    color: var(--orden-verde);
+    font-size: 12px;
+}
+
+.orden-repuesto-stock.bajo { color: var(--orden-amarillo); }
+
+.orden-repuesto-seleccionado {
+    background: var(--orden-panel);
+    border: 1px solid var(--orden-acento);
+}
+
+#ordenRepuestoNombre {
+    color: var(--orden-acento);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+/* DEVOLUCIÓN AL INVENTARIO */
+
+.orden-repuesto-devolver {
+    width: 100%;
+    margin-top: 4px;
+    color: var(--orden-rojo);
+    background: transparent;
+    border: 1px solid #ef444455;
+}
+
+.orden-repuesto-devolver:hover:not(:disabled) {
+    background: #ef444415;
+    border-color: #ef4444;
+}
+
+.orden-devolucion-datos { gap: 8px; margin-bottom: 14px; }
+
+.orden-devolucion-aviso {
+    padding: 12px;
+    margin-bottom: 16px;
+    color: var(--orden-amarillo);
+    background: #f59e0b0d;
+    border: 1px solid #f59e0b44;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .orden-seccion { margin-top: 18px; }
+    .orden-estado { font-size: 10px; }
+
+    .orden-fotos-galeria {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .orden-foto-info { padding: 9px; }
+    .orden-foto-info strong { font-size: 12px; }
+    .orden-foto-info span { font-size: 10px; }
+
+    .orden-foto-preview img, .orden-repuestos-disponibles {
+        max-height: 220px;
+    }
+
+    .orden-repuesto-card, .orden-repuesto-seleccionado {
+        padding: 10px;
+    }
+
+    .orden-repuestos-total strong { font-size: 17px; }
+    .orden-repuesto-fila { gap: 8px; }
+    .orden-costo-total { padding: 12px; }
+    .orden-costo-total strong { font-size: 18px; }
+}
+
+@media (max-width: 360px) {
+    .orden-fotos-galeria { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .orden-barra > span, .orden-foto-card img, .orden-repuesto-opcion {
+        transition: none;
+    }
+
+    .orden-foto-card a:hover img { transform: none; }
+}
