@@ -1,0 +1,25 @@
+# Taller Roma
+
+Sistema de gestión de clientes, vehículos, órdenes de trabajo, repuestos y presupuestos.
+
+## Arranque local
+
+1. Instalá Node.js 24 y ejecutá `npm ci`.
+2. En PostgreSQL, creá la base `taller_roma` con el rol propietario `taller_roma_app`. Conectate como ese rol y aplicá `database/schema.sql` y después `database/seed.sql`. El esquema se aplica a una base nueva; no lo ejecutes de nuevo sobre una base existente.
+3. Copiá `.env.example` a `.env`, completá la contraseña de PostgreSQL y definí un `SESSION_SECRET` propio. No subas `.env`.
+4. Ejecutá `node backend/scripts/crear-admin.js` en una terminal interactiva, luego `npm start`. Entrá a `http://127.0.0.1:3002/login`. `GET /prueba-servidor` confirma que el proceso responde.
+
+## Deploy y almacenamiento
+
+- Usá el `PORT` del proveedor y `HOST=0.0.0.0` cuando el hosting necesite alcanzar el proceso desde fuera del contenedor. En producción, configurá HTTPS y `NODE_ENV=production`.
+- Si un proxy HTTPS termina TLS antes de Node, configurá `TRUST_PROXY` únicamente con las IP o redes exactas del proxy confiable (por ejemplo `loopback` para un proxy local). El proxy debe sobrescribir las cabeceras reenviadas y el proceso no debe quedar accesible directamente desde Internet. Dejá esta opción vacía si no hay proxy confiable. [Configuración de proxies en Express](https://expressjs.com/en/guide/behind-proxies/).
+- Montá un **volumen persistente** con permisos de escritura para el proceso y configurá `STORAGE_DIR` con su ruta absoluta, fuera de `frontend/`. Se crean `productos/` y `reparaciones/` por separado. Solo las imágenes de productos se sirven en `/imgs/productos/`; la evidencia de reparaciones mantiene el acceso exclusivo para administradores. Una ruta configurada no garantiza que el hosting conserve el disco: verificá el montaje.
+- Para mover imágenes ya existentes, respaldá la base y los archivos. Copiá el contenido de `frontend/imgs/productos/` a `STORAGE_DIR/productos/`, y el de `storage/reparaciones/` a `STORAGE_DIR/reparaciones/`, sin renombrar archivos. Verificá el acceso antes de quitar las copias anteriores. Incluí la base y el volumen en los respaldos.
+
+## Órdenes canceladas
+
+Cancelar una orden **no repone stock automáticamente**. Si los repuestos no se usaron y volvieron físicamente al depósito, abrí la orden cancelada y elegí **Devolver repuesto** para cada registro que vuelva completo. La devolución exige motivo y registra un movimiento de stock. No se permite agregar repuestos a una orden cancelada ni devolver un registro dos veces. No es un reembolso de dinero.
+
+## Prueba de integración
+
+En una **instancia local descartable**, prepará una base vacía `taller_roma`, propiedad de `taller_roma_app`. La prueba se conecta solo a `127.0.0.1`, aplica el esquema, usa datos ficticios y deja esos datos en la instancia; no la ejecutes sobre una base de trabajo. Pasá `ROMA_TEST_DB_PORT` y `ROMA_TEST_DB_PASSWORD` y corré `npm run test:integracion`. Cubre inicio en puerto alternativo, login, productos, órdenes, cancelación y devolución, y acceso a imágenes después de reiniciar.

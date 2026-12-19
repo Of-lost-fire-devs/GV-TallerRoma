@@ -7,6 +7,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node backend/server.js",
+    "test:integracion": "node test/integracion.cjs",
     "dev": "nodemon --exec node backend/server.js"
   },
   "dependencies": {

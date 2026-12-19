@@ -80,6 +80,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const editable = orden =>
         Boolean(orden && !['listo', 'entregado', 'cancelado'].includes(orden.estado));
 
+    const permiteDevolucion = orden => editable(orden) || orden?.estado === 'cancelado';
+
     const permiteFoto = orden =>
         Boolean(orden && !['entregado', 'cancelado'].includes(orden.estado));
 
@@ -556,7 +558,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error('Ingresá el motivo de cancelación.');
 
             if (['cancelado', 'entregado', 'listo'].includes(datos.estado) &&
-                !confirm(`¿Confirmar estado "${estados[datos.estado]}"?`))
+                !confirm(datos.estado === 'cancelado'
+                    ? '¿Cancelar esta orden? El stock no cambia automáticamente. Devolvé solo los repuestos que vuelvan físicamente al inventario.'
+                    : `¿Confirmar estado "${estados[datos.estado]}"?`))
                 return;
 
             await consultar(`/${id}/estado`, 'PATCH', datos);
@@ -725,7 +729,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${escapar(r.usuario)} · ${escapar(fecha(r.creado_en))}
                 </small>
 
-                ${editable(actual()) ? `
+                ${permiteDevolucion(actual()) ? `
                     <button type="button"
                         class="cliente-btn orden-repuesto-devolver"
                         data-devolver-repuesto="${escapar(r.id)}">
@@ -941,7 +945,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     on('ordenRepuestosListado', 'click', e => {
-        if (!disponible() || !editable(actual())) return;
+        if (!disponible() || !permiteDevolucion(actual())) return;
 
         const boton = e.target.closest('[data-devolver-repuesto]');
 
@@ -969,7 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
     on('ordenDevolucionForm', 'submit', e => {
         e.preventDefault();
 
-        if (!disponible() || !editable(actual())) return;
+        if (!disponible() || !permiteDevolucion(actual())) return;
 
         const { repuesto_id, motivo } = formulario(e.currentTarget);
         const observacion = motivo.trim();

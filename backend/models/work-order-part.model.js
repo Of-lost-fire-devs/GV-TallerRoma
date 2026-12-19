@@ -29,7 +29,7 @@ async function transaccion(operacion) {
 
 // CONSULTAS Y VALIDACIONES INTERNAS
 
-async function bloquearOrden(conexion, id) {
+async function bloquearOrden(conexion, id, { devolucion = false } = {}) {
     const { rows: [orden] } = await conexion.query(`
         SELECT id, estado, progreso
         FROM ordenes_trabajo
@@ -40,7 +40,7 @@ async function bloquearOrden(conexion, id) {
     if (!orden)
         error('La orden no existe.', 404);
 
-    if (estadosCerrados.includes(orden.estado))
+    if (estadosCerrados.includes(orden.estado) && !(devolucion && orden.estado === 'cancelado'))
         error('La orden no permite modificar repuestos.', 409);
 
     return orden;
@@ -236,7 +236,7 @@ exports.devolver = (
 
     motivo = motivo.trim();
 
-    const orden = await bloquearOrden(conexion, ordenId);
+    const orden = await bloquearOrden(conexion, ordenId, { devolucion: true });
 
     const { rows: [repuesto] } = await conexion.query(`
         SELECT id, producto_id, cantidad, precio_unitario

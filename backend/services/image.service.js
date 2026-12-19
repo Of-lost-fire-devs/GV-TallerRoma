@@ -4,9 +4,7 @@ const fs = require('fs/promises');
 const { randomUUID } = require('crypto');
 const V = require('../utils/validation');
 
-const carpeta = path.resolve(
-    __dirname, '../../frontend/imgs/productos'
-);
+const { productos: carpeta } = require('../config/storage');
 
 exports.guardar = async archivo => {
     if (!archivo)

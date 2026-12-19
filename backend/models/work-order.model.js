@@ -357,7 +357,7 @@ exports.cambiarEstado = (
             estado = $2,
             progreso = $3,
             fecha_finalizacion = CASE
-                WHEN $2 = 'listo' THEN NOW()
+                WHEN $2::varchar = 'listo' THEN NOW()
                 ELSE fecha_finalizacion
             END,
             actualizado_en = NOW()

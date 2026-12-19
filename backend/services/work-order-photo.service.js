@@ -7,9 +7,7 @@ const Photo = require('../models/work-order-photo.model');
 const Order = require('../models/work-order.model');
 const V = require('../utils/validation');
 
-const DIRECTORIO = path.resolve(
-    __dirname, '../../storage/reparaciones'
-);
+const { reparaciones: DIRECTORIO } = require('../config/storage');
 
 const FORMATOS = ['jpeg', 'png', 'webp'];
 const MAXIMO_BYTES = 5 * 1024 * 1024;
