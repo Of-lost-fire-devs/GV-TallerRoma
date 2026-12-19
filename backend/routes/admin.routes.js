@@ -21,6 +21,8 @@ router.get('/', admin.dashboard);
 router.get('/productos', admin.productos);
 router.get('/presupuestos', admin.presupuestos);
 
+router.get('/clientes', admin.clientes);
+
 // PRODUCTOS
 
 router.get('/api/productos', product.listar);
@@ -64,5 +66,6 @@ router.post('/api/presupuestos/:id/respuesta', validarCSRF, budget.responder);
 router.patch('/api/presupuestos/:id/estado', validarCSRF, budget.cambiarEstado);
 
 router.use('/api', clientRoutes);
+
 
 module.exports = router;

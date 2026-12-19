@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<%= csrf %>">
+
+    <title>Clientes y vehículos | Taller Roma</title>
+
+    <link rel="stylesheet" href="/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/css/pages/admin-clientes.css">
+
+    <script src="/js/admin-clientes.js" defer></script>
+</head>
+
+<body class="panel-body">
+
+    <%- include('../partials/panel-sidebar') %>
+
+    <main class="panel-main">
+
+        <%- include('../partials/panel-topbar') %>
+
+        <div class="panel-contenido">
+
+            <header class="panel-titulo clientes-encabezado">
+                <div>
+                    <h1>Clientes y vehículos</h1>
+                    <p>Gestioná particulares, empresas y sus unidades.</p>
+                </div>
+
+                <button type="button"
+                        id="nuevoCliente"
+                        class="cliente-btn principal">
+                    + Registrar cliente
+                </button>
+            </header>
+
+            <section class="panel-estadisticas">
+
+                <% [
+                    ['Total clientes', 'statTotal', 'naranja', '👥'],
+                    ['Clientes activos', 'statActivos', 'verde', '✓'],
+                    ['Particulares', 'statParticulares', 'azul', '👤'],
+                    ['Empresas', 'statEmpresas', 'violeta', '🏢']
+                ].forEach(([titulo, id, color, icono]) => { %>
+
+                    <article class="panel-stat <%= color %>">
+
+                        <div class="panel-stat-encabezado">
+                            <span><%= titulo %></span>
+                            <span class="panel-stat-icono">
+                                <%= icono %>
+                            </span>
+                        </div>
+
+                        <strong id="<%= id %>">—</strong>
+
+                    </article>
+
+                <% }); %>
+
+            </section>
+
+            <section class="panel-seccion">
+
+                <div class="panel-seccion-titulo">
+                    <h2>Registro de clientes</h2>
+                    <p>Consultá y administrá la cartera del taller.</p>
+                </div>
+
+                <div class="clientes-filtros">
+
+                    <input type="search"
+                           id="buscarCliente"
+                           placeholder="Buscar nombre, documento o teléfono..."
+                           aria-label="Buscar clientes">
+
+                    <select id="filtroTipo"
+                            aria-label="Tipo de cliente">
+                        <option value="">Todos los tipos</option>
+                        <option value="particular">Particulares</option>
+                        <option value="empresa">Empresas</option>
+                    </select>
+
+                    <select id="filtroEstado"
+                            aria-label="Estado del cliente">
+                        <option value="">Todos los estados</option>
+                        <option value="true">Activos</option>
+                        <option value="false">Inactivos</option>
+                    </select>
+
+                </div>
+
+                <p id="clientesMensaje"
+                   class="cliente-mensaje"
+                   role="status"></p>
+
+                <div id="clientesListado"
+                     class="clientes-listado"
+                     aria-live="polite">
+
+                    <div class="panel-vacio">
+                        <p>Cargando clientes...</p>
+                    </div>
+
+                </div>
+
+                <div id="clientesPaginacion"
+                     class="clientes-paginacion"></div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <%- include('../partials/cliente-modal') %>
+
+</body>
+</html>

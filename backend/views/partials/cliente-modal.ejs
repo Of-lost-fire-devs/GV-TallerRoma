@@ -1,0 +1,316 @@
+<dialog id="clienteModal" class="cliente-modal">
+
+    <header class="cliente-modal-header">
+        <h2 id="clienteModalTitulo">Registrar cliente</h2>
+        <button type="button"
+                data-cerrar="clienteModal"
+                aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="clienteForm">
+
+        <input type="hidden" name="id">
+
+        <div class="cliente-form-grid">
+
+            <label>
+                Tipo de cliente
+                <select name="tipo" required>
+                    <option value="particular">Particular</option>
+                    <option value="empresa">Empresa</option>
+                </select>
+            </label>
+
+            <label>
+                Nombre o razón social *
+                <input name="nombre" maxlength="150" required>
+            </label>
+
+            <label>
+                Documento o identificación fiscal
+                <input name="documento" maxlength="50">
+            </label>
+
+            <label>
+                Persona de contacto
+                <input name="contacto" maxlength="100">
+            </label>
+
+            <label>
+                Teléfono
+                <input type="tel" name="telefono" maxlength="30">
+            </label>
+
+            <label>
+                Correo electrónico
+                <input type="email" name="email" maxlength="254">
+            </label>
+
+            <label class="campo-completo">
+                Dirección
+                <input name="direccion" maxlength="250">
+            </label>
+
+            <label class="campo-completo">
+                Observaciones
+                <textarea name="observaciones"
+                          maxlength="2000"
+                          rows="3"></textarea>
+            </label>
+
+        </div>
+
+        <p id="clienteFormMensaje"
+           class="cliente-mensaje"
+           role="status"></p>
+
+        <footer class="cliente-modal-footer">
+
+            <button type="button"
+                    class="cliente-btn"
+                    data-cerrar="clienteModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="cliente-btn principal">
+                Guardar cliente
+            </button>
+
+        </footer>
+
+    </form>
+
+</dialog>
+
+
+<dialog id="clienteDetalleModal" class="cliente-modal">
+
+    <header class="cliente-modal-header">
+        <h2>Detalle del cliente</h2>
+        <button type="button"
+                data-cerrar="clienteDetalleModal"
+                aria-label="Cerrar">×</button>
+    </header>
+
+    <div id="clienteDetalleDatos"></div>
+
+    <section class="cliente-unidades">
+
+        <div class="clientes-encabezado">
+
+            <h3>Vehículos y maquinaria</h3>
+
+            <button type="button"
+                    id="nuevoVehiculo"
+                    class="cliente-btn principal">
+                + Agregar unidad
+            </button>
+
+        </div>
+
+        <div id="clienteVehiculos"></div>
+
+    </section>
+
+    <p id="clienteDetalleMensaje"
+       class="cliente-mensaje"
+       role="status"></p>
+
+    <footer class="cliente-modal-footer">
+
+        <button type="button"
+                id="editarCliente"
+                class="cliente-btn">
+            Editar cliente
+        </button>
+
+        <button type="button"
+                id="estadoCliente"
+                class="cliente-btn">
+            Cambiar estado
+        </button>
+
+    </footer>
+
+</dialog>
+
+
+<dialog id="vehiculoModal" class="cliente-modal">
+
+    <header class="cliente-modal-header">
+        <h2 id="vehiculoModalTitulo">Registrar unidad</h2>
+        <button type="button"
+                data-cerrar="vehiculoModal"
+                aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="vehiculoForm">
+
+        <input type="hidden" name="id">
+        <input type="hidden" name="cliente_id">
+
+        <div class="cliente-form-grid">
+
+            <label class="campo-completo">
+                Marca y modelo *
+                <select name="vehiculo_id" required>
+                    <option value="">Seleccionar modelo</option>
+                </select>
+            </label>
+
+            <div class="campo-completo">
+                <button type="button"
+                        id="nuevoModelo"
+                        class="cliente-btn">
+                    + Registrar marca y modelo
+                </button>
+            </div>
+
+            <label>
+                Año
+                <input type="number" name="anio" min="1900">
+            </label>
+
+            <label>
+                Color
+                <input name="color" maxlength="50">
+            </label>
+
+            <label>
+                Patente
+                <input name="patente" maxlength="30">
+            </label>
+
+            <label>
+                Número de serie
+                <input name="numero_serie" maxlength="100">
+            </label>
+
+            <label>
+                Kilometraje
+                <input type="number"
+                       name="kilometraje"
+                       min="0"
+                       max="2147483647"
+                       step="1">
+            </label>
+
+            <label>
+                Horas de uso
+                <input type="number"
+                       name="horas_uso"
+                       min="0"
+                       max="9999999999.99"
+                       step="0.01">
+            </label>
+
+            <label class="campo-completo">
+                Observaciones
+                <textarea name="observaciones"
+                          maxlength="2000"
+                          rows="3"></textarea>
+            </label>
+
+        </div>
+
+        <p class="cliente-ayuda">
+            Ingresá al menos una patente o un número de serie.
+        </p>
+
+        <p id="vehiculoFormMensaje"
+           class="cliente-mensaje"
+           role="status"></p>
+
+        <footer class="cliente-modal-footer">
+
+            <button type="button"
+                    class="cliente-btn"
+                    data-cerrar="vehiculoModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="cliente-btn principal">
+                Guardar unidad
+            </button>
+
+        </footer>
+
+    </form>
+
+</dialog>
+
+
+<dialog id="modeloModal" class="cliente-modal compacto">
+
+    <header class="cliente-modal-header">
+        <h2>Nueva marca y modelo</h2>
+        <button type="button"
+                data-cerrar="modeloModal"
+                aria-label="Cerrar">×</button>
+    </header>
+
+    <form id="modeloForm">
+
+        <div class="cliente-form-grid">
+
+            <label>
+                Marca *
+                <input name="marca" maxlength="100" required>
+            </label>
+
+            <label>
+                Modelo *
+                <input name="modelo" maxlength="100" required>
+            </label>
+
+            <label class="campo-completo">
+                Tipo de vehículo *
+                <select name="tipo" required>
+
+                    <option value="">Seleccionar tipo</option>
+
+                    <% [
+                        ['auto', 'Automóvil'],
+                        ['moto', 'Motocicleta'],
+                        ['camioneta', 'Camioneta'],
+                        ['camion', 'Camión'],
+                        ['utilitario', 'Utilitario'],
+                        ['tractor', 'Tractor'],
+                        ['excavadora', 'Excavadora'],
+                        ['grua', 'Grúa'],
+                        ['maquinaria', 'Maquinaria pesada'],
+                        ['otro', 'Otro']
+                    ].forEach(([valor, nombre]) => { %>
+
+                        <option value="<%= valor %>">
+                            <%= nombre %>
+                        </option>
+
+                    <% }); %>
+
+                </select>
+            </label>
+
+        </div>
+
+        <p id="modeloFormMensaje"
+           class="cliente-mensaje"
+           role="status"></p>
+
+        <footer class="cliente-modal-footer">
+
+            <button type="button"
+                    class="cliente-btn"
+                    data-cerrar="modeloModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="cliente-btn principal">
+                Guardar modelo
+            </button>
+
+        </footer>
+
+    </form>
+
+</dialog>

@@ -3,7 +3,7 @@ const db = require('../config/database');
 const menuAdmin = [
     { id: 'dashboard', nombre: 'Panel principal', icono: '▦', url: '/admin' },
     { id: 'ordenes', nombre: 'Órdenes de trabajo', icono: '🔧' },
-    { id: 'clientes', nombre: 'Clientes', icono: '👥' },
+    { id: 'clientes', nombre: 'Clientes y vehículos', icono: '👥', url: '/admin/clientes'},
     { id: 'vehiculos', nombre: 'Vehículos y maquinaria', icono: '🚜' },
     { id: 'productos', nombre: 'Repuestos e inventario', icono: '📦', url: '/admin/productos' },
     { id: 'presupuestos', nombre: 'Presupuestos', icono: '📋', url: '/admin/presupuestos' },
@@ -173,4 +173,22 @@ exports.presupuestos = async (req, res) => {
     );
 
     res.render('admin/presupuestos', { panel });
+};
+
+exports.clientes = async (req, res, next) => {
+    try {
+        const notificaciones = await obtenerNotificaciones(
+            req.usuario.id
+        );
+
+        const panel = crearPanel(
+            'Clientes y vehículos',
+            'clientes',
+            notificaciones
+        );
+
+        res.render('admin/clientes', { panel });
+    } catch (error) {
+        next(error);
+    }
 };

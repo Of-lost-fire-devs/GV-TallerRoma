@@ -28,6 +28,4 @@ router.patch('/vehiculos-clientes/:id/estado', validarCSRF, client.cambiarEstado
 router.get('/modelos-vehiculos', client.listarModelos);
 router.post('/modelos-vehiculos', validarCSRF, client.crearModelo);
 
-router.use('/api', clientRoutes);
-
 module.exports = router;

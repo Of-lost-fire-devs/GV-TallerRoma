@@ -1,0 +1,373 @@
+/* TALLER ROMA - CLIENTES Y VEHICULOS */
+
+.clientes-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.cliente-btn {
+    padding: 11px 16px;
+    border: 1px solid var(--panel-borde);
+    border-radius: 8px;
+    background: var(--panel-sidebar);
+    color: var(--panel-texto);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cliente-btn:hover {
+    border-color: var(--panel-acento);
+}
+
+.cliente-btn.principal {
+    background: var(--panel-acento);
+    border-color: var(--panel-acento);
+    color: #101010;
+}
+
+.cliente-btn.principal:hover {
+    background: #fbbf24;
+}
+
+.cliente-btn.peligro {
+    color: var(--panel-rojo);
+    border-color: var(--panel-rojo);
+}
+
+.cliente-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.clientes-filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px 160px;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.clientes-filtros input,
+.clientes-filtros select,
+.cliente-form-grid input,
+.cliente-form-grid select,
+.cliente-form-grid textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--panel-borde);
+    border-radius: 8px;
+    background: var(--panel-fondo);
+    color: var(--panel-texto);
+    color-scheme: dark;
+    font: inherit;
+    font-size: 14px;
+}
+
+.clientes-filtros input:focus,
+.clientes-filtros select:focus,
+.cliente-form-grid input:focus,
+.cliente-form-grid select:focus,
+.cliente-form-grid textarea:focus {
+    outline: 1px solid var(--panel-acento);
+    border-color: var(--panel-acento);
+}
+
+.clientes-listado {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+}
+
+.cliente-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--panel-borde);
+    border-radius: 10px;
+    background: var(--panel-sidebar);
+}
+
+.cliente-tarjeta:hover {
+    border-color: var(--panel-acento);
+}
+
+.cliente-tarjeta-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cliente-tarjeta-header > div {
+    min-width: 0;
+}
+
+.cliente-tarjeta h3 {
+    margin: 0 0 5px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.cliente-icono {
+    flex: 0 0 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #f59e0b1a;
+    color: var(--panel-acento);
+    font-size: 21px;
+}
+
+.cliente-tarjeta p,
+.cliente-ayuda {
+    margin: 0;
+    color: var(--panel-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.cliente-tarjeta-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--panel-borde);
+}
+
+.cliente-estado {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cliente-estado.activo {
+    color: var(--panel-verde);
+}
+
+.cliente-estado.inactivo {
+    color: var(--panel-rojo);
+}
+
+.clientes-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    font-size: 13px;
+}
+
+.cliente-mensaje {
+    color: var(--panel-verde);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.cliente-mensaje.error {
+    color: var(--panel-rojo);
+}
+
+.cliente-mensaje:empty {
+    display: none;
+}
+
+
+/* MODALES */
+
+.cliente-modal {
+    width: min(720px, calc(100% - 24px));
+    max-height: 90vh;
+    margin: auto;
+    padding: 24px;
+    overflow-y: auto;
+    border: 1px solid var(--panel-borde);
+    border-radius: 14px;
+    background: var(--panel-superficie);
+    color: var(--panel-texto);
+}
+
+.cliente-modal.compacto {
+    max-width: 480px;
+}
+
+.cliente-modal::backdrop {
+    background: #000000b3;
+}
+
+.cliente-modal-header,
+.cliente-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cliente-modal-header {
+    margin-bottom: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--panel-borde);
+}
+
+.cliente-modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.cliente-modal-header button {
+    background: transparent;
+    border: none;
+    color: var(--panel-muted);
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.cliente-modal-footer {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding-top: 15px;
+    border-top: 1px solid var(--panel-borde);
+}
+
+.cliente-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.cliente-form-grid label {
+    display: grid;
+    gap: 8px;
+    color: var(--panel-muted);
+    font-size: 13px;
+}
+
+.campo-completo {
+    grid-column: 1 / -1;
+}
+
+.cliente-form-grid textarea {
+    resize: vertical;
+}
+
+.cliente-ayuda {
+    margin-top: 14px;
+}
+
+.cliente-detalle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.cliente-dato {
+    display: grid;
+    gap: 6px;
+    overflow-wrap: anywhere;
+}
+
+.cliente-dato small {
+    color: var(--panel-muted);
+}
+
+.cliente-unidades {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--panel-borde);
+}
+
+.cliente-unidades h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+#clienteVehiculos {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.cliente-unidad {
+    display: grid;
+    gap: 10px;
+    padding: 15px;
+    background: var(--panel-sidebar);
+    border: 1px solid var(--panel-borde);
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+
+.cliente-unidad-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .clientes-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .clientes-filtros input {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .clientes-encabezado {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cliente-form-grid,
+    .cliente-detalle-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cliente-modal {
+        padding: 18px;
+    }
+
+    .cliente-modal-footer > button {
+        flex: 1;
+    }
+}
+
+/* AJUSTES DE INTERACCION */
+
+.clientes-listado > .panel-vacio {
+    grid-column: 1 / -1;
+    margin-top: 0;
+}
+
+.cliente-modal .cliente-detalle-grid {
+    margin-top: 18px;
+}
+
+.cliente-modal h2 {
+    overflow-wrap: anywhere;
+}
+
+.cliente-modal :focus-visible,
+.clientes-listado :focus-visible,
+.clientes-paginacion :focus-visible {
+    outline: 2px solid var(--panel-acento);
+    outline-offset: 3px;
+}
+
+.cliente-modal button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
