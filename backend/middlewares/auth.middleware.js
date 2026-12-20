@@ -6,7 +6,7 @@ exports.cargarUsuario = async (req, res, next) => {
 
     req.usuario = id ? await User.buscarPorId(id) : null;
 
-    if (req.usuario?.rol === 'cliente' && req.session.versionCredenciales !== req.usuario.version_credenciales)
+    if (req.usuario && req.session.versionCredenciales !== req.usuario.version_credenciales)
         req.usuario = null;
 
     if (id && !req.usuario) {

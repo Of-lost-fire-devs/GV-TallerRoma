@@ -9,6 +9,7 @@ a { color:#1c5482; }
 .portal-barra { justify-content:space-between; }
 .portal-marca { font-size:1.2rem; font-weight:700; text-decoration:none; }
 .portal-marca span { display:block; font-size:.8rem; font-weight:400; }
+.portal-cuenta { display:flex; align-items:center; min-height:2.75rem; min-width:0; overflow-wrap:anywhere; text-underline-offset:.15em; }
 .portal-contenido { padding-block:1.3rem 3rem; }
 .portal-contenido h1,.portal-contenido h2 { line-height:1.2; }
 .portal-contenido h1 { font-size:clamp(1.6rem,5vw,2.35rem); }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recuperar contraseña | Taller Roma</title>
+    <link rel="stylesheet" href="/css/base/variables.css">
+    <link rel="stylesheet" href="/css/base/global.css">
+    <link rel="stylesheet" href="/css/pages/login.css">
+    <link rel="stylesheet" href="/css/pages/cuenta.css">
+</head>
+<body>
+<main class="login-section cuenta-fondo">
+    <div class="login-container cuenta-contenedor cuenta-recuperar">
+        <span class="login-etiqueta">TALLER ROMA</span>
+        <h1>Recuperar contraseña</h1>
+        <%- include('../partials/cuenta-aviso') %>
+        <% if (paso === 'codigo') { %>
+            <p class="cuenta-ayuda" id="recuperar-codigo-ayuda">Si te llegó un código, ingresalo y elegí una contraseña nueva.</p>
+            <form action="/recuperar-clave/confirmar" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <%- include('../partials/cuenta-codigo', { id: 'recuperar-codigo', ayuda: 'recuperar-codigo-ayuda' }) %>
+                <p class="cuenta-ayuda" id="recuperar-clave-ayuda">La contraseña nueva debe tener al menos 12 caracteres.</p>
+                <%- include('../partials/cuenta-clave-nueva', { prefijo: 'recuperar', ayuda: 'recuperar-clave-ayuda' }) %>
+                <button type="submit" class="boton-inicio">Guardar contraseña nueva</button>
+            </form>
+            <% if (correoDisponible) { %>
+                <details class="cuenta-reenviar">
+                    <summary class="auth-enlace">Pedir otro código</summary>
+                    <p class="cuenta-ayuda">Pedilo solo si no llegó el anterior o si venció. Usá el código más reciente.</p>
+                    <%- include('../partials/recuperar-solicitud', { alternativa: true }) %>
+                </details>
+            <% } %>
+        <% } else if (correoDisponible) { %>
+            <p class="cuenta-ayuda">Ingresá tu usuario o correo. Si la cuenta tiene un correo verificado, te enviaremos un código.</p>
+            <%- include('../partials/recuperar-solicitud', { alternativa: false }) %>
+        <% } else { %>
+            <p class="cuenta-ayuda">La recuperación por correo no está disponible en esta instalación. Pedile ayuda al taller para volver a acceder.</p>
+        <% } %>
+        <a class="auth-enlace cuenta-volver" href="/login">← Volver al inicio de sesión</a>
+    </div>
+</main>
+</body>
+</html>

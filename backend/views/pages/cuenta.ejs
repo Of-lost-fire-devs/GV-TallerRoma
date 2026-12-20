@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi cuenta | Taller Roma</title>
+    <link rel="stylesheet" href="/css/base/variables.css">
+    <link rel="stylesheet" href="/css/base/global.css">
+    <link rel="stylesheet" href="/css/pages/login.css">
+    <link rel="stylesheet" href="/css/pages/cuenta.css">
+</head>
+<body>
+<main class="login-section cuenta-fondo">
+    <div class="login-container cuenta-contenedor">
+        <span class="login-etiqueta">TALLER ROMA</span>
+        <h1>Mi cuenta</h1>
+        <p class="login-descripcion">Usuario: <strong><%= usuario.usuario %></strong></p>
+        <%- include('../partials/cuenta-aviso') %>
+        <div class="cuenta-secciones">
+            <section class="cuenta-seccion" aria-labelledby="cuenta-clave">
+                <h2 id="cuenta-clave">Cambiar contraseña</h2>
+                <p class="cuenta-ayuda" id="cuenta-clave-ayuda">Elegí una contraseña de al menos 12 caracteres.</p>
+                <form action="/mi-cuenta/clave" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <div class="input-contenedor">
+                        <label for="clave-actual">Contraseña actual</label>
+                        <div class="input-grupo"><input id="clave-actual" name="actual" type="password" autocomplete="current-password" required></div>
+                    </div>
+                    <%- include('../partials/cuenta-clave-nueva', { prefijo: 'cuenta', ayuda: 'cuenta-clave-ayuda' }) %>
+                    <button type="submit" class="boton-inicio">Cambiar contraseña</button>
+                </form>
+            </section>
+            <section class="cuenta-seccion" aria-labelledby="cuenta-correo">
+                <h2 id="cuenta-correo">Correo de recuperación</h2>
+                <p class="cuenta-ayuda cuenta-correo-actual"><%= usuario.email %> · <%= correoVerificado ? "Verificado" : "Sin verificar" %></p>
+                <% if (pendiente) { %>
+                    <p class="cuenta-ayuda" id="cuenta-codigo-ayuda">Ingresá el código enviado al correo indicado para confirmar.</p>
+                    <form action="/mi-cuenta/correo/confirmar" method="post">
+                        <input type="hidden" name="_csrf" value="<%= csrf %>">
+                        <%- include('../partials/cuenta-codigo', { id: 'correo-codigo', ayuda: 'cuenta-codigo-ayuda' }) %>
+                        <button type="submit" class="boton-inicio">Verificar correo</button>
+                    </form>
+                <% } %>
+                <% if (correoDisponible) { %>
+                    <p class="cuenta-ayuda">Podés verificar tu correo actual o confirmar uno nuevo. El cambio se aplica solo al confirmar el código.</p>
+                    <form action="/mi-cuenta/correo" method="post">
+                        <input type="hidden" name="_csrf" value="<%= csrf %>">
+                        <div class="input-contenedor">
+                            <label for="correo-nuevo">Correo a verificar</label>
+                            <div class="input-grupo"><input id="correo-nuevo" name="email" value="<%= usuario.email %>" type="email" autocomplete="email" maxlength="254" required></div>
+                        </div>
+                        <div class="input-contenedor">
+                            <label for="correo-clave-actual">Contraseña actual</label>
+                            <div class="input-grupo"><input id="correo-clave-actual" name="actual" type="password" autocomplete="current-password" required></div>
+                        </div>
+                        <button type="submit" class="<%= pendiente ? 'boton-alternativo' : 'boton-inicio' %>">
+                            <%= pendiente ? 'Enviar un código nuevo' : 'Enviar código' %>
+                        </button>
+                    </form>
+                <% } else { %>
+                    <p class="cuenta-ayuda">El envío de correos no está disponible en esta instalación.</p>
+                <% } %>
+            </section>
+        </div>
+        <a class="auth-enlace cuenta-volver" href="<%= retorno %>">← Volver a mi panel</a>
+    </div>
+</main>
+</body>
+</html>

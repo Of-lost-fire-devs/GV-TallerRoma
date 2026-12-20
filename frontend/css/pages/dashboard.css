@@ -193,6 +193,7 @@
 }
 
 .panel-avatar {
+    flex: 0 0 42px;
     display: grid;
     place-items: center;
     width: 42px;
@@ -204,10 +205,24 @@
     font-weight: bold;
 }
 
+.panel-identidad { min-width: 0; }
+
 .panel-identidad strong,
 .panel-identidad small {
     display: block;
 }
+
+.panel-enlace-cuenta {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+    color: var(--panel-texto);
+    text-decoration: none;
+}
+
+.panel-enlace-cuenta strong { text-decoration: underline; text-underline-offset: .15em; }
 
 .panel-identidad strong { font-size: 14px; }
 

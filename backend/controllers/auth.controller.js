@@ -19,6 +19,7 @@ exports.mostrar = (req, res) => {
     res.render('pages/login', {
         vista: 'login',
         error: null,
+        correoActualizado: req.query.correo === 'actualizado',
         claveActualizada: req.query.clave === 'actualizada'
     });
 };
@@ -41,6 +42,7 @@ exports.login = async (req, res) => {
         res.set('Cache-Control','no-store').status(status).render('pages/login', {
             vista: 'login',
             claveActualizada: false,
+            correoActualizado: false,
             error: status < 500
                 ? error.message
                 : 'Ocurrió un error. Intentá nuevamente.'

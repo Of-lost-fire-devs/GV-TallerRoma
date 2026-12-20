@@ -1,0 +1,7 @@
+<div class="input-contenedor">
+    <label for="<%= id %>">Código de 6 dígitos</label>
+    <div class="input-grupo">
+        <input id="<%= id %>" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code"
+            pattern="[0-9]{6}" minlength="6" maxlength="6" aria-describedby="<%= ayuda %>" required>
+    </div>
+</div>

@@ -69,5 +69,6 @@ app.use('/tecnico/presupuestos', require('../routes/budget-technician.routes'));
 app.use('/tecnico', require('../routes/technician.routes'));
 app.use('/cliente', require('../routes/portal.routes'));
 app.use('/', authRoutes);
+app.use(require('../routes/cuenta.routes'));
 
 module.exports = app;

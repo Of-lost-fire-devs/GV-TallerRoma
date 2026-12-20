@@ -43,3 +43,5 @@ Para verificar restauración, instalá `pg_dump` y `pg_restore` compatibles y ag
 ### Actualizar una base existente
 
 No reapliques el esquema sobre una base en uso. Respaldá la base y las imágenes y aplicá ambas migraciones en orden (`001_operaciones_taller.sql` y `002_portal_clientes.sql`). Para una base nueva, usá el esquema y el seed actuales. Los comandos y la lista de pruebas de entrega están en la [guía de despliegue](docs/DEPLOY.md).
+
+En otra base descartable vacía, `npm run test:cuenta` usa las mismas variables, aplica las migraciones y prueba el correo y la recuperación con un SMTP local autenticado y TLS. Requiere OpenSSL para generar un certificado temporal de prueba. No usa un servicio externo ni envía correos reales a terceros.

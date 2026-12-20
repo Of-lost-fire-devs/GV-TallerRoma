@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "test:integracion": "node test/integracion.cjs",
-    "dev": "nodemon --exec node backend/server.js"
+    "dev": "nodemon --exec node backend/server.js",
+    "test:cuenta": "node test/cuenta.cjs"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -19,10 +20,12 @@
     "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.8",
     "pg": "^8.23.1",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "smtp-server": "^3.22.1"
   }
 }

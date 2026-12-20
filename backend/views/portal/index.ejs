@@ -13,7 +13,9 @@
     <div class="portal-ancho portal-barra">
         <a href="/cliente" class="portal-marca">Taller Roma <span>Mi taller</span></a>
         <nav aria-label="Cuenta">
-            <% if (!usuario.clave_temporal) { %><a href="/cliente/clave">Cambiar contraseña</a><% } %>
+            <% if (!usuario.clave_temporal) { %>
+                <a href="/mi-cuenta" class="portal-cuenta" aria-label="Mi cuenta: <%= usuario.usuario %>"><%= usuario.usuario %></a>
+            <% } %>
             <form action="/logout" method="post">
                 <input name="_csrf" type="hidden" value="<%= csrf %>">
                 <button type="submit" class="portal-boton">Salir</button>

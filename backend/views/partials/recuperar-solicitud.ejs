@@ -1,0 +1,11 @@
+<form action="/recuperar-clave" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="input-contenedor">
+        <label for="recuperar-identificador">Usuario o correo electrónico</label>
+        <div class="input-grupo">
+            <input type="text" id="recuperar-identificador" name="identificador" autocomplete="username"
+                autocapitalize="none" spellcheck="false" maxlength="254" required>
+        </div>
+    </div>
+    <button type="submit" class="<%= alternativa ? 'boton-alternativo' : 'boton-inicio' %>">Solicitar código</button>
+</form>

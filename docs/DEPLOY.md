@@ -27,7 +27,7 @@ Usá **una base y un almacenamiento**. El modo local no copia ni sincroniza dato
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/seed.sql
   ```
 
-- Si la base ya existe, **no corras `schema.sql`**. Hacé el respaldo del punto 4 y ejecutá **en orden**:
+- Si la base ya existe, **no corras `schema.sql`** y hacé el respaldo del punto 4. Tanto en una instalación nueva como en una actualización, aplicá las migraciones **en orden**:
 
   ```sh
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/001_operaciones_taller.sql
@@ -36,6 +36,7 @@ Usá **una base y un almacenamiento**. El modo local no copia ni sincroniza dato
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/004_panel_y_retiros.sql
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/005_presupuestos_vistos.sql
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/006_anular_gastos.sql
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/007_cuenta_recuperacion.sql
   ```
 
 - Copiá `.env.example` a `.env` con permisos privados. Completá DB y una clave de sesión larga, aleatoria y exclusiva de esta instalación. No uses datos de prueba. Si hay PostgreSQL administrado, configurá TLS y la CA indicada por el proveedor, sin desactivar la validación. La base debe conservar el nombre y el rol anteriores.
@@ -91,3 +92,15 @@ Para una recuperación real, usá el mismo procedimiento en una instalación vac
 ## Demo Android existente
 
 Solo para la demo reparada que usa PostgreSQL nativo de Termux. No es una instalación de producción. Cerrá el servidor con Ctrl+C, guardá `actualizar-termux.sh` en Descargas y ejecutá `bash ~/storage/downloads/actualizar-termux.sh SHA_COMPLETO` (usá la revisión publicada que se te indicó). El actualizador usa Internet, guarda un respaldo local de la base y los archivos, aplica solo migraciones y deja la versión anterior en el contenedor. Después iniciá con `bash ~/taller-roma.sh`. El APK no se reinstala. No borres los respaldos ni reinstales Termux para actualizar.
+
+## Correo de cuenta y recuperación
+
+1. Aplicá `007_cuenta_recuperacion.sql` si actualizás una base existente. Para una instalación nueva, seguí el mismo flujo de esquema y migraciones.
+2. Configurá las variables `ROMA_SMTP_*` de `.env.example` y reiniciá. Usá un remitente autorizado por el proveedor y credenciales de servicio; no las subas a Git. Se admite SMTP con TLS directo (465) o STARTTLS obligatorio (por ejemplo, 587). La entrega depende de la conexión a Internet y del proveedor. No se usa el buzón personal de un administrador.
+3. Cada usuario entra a **Mi cuenta**, ingresa su contraseña actual y confirma por código el correo existente o uno nuevo. Los correos de cuentas anteriores no se consideran verificados automáticamente; si alguien perdió la clave antes de confirmar el correo, usá el procedimiento administrativo de restablecimiento.
+4. Probá desde un navegador privado **¿Olvidaste tu contraseña?** con esa cuenta después de verificar el correo. Introducí el código de seis dígitos en la misma sesión que lo solicitó. Vence en diez minutos, admite cinco intentos y no se reutiliza. Si se solicita otro código después del intervalo de un minuto, solo sirve el más reciente.
+5. Probá con un buzón controlado antes de habilitarlo a clientes: confirmá recepción real, cambio de contraseña, rechazo de la anterior y cierre de otras sesiones. La aplicación no registra los códigos ni las contraseñas.
+
+La operación local y el cambio de contraseña con la contraseña actual no necesitan SMTP. La demo de Termux deja el envío deshabilitado hasta configurar SMTP con un remitente válido.
+
+En la demo Android reparada, si también querés probar entrega de correos, las variables `ROMA_SMTP_*` van en el `.env` privado del proyecto dentro del contenedor Debian, en `/home/romalocal/taller-roma/.env`. No uses el `demo.env` que genera el lanzador, porque se vuelve a escribir en cada arranque. El actualizador conserva el `.env` del proyecto.
