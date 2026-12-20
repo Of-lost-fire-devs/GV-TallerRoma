@@ -392,7 +392,10 @@ CREATE TABLE caja_retiros (
     monto NUMERIC(12,2) NOT NULL CHECK (monto > 0),
     concepto VARCHAR(150) NOT NULL CHECK (LENGTH(BTRIM(concepto)) > 0),
     operacion_id UUID NOT NULL UNIQUE,
-    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    anulado_en TIMESTAMPTZ,
+    anulado_por INTEGER REFERENCES usuarios(id),
+    motivo_anulacion VARCHAR(250)
 );
 
 CREATE INDEX caja_retiros_fecha_idx ON caja_retiros(creado_en DESC);

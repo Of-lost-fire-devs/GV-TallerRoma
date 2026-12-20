@@ -37,6 +37,7 @@ async function obtenerNotificaciones(usuarioId) {
 }
 
 const Dashboard = require('../services/dashboard.service');
+const Retiros = require('../services/operations/retiros');
 
 async function mostrarDashboard(req, res, error = null) {
     const [datos, notificaciones] = await Promise.all([
@@ -44,14 +45,25 @@ async function mostrarDashboard(req, res, error = null) {
     ]);
     res.render('admin/dashboard', {
         panel: crearPanel('Panel principal', 'dashboard', notificaciones),
-        ...datos, error, retiroGuardado: req.query.retiro === '1'
+        ...datos, error, retiroGuardado: req.query.retiro === '1', retiroAnulado: req.query.retiro === 'anulado'
     });
 }
 exports.dashboard = (req,res) => mostrarDashboard(req,res);
 exports.retirarCaja = async (req,res) => {
     try {
-        await Dashboard.retirar(req.body,req.usuario);
+        await Retiros.registrar(req.body,req.usuario);
         res.redirect(303,'/admin?retiro=1#caja');
+    } catch (error) {
+        if (!error.status) throw error;
+        res.status(error.status);
+        return mostrarDashboard(req,res,error.message);
+    }
+};
+
+exports.anularRetiro = async (req,res) => {
+    try {
+        await Retiros.anular(req.params.id,req.body.motivo,req.usuario);
+        res.redirect(303,'/admin?retiro=anulado#caja');
     } catch (error) {
         if (!error.status) throw error;
         res.status(error.status);

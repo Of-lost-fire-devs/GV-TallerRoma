@@ -22,6 +22,7 @@ router.use(require('./portal-admin.routes'));
 
 router.get('/', admin.dashboard);
 router.post('/caja/retiros', validarCSRF, admin.retirarCaja);
+router.post('/caja/retiros/:id/anular', validarCSRF, admin.anularRetiro);
 router.get('/productos', admin.productos);
 router.get('/presupuestos', admin.presupuestos);
 

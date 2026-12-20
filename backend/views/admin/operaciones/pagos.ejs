@@ -38,10 +38,13 @@
     </form>
 </section>
 <% const legible=d=>d.split('-').reverse().join('/');
-const filtro=p=>base+'?'+new URLSearchParams({desde:datos.desde,hasta:datos.hasta,pagina:p}).toString();
+const params=(p=datos.pagina,g=datos.gastos?.pagina || 1)=>new URLSearchParams({
+    desde:datos.desde,hasta:datos.hasta,pagina:p,gastos_pagina:g
+}).toString();
+const filtro=p=>base+'?'+params(p)+'#facturacion';
 const metodos={ efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',otro:'Otro (histórico)' };
 %>
-<section class="panel-seccion">
+<section class="panel-seccion" id="facturacion">
     <h2>Facturación <%= datos.desde===datos.hasta ? 'del día '+legible(datos.desde) : 'del '+legible(datos.desde)+' al '+legible(datos.hasta) %></h2>
     <% if (datos.tecnico) { %><p>Se muestran únicamente los cobros que registraste.</p><% } %>
     <form method="get" action="<%= base %>" class="op-form">
@@ -86,5 +89,38 @@ const metodos={ efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferenc
         <div><dt>Total transferencia</dt><dd><%= datos.formato(datos.totales.transferencia) %></dd></div>
         <% if (Number(datos.totales.otro)>0) { %><div><dt>Otros medios (histórico)</dt><dd><%= datos.formato(datos.totales.otro) %></dd></div><% } %>
         <div><dt>Total facturado</dt><dd><strong><%= datos.formato(datos.totales.total) %></strong></dd></div>
+        <% if (datos.gastos) { %>
+            <div><dt><%= datos.desde===datos.hasta ? 'Gastos del día' : 'Gastos del período' %></dt><dd><%= datos.formato(datos.gastos.total) %></dd></div>
+            <div><dt>Total neto</dt><dd><strong><%= datos.formato(datos.neto) %></strong></dd></div>
+        <% } %>
     </dl>
 </section>
+<% if (datos.gastos) { %>
+<section class="panel-seccion" id="gastos">
+    <h2><%= datos.desde===datos.hasta ? 'Detalle de gastos del día' : 'Detalle de gastos del período' %></h2>
+    <p>Los gastos anulados aparecen en el historial, pero no se descuentan del total.</p>
+    <% if (gastoAnulado) { %><p role="status">Gasto anulado. Se conserva en el historial.</p><% } %>
+    <% if (!datos.gastos.filas.length) { %><p>No hay gastos en estas fechas.</p><% } else { %>
+    <ul class="gastos-listado">
+        <% datos.gastos.filas.forEach(g=>{ %>
+        <li <%= g.anulado_en ? 'data-anulado' : '' %>>
+            <strong class="gasto-concepto"><%= g.concepto %></strong>
+            <strong class="gasto-importe"><%= datos.formato(g.monto) %></strong>
+            <small><%= datos.fechaHora.format(new Date(g.creado_en)) %> · Registró: <%= g.responsable %></small>
+            <% if (g.anulado_en) { %>
+                <small>Anulado por <%= g.anulado_por %> · <%= datos.fechaHora.format(new Date(g.anulado_en)) %> · <%= g.motivo_anulacion %></small>
+            <% } else { %>
+                <%- include('../../partials/caja-anular-gasto',{accion:base+'/gastos/'+g.id+'/anular?'+params()}) %>
+            <% } %>
+        </li><% }); %>
+    </ul>
+    <% } %>
+    <% if (datos.gastos.pagina>1 || datos.gastos.pagina*50<datos.gastos.cantidad) { %>
+        <nav class="cobros-paginacion" aria-label="Páginas de gastos">
+            <% if (datos.gastos.pagina>1) { %><a class="op-boton" href="<%= base+'?'+params(datos.pagina,datos.gastos.pagina-1)+'#gastos' %>">Anterior</a><% } %>
+            <span>Página <%= datos.gastos.pagina %></span>
+            <% if (datos.gastos.pagina*50<datos.gastos.cantidad) { %><a class="op-boton" href="<%= base+'?'+params(datos.pagina,datos.gastos.pagina+1)+'#gastos' %>">Siguiente</a><% } %>
+        </nav>
+    <% } %>
+</section>
+<% } %>

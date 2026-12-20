@@ -33,7 +33,7 @@ curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-ti
 mkdir "$paquete/src"
 tar -xzf "$paquete/app.tgz" -C "$paquete/src" --strip-components=1 --no-same-owner
 [[ -f "$paquete/src/backend/server.js" && -f "$paquete/src/package-lock.json" ]]
-migraciones=(003_cobros_y_ventas.sql 004_panel_y_retiros.sql 005_presupuestos_vistos.sql)
+migraciones=(003_cobros_y_ventas.sql 004_panel_y_retiros.sql 005_presupuestos_vistos.sql 006_anular_gastos.sql)
 for m in "${migraciones[@]}"; do
     [[ -s "$paquete/src/database/migrations/$m" ]] || { echo "Falta la migración $m. No se actualizó." >&2; exit 1; }
 done

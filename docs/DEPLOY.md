@@ -35,6 +35,7 @@ Usá **una base y un almacenamiento**. El modo local no copia ni sincroniza dato
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/003_cobros_y_ventas.sql
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/004_panel_y_retiros.sql
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/005_presupuestos_vistos.sql
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/006_anular_gastos.sql
   ```
 
 - Copiá `.env.example` a `.env` con permisos privados. Completá DB y una clave de sesión larga, aleatoria y exclusiva de esta instalación. No uses datos de prueba. Si hay PostgreSQL administrado, configurá TLS y la CA indicada por el proveedor, sin desactivar la validación. La base debe conservar el nombre y el rol anteriores.

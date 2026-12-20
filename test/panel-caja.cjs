@@ -47,7 +47,7 @@ async function main(){
     assert.equal((await run("SELECT to_regclass('public.usuarios') AS existente")).rows[0].existente,null,'Solo base descartable vacía.');
     await run(readFileSync('database/schema.sql','utf8'));
     await run(readFileSync('database/seed.sql','utf8'));
-    for(const archivo of ['003_cobros_y_ventas.sql','004_panel_y_retiros.sql','005_presupuestos_vistos.sql']){
+    for(const archivo of ['003_cobros_y_ventas.sql','004_panel_y_retiros.sql','005_presupuestos_vistos.sql','006_anular_gastos.sql']){
         const sql=readFileSync('database/migrations/'+archivo,'utf8');
         await run(sql); await run(sql);
     }
@@ -105,8 +105,32 @@ async function main(){
     for(let i=0;i<2;i++) assert.equal((await req('/admin/caja/retiros','POST',{concepto:'Combustible prueba',monto:'5.000,00',operacion:op})).status,303);
     html=await pagina();
     assert.match(html,/25\.000,00/);
+    const {rows:[actual]}=await run("SELECT id FROM caja_retiros WHERE operacion_id=$1",[op]);
     assert.equal((await run('SELECT count(*)::INT AS total FROM caja_retiros')).rows[0].total,1);
+    const {rows:[historico]}=await run(`INSERT INTO caja_retiros(usuario_id,monto,concepto,operacion_id,creado_en)
+        VALUES($1,55000,'Gasto de ayer',$2,${dia}-interval '1 second') RETURNING id`,[a.id,randomUUID()]);
+    const compras=(d,h=d)=>'/admin/pagos?desde='+d+'&hasta='+h;
+    let cobros=await (await req(compras(ayer))).text();
+    assert.match(cobros,/Gasto de ayer/);
+    assert.doesNotMatch(cobros,/Combustible prueba/);
+    assert.match(cobros,/-\$\s*5\.000,00/);
+    const baja='/admin/pagos/gastos/'+historico.id+'/anular?desde='+ayer+'&hasta='+ayer;
+    assert.equal((await req(baja,'POST',{motivo:'Sin seguridad',_csrf:''})).status,403);
+    const respuesta=await req(baja,'POST',{motivo:'Monto duplicado'});
+    assert.equal(respuesta.status,303);
+    assert.match(respuesta.headers.get('location'),new RegExp('desde='+ayer+'.*#gastos$'));
+    assert.equal((await req(baja,'POST',{motivo:'Otra vez'})).status,409);
+    cobros=await (await req(compras(ayer,hoy))).text();
+    assert.match(cobros,/Monto duplicado/);
+    assert.match(cobros,/75\.000,00/);
+    assert.equal((await req('/admin/caja/retiros/'+actual.id+'/anular','POST',{motivo:'Gasto de prueba'})).status,303);
+    assert.match(await pagina(),/30\.000,00/);
+    assert.doesNotMatch(await pagina(),/Combustible prueba/);
+    const datos=await run('SELECT anulado_por,motivo_anulacion FROM caja_retiros WHERE id=$1',[actual.id]);
+    assert.deepEqual(datos.rows,[{anulado_por:a.id,motivo_anulacion:'Gasto de prueba'}]);
     await ingresar('tec_panel','/tecnico');
+    assert.equal((await req('/admin/caja/retiros/'+actual.id+'/anular','POST',{motivo:'No autorizado'})).status,403);
+    assert.doesNotMatch(await (await req('/tecnico/pagos')).text(),/Detalle de gastos|Combustible prueba/);
     assert.equal((await req(`/tecnico/ordenes/${nuevo}/recepcion`,'POST',{})).status,404);
     assert.equal((await req(`/tecnico/ordenes/${anterior}/recepcion`,'POST',{})).status,303);
     assert.equal((await req('/admin/caja/retiros','POST',{concepto:'No',monto:'1',operacion:randomUUID()})).status,403);
@@ -114,7 +138,7 @@ async function main(){
     assert.equal((await req(`/admin/api/ordenes/${anterior}/recepcion`,'POST',{})).status,200);
     assert.equal((await run('SELECT count(*)::INT AS total FROM historial_ordenes WHERE orden_id=$1',[anterior])).rows[0].total,1);
     html=await pagina();cuenta(html,'Trabajos pendientes',1);cuenta(html,'En taller',1);
-    console.log('OK: panel, límite diario argentino, histórico filtrable, retiro idempotente y recepción autorizada.');
+    console.log('OK: panel, límite diario argentino, histórico filtrable, retiro idempotente, anulación auditada y recepción autorizada.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{
     if(child?.exitCode===null){const salida=once(child,'exit');child.kill();await salida;}

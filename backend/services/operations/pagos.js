@@ -1,4 +1,5 @@
 const V = require('../../utils/validation');
+const Retiros = require('./retiros');
 const { filas, uno, existe, seleccion, fecha, idOpcional, transaccion } = require('./queries');
 
 const metodos = ['efectivo','tarjeta','transferencia'];
@@ -9,7 +10,7 @@ const moneda = new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'});
 const formato = n => moneda.format(Number(n));
 const fechaHora = new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short',timeZone:zona});
 const centavos = n => BigInt(String(n).split('.')[0])*100n + BigInt((String(n).split('.')[1]||'').padEnd(2,'0'));
-const decimal = n => `${n/100n}.${String(n%100n).padStart(2,'0')}`;
+const decimal = n => n < 0n ? '-' + decimal(-n) : `${n/100n}.${String(n%100n).padStart(2,'0')}`;
 function importe(valor) {
     if (!['number','string'].includes(typeof valor)) V.error('Ingresá un monto válido.');
     const texto=String(valor).trim().replace(/^\$\s*/,'');
@@ -52,7 +53,8 @@ exports.pagos = async (query={}, usuario) => {
     const pagina=V.entero(query.pagina??1,'Página',1,100000);
     const tecnico=usuario?.rol==='tecnico' ? usuario.id : null;
     const valores=[desde,hasta,tecnico];
-    const [ordenes,pagos,totales]=await Promise.all([
+    const gastosPagina=tecnico===null ? V.entero(query.gastos_pagina??1,'Página de gastos',1,100000) : 1;
+    const [ordenes,pagos,totales,gastos]=await Promise.all([
         filas(ordenesCobro,[estados,tecnico]),
         filas(`SELECT p.id,p.orden_id,p.monto,p.monto_entregado,p.metodo,p.tipo_tarjeta,p.creado_en,
                 p.anulado_en,p.motivo_anulacion,u.nombre AS responsable,pp.lineas,
@@ -68,9 +70,11 @@ exports.pagos = async (query={}, usuario) => {
                 COALESCE(SUM(p.monto) FILTER(WHERE p.anulado_en IS NULL AND p.metodo='tarjeta'),0) AS tarjeta,
                 COALESCE(SUM(p.monto) FILTER(WHERE p.anulado_en IS NULL AND p.metodo='transferencia'),0) AS transferencia,
                 COALESCE(SUM(p.monto) FILTER(WHERE p.anulado_en IS NULL AND p.metodo='otro'),0) AS otro
-            FROM pagos p WHERE ${pagosFechas}`,valores)
+            FROM pagos p WHERE ${pagosFechas}`,valores),
+        tecnico===null ? Retiros.historial(desde,hasta,gastosPagina,usuario) : null
     ]);
-    return { ordenes,pagos,totales,pagina,desde,hasta,formato,fechaHora,tecnico:tecnico!==null };
+    const neto=gastos ? decimal(centavos(totales.total)-centavos(gastos.total)) : null;
+    return { ordenes,pagos,totales,gastos,neto,pagina,desde,hasta,formato,fechaHora,tecnico:tecnico!==null };
 };
 
 exports.productosCobro = async valor => {

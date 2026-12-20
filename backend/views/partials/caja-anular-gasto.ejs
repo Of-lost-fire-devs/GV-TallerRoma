@@ -1,0 +1,8 @@
+<details class="gasto-corregir">
+    <summary>Anular gasto</summary>
+    <form method="post" action="<%= accion %>" class="gasto-anulacion">
+        <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <label>Motivo <input name="motivo" maxlength="250" required></label>
+        <button>Confirmar anulación</button>
+    </form>
+</details>

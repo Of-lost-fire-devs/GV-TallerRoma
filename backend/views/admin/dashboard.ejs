@@ -6,6 +6,7 @@
     <title>Panel principal | Taller Roma</title>
     <link rel="stylesheet" href="/css/pages/dashboard.css">
     <link rel="stylesheet" href="/css/pages/dashboard-resumen.css">
+    <link rel="stylesheet" href="/css/pages/caja-gastos.css">
 </head>
 <body class="panel-body">
     <%- include('../partials/panel-sidebar') %>
@@ -21,7 +22,7 @@
             <section class="panel-seccion resumen-caja" id="caja" aria-labelledby="tituloCaja">
                 <div class="resumen-encabezado">
                     <h2 id="tituloCaja">Facturación del día <%= caja.fecha %></h2>
-                    <a href="/admin/pagos" class="resumen-atajo">Ver cobros →</a>
+                    <a href="/admin/pagos#facturacion" class="resumen-atajo">Ver facturación →</a>
                 </div>
                 <p class="resumen-secundario">Registro interno de cobros. No emite comprobantes fiscales.</p>
                 <dl class="resumen-totales">
@@ -30,11 +31,15 @@
                     <div class="resumen-total"><dt>Total del día</dt><dd><%= moneda(caja.total) %></dd></div>
                 </dl>
                 <% if (caja.retiros.length) { %>
-                    <ul class="resumen-retiros" aria-label="Últimos retiros del día">
-                        <% caja.retiros.forEach(r=>{ %><li><span><%= r.concepto %></span><strong><%= moneda(r.monto) %></strong></li><% }); %>
+                    <ul class="gastos-listado" aria-label="Últimos gastos del día">
+                        <% caja.retiros.forEach(r=>{ %><li>
+                            <span class="gasto-concepto"><%= r.concepto %></span><strong><%= moneda(r.monto) %></strong>
+                            <%- include('../partials/caja-anular-gasto',{accion:'/admin/caja/retiros/'+r.id+'/anular'}) %>
+                        </li><% }); %>
                     </ul>
                 <% } %>
                 <% if (error) { %><p role="alert"><%= error %></p><% } %>
+                <% if (retiroAnulado) { %><p role="status">Gasto anulado. Se conserva en el historial.</p><% } %>
                 <% if (retiroGuardado) { %><p role="status">Retiro registrado.</p><% } %>
                 <details <%= error ? 'open' : '' %>>
                     <summary>Registrar retiro</summary>

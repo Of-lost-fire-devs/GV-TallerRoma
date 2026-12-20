@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/css/pages/dashboard.css">
     <link rel="stylesheet" href="/css/pages/operaciones.css">
     <% if (modulo==='nuevo') { %><script src="/js/presupuesto-nuevo.js" defer></script><% } %>
+    <% if (modulo === 'pagos') { %><link rel="stylesheet" href="/css/pages/caja-gastos.css"><% } %>
 </head>
 <body class="panel-body">
 <%- include('../partials/panel-sidebar') %>

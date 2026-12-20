@@ -1,6 +1,5 @@
 const db = require('../config/database');
 const { randomUUID } = require('node:crypto');
-const V = require('../utils/validation');
 
 const TZ = 'America/Argentina/Buenos_Aires';
 const moneda = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
@@ -41,11 +40,11 @@ exports.resumen = async () => {
                 (SELECT COALESCE(SUM(monto),0) FROM pagos
                     WHERE creado_en>=desde AND creado_en<hasta AND anulado_en IS NULL) AS facturado,
                 (SELECT COALESCE(SUM(monto),0) FROM caja_retiros
-                    WHERE creado_en>=desde AND creado_en<hasta) AS gastos,
-                (SELECT COALESCE(jsonb_agg(jsonb_build_object('concepto',r.concepto,'monto',r.monto::text)
+                    WHERE creado_en>=desde AND creado_en<hasta AND anulado_en IS NULL) AS gastos,
+                (SELECT COALESCE(jsonb_agg(jsonb_build_object('id',r.id,'concepto',r.concepto,'monto',r.monto::text)
                     ORDER BY r.creado_en DESC,r.id DESC),'[]'::jsonb)
                  FROM (SELECT id,concepto,monto,creado_en FROM caja_retiros
-                    WHERE creado_en>=desde AND creado_en<hasta
+                    WHERE creado_en>=desde AND creado_en<hasta AND anulado_en IS NULL
                     ORDER BY creado_en DESC,id DESC LIMIT 20) r) AS retiros
             FROM limites
             ) SELECT *,facturado-gastos AS total FROM resumen
@@ -82,20 +81,4 @@ exports.resumen = async () => {
         moneda: v => moneda.format(Number(v)), fecha: v => fecha.format(new Date(v)),
         operacion: randomUUID()
     };
-};
-
-exports.retirar = async (body, usuario) => {
-    if (usuario?.rol !== 'admin') V.error('Acceso no autorizado.', 403);
-    const concepto = V.texto(body.concepto,'Concepto',150);
-    const texto = String(body.monto ?? '').trim();
-    const monto = V.precio(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(texto) ? texto.replaceAll('.','') : texto);
-    if (Number(monto) <= 0) V.error('El retiro debe ser mayor a cero.');
-    const operacion = V.texto(body.operacion,'Operación',36);
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operacion))
-        V.error('Actualizá la página y volvé a intentar.');
-    const { rowCount } = await db.query(`INSERT INTO caja_retiros(usuario_id,monto,concepto,operacion_id)
-        VALUES ($1,$2,$3,$4) ON CONFLICT (operacion_id) DO UPDATE SET operacion_id=EXCLUDED.operacion_id
-        WHERE caja_retiros.usuario_id=EXCLUDED.usuario_id AND caja_retiros.monto=EXCLUDED.monto
-            AND caja_retiros.concepto=EXCLUDED.concepto RETURNING id`,[usuario.id,monto,concepto,operacion]);
-    if (!rowCount) V.error('La operación ya se usó. Volvé a registrar el retiro desde el panel.',409);
 };
