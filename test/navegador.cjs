@@ -39,13 +39,14 @@ async function presupuestoCliente({ page, admin, orden, producto, width }) {
     const cotizacion = new URL(page.url()).pathname;
     await page.getByText('Todavía no hay una respuesta publicada.').waitFor();
 
-    await ruta(admin, '/admin/presupuestos');
-    await admin.getByRole('button', { name:'Ver detalle', exact:true }).first().click();
-    await admin.getByRole('button', { name:'Revisar presupuesto', exact:true }).click();
+    const id = cotizacion.split('/').at(-1);
+    await ruta(admin, '/admin/presupuestos?solicitud=' + id);
+    await admin.locator('#presupuestoModal[open] #detalleEstado').getByText('Revisado', {exact:true}).waitFor();
+    await admin.getByRole('button', { name:'Confirmar cantidades y precios', exact:true }).click();
     await admin.getByRole('button', { name:'Guardar revisión', exact:true }).click();
     await admin.getByText('Revisión guardada correctamente.', { exact:true }).waitFor();
     await admin.getByRole('button', { name:'Responder presupuesto', exact:true }).click();
-    const control = admin.getByRole('checkbox', { name:/Mostrar esta respuesta/ });
+    const control = admin.getByRole('checkbox', { name:/Mostrar la respuesta/ });
     assert.equal(await control.isChecked(), false);
     const respuesta = 'Respuesta visible para cliente ' + width;
     await admin.locator('#respuestaTexto').fill(respuesta);
@@ -100,6 +101,10 @@ module.exports = async ({ origin, cliente, orden, ordenCancelada, repuestoCancel
             await ruta(page,'/login');
             assert.equal(await page.getByRole('link',{name:/contactar al taller por whatsapp/i}).getAttribute('href'),'https://wa.me/5491100000000');
             await entrar(page, 'demo_admin', 'ficticio-no-usar-2026', '/admin');
+            await sinDesborde(page);
+            assert.equal(await page.getByText('Trabajos pendientes',{exact:true}).count(),1);
+            assert.equal(await page.getByText(/Facturación del día/).count(),1);
+            assert.equal(await page.getByText(/2026 Taller Roma/).count(),1);
             await ruta(page, '/admin/presupuestos/nuevo');
             await sinDesborde(page);
             await page.selectOption('#clientePresupuesto', String(cliente.id));

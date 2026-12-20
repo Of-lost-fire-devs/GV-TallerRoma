@@ -65,6 +65,7 @@ app.use(cargarUsuario);
 app.get('/', (req, res) => res.redirect('/login'));
 
 app.use('/admin', adminRoutes);
+app.use('/tecnico/presupuestos', require('../routes/budget-technician.routes'));
 app.use('/tecnico', require('../routes/technician.routes'));
 app.use('/cliente', require('../routes/portal.routes'));
 app.use('/', authRoutes);

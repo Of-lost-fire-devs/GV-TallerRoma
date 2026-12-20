@@ -8,6 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const texto = (id, valor) => $(id).textContent = valor;
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const API = '/admin/api/ordenes';
+    const filtrosUrl = new URLSearchParams(location.search);
+    const fechaForm = $('filtroFechaOrden');
+    $('filtroEstado').value = filtrosUrl.get('estado') || '';
 
     const estado = {
         ordenes: [], detalle: null, pagina: 1,
@@ -162,6 +165,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const orden = actual(), ocupado = estado.ocupado;
 
         $('editarOrden').disabled = ocupado || !editable(orden);
+        const recibir = $('recibirOrden');
+        recibir.hidden = !orden || Boolean(orden.recibido_en) || ['entregado','cancelado'].includes(orden.estado);
+        recibir.disabled = ocupado || recibir.hidden;
         $('cambiarEstadoOrden').disabled = ocupado || !transiciones[orden?.estado]?.length;
         $('agregarFotoOrden').disabled = ocupado || !permiteFoto(orden);
         $('agregarRepuestoOrden').disabled = ocupado || !editable(orden);
@@ -290,7 +296,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function cargarOrdenes() {
-        const datos = await consultar();
+        const fechas = new URLSearchParams();
+        for (const [clave,valor] of new FormData(fechaForm)) if (valor) fechas.set(clave,valor);
+        const datos = await consultar(fechas.size ? '?' + fechas : '');
         estado.ordenes = datos.ordenes;
 
         document.querySelectorAll('[data-stat]').forEach(el =>
@@ -437,6 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Técnico', o.tecnico || 'Sin asignar'],
             ['Registrado por', o.responsable],
             ['Fecha de ingreso', fecha(o.creado_en)],
+            ['Recepción del vehículo', o.recibido_en ? fecha(o.recibido_en) : 'No registrada'],
             ['Entrega estimada', fechaCorta(o.fecha_estimada)],
             ['Finalización', fecha(o.fecha_finalizacion)]
         ];
@@ -570,6 +579,24 @@ document.addEventListener('DOMContentLoaded', () => {
         $, on, html, texto, estado, escapar, normalizar, fecha, moneda, mismaId, vacio, consultar, esActual, mensaje, disponible, permiteDevolucion, editable, actual, abrir, ejecutar, cerrar, renderizarCostos, actualizarAcciones, refrescarGuardado, fila, formulario
     });
 
+    // RECEPCIÓN Y FILTROS
+
+    on('recibirOrden','click',() => {
+        if (!disponible() || $('recibirOrden').hidden || !confirm('¿El vehículo ya está físicamente en el taller?')) return;
+        const id = actual().id;
+        ejecutar('ordenDetalleMensaje',async () => {
+            await consultar(`/${id}/recepcion`,'POST');
+            await refrescarGuardado(id);
+            mensaje('ordenDetalleMensaje','Recepción registrada.');
+        });
+    });
+    function aplicarFechas() {
+        estado.pagina = 1;
+        ejecutar('ordenesMensaje',cargarOrdenes);
+    }
+    on('filtroFechaOrden','submit',e => { e.preventDefault(); aplicarFechas(); });
+    on('filtroFechaOrden','reset',() => setTimeout(aplicarFechas,0));
+
     // EVENTOS GENERALES
 
     on('nuevaOrden', 'click', () =>
@@ -618,5 +645,9 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     actualizarAcciones();
-    ejecutar('ordenesMensaje', cargarOrdenes);
+    ejecutar('ordenesMensaje', async () => {
+        await cargarOrdenes();
+        const orden = filtrosUrl.get('orden');
+        if (/^[1-9]\d{0,9}$/.test(orden || '')) await abrirDetalle(orden);
+    });
 });

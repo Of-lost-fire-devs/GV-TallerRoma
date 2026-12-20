@@ -17,6 +17,15 @@ function validarAdmin(usuario) {
     return V.id(usuario.id, 'Administrador');
 }
 
+function validarRevisor(usuario) {
+    if (!['admin', 'tecnico'].includes(usuario?.rol)) {
+        V.error('Revisor no autorizado.', 403);
+    }
+    return { id: V.id(usuario.id, 'Responsable'), rol: usuario.rol };
+}
+
+const tecnicoAsignado = usuario => usuario?.rol === 'tecnico' ? V.id(usuario.id, 'Técnico') : null;
+
 function validarLista(productos, mensajeVacio, mensajeLimite) {
     if (!Array.isArray(productos) || !productos.length) V.error(mensajeVacio);
     if (productos.length > 100) V.error(mensajeLimite);
@@ -91,16 +100,16 @@ exports.crear = async (datos, usuario = null) => {
 
 // CONSULTAS GENERALES
 
-exports.listar = () => Budget.listar();
-exports.estadisticas = () => Budget.estadisticas();
+exports.listar = usuario => Budget.listar(tecnicoAsignado(usuario));
+exports.estadisticas = usuario => Budget.estadisticas(tecnicoAsignado(usuario));
 exports.listarEstados = () => Budget.listarEstados();
 exports.listarPorUsuario = usuarioId => Budget.listarPorUsuario(V.id(usuarioId));
 
 // DETALLE DEL PRESUPUESTO
 
-exports.detalle = async id => {
+exports.detalle = async (id, usuario) => {
     const presupuestoId = V.id(id);
-    const presupuesto = await Budget.buscarPorId(presupuestoId);
+    const presupuesto = await Budget.buscarPorId(presupuestoId, tecnicoAsignado(usuario));
 
     if (!presupuesto) V.error('Presupuesto no encontrado.', 404);
 
@@ -112,6 +121,8 @@ exports.detalle = async id => {
 
     return { presupuesto, productos, historial, respuesta };
 };
+
+exports.marcarVisto = (id, usuario) => Budget.marcarVisto(V.id(id, 'Presupuesto'), validarRevisor(usuario));
 
 // VALIDAR REVISIÓN ADMINISTRATIVA
 
@@ -139,12 +150,12 @@ function validarRevision(productos) {
 // REVISIÓN ADMINISTRATIVA
 
 exports.revisar = async (id, datos, usuario) => {
-    const adminId = validarAdmin(usuario);
+    const revisor = validarRevisor(usuario);
     validarObjeto(datos, 'Revisión no válida.');
 
     return Budget.revisar(
         V.id(id, 'Presupuesto'),
-        adminId,
+        revisor,
         validarRevision(datos.productos)
     );
 };
@@ -152,14 +163,17 @@ exports.revisar = async (id, datos, usuario) => {
 // RESPUESTA ADMINISTRATIVA
 
 exports.responder = async (id, datos, usuario) => {
-    const adminId = validarAdmin(usuario);
+    const revisor = validarRevisor(usuario);
     validarObjeto(datos, 'Respuesta no válida.');
+    const decision = datos.decision ?? 'aceptado';
+    if (!['aceptado', 'rechazado'].includes(decision)) V.error('Decisión no válida.');
 
     return Budget.responder(
         V.id(id, 'Presupuesto'),
-        adminId,
+        revisor,
         V.texto(datos.mensaje, 'Mensaje de respuesta', 2000),
-        datos.publicar_cliente == null ? false : V.booleano(datos.publicar_cliente)
+        datos.publicar_cliente == null ? false : V.booleano(datos.publicar_cliente),
+        decision
     );
 };
 

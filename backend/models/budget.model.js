@@ -53,6 +53,34 @@ async function bloquearPresupuesto(conexion, id) {
     return presupuesto;
 }
 
+const alcance = (parametro = '$1') => `EXISTS (
+    SELECT 1 FROM ordenes_trabajo o WHERE o.id = p.orden_id AND o.tecnico_id = ${parametro}
+)`;
+
+async function validarRevisor(conexion, id, usuario) {
+    if (usuario?.rol === 'admin') return validarAdministrador(conexion, usuario.id);
+    if (usuario?.rol !== 'tecnico') error('Revisor no autorizado.', 403);
+    const { rowCount } = await conexion.query(`
+        SELECT p.id FROM presupuestos p
+        JOIN ordenes_trabajo o ON o.id = p.orden_id
+        JOIN usuarios u ON u.id = o.tecnico_id
+        WHERE p.id = $1 AND o.tecnico_id = $2 AND u.activo AND u.rol = 'tecnico'
+        FOR SHARE OF o,u
+    `, [id, usuario.id]);
+    if (!rowCount) error('Presupuesto no encontrado.', 404);
+}
+
+exports.marcarVisto = (id, usuario) => transaccion(async conexion => {
+    const p = await bloquearPresupuesto(conexion, id);
+    await validarRevisor(conexion, id, usuario);
+    if (!['pendiente', 'en_revision'].includes(p.estado_codigo)) return false;
+    const { rowCount } = await conexion.query(`
+        UPDATE presupuestos SET visto_en = NOW(), visto_por = $2
+        WHERE id = $1 AND visto_en IS NULL
+    `, [id, usuario.id]);
+    return rowCount > 0;
+});
+
 async function validarAdministrador(conexion, adminId) {
     const { rows: [admin] } = await conexion.query(`
         SELECT id FROM usuarios
@@ -122,7 +150,7 @@ function validarDisponibilidad(detalles) {
 // CONSULTAS DE PRESUPUESTOS
 
 const consultaBase = `
-    SELECT p.*, e.codigo AS estado_codigo, e.nombre AS estado, u.usuario,
+    SELECT p.*, e.codigo AS estado_codigo, e.nombre AS estado, u.usuario, r.decision,
            COALESCE(c.nombre, u.nombre, p.nombre_invitado) AS cliente,
            COALESCE(c.email, u.email, p.email_invitado) AS email,
            COALESCE(c.telefono, u.telefono, p.telefono_invitado) AS telefono,
@@ -132,17 +160,18 @@ const consultaBase = `
     JOIN estados_presupuesto e ON e.id = p.estado_id
     LEFT JOIN usuarios u ON u.id = p.usuario_id
     LEFT JOIN clientes c ON c.id = p.cliente_id
+    LEFT JOIN respuestas r ON r.presupuesto_id = p.id
 `;
 
 const orden = 'ORDER BY p.creado_en DESC, p.id DESC';
 
-exports.listar = async () => {
-    const { rows } = await db.query(`${consultaBase} ${orden}`);
+exports.listar = async tecnico => {
+    const { rows } = await db.query(`${consultaBase} ${tecnico ? 'WHERE ' + alcance() : ''} ${orden}`, tecnico ? [tecnico] : []);
     return rows;
 };
 
-exports.buscarPorId = async id => {
-    const { rows } = await db.query(`${consultaBase} WHERE p.id = $1`, [id]);
+exports.buscarPorId = async (id, tecnico) => {
+    const { rows } = await db.query(`${consultaBase} WHERE p.id = $1 ${tecnico ? 'AND ' + alcance('$2') : ''}`, tecnico ? [id, tecnico] : [id]);
     return rows[0];
 };
 
@@ -192,18 +221,19 @@ exports.listarHistorial = async presupuestoId => {
     return rows;
 };
 
-exports.estadisticas = async () => {
+exports.estadisticas = async tecnico => {
     const { rows: [resumen] } = await db.query(`
         SELECT COUNT(*) AS total,
-               COUNT(*) FILTER (WHERE e.codigo = 'pendiente') AS pendientes,
-               COUNT(*) FILTER (WHERE e.codigo = 'en_revision') AS en_revision,
+               COUNT(*) FILTER (WHERE e.codigo = 'pendiente' AND p.visto_en IS NULL) AS pendientes,
+               COUNT(*) FILTER (WHERE e.codigo = 'en_revision' OR (e.codigo = 'pendiente' AND p.visto_en IS NOT NULL)) AS en_revision,
                COUNT(*) FILTER (WHERE e.codigo = 'respondido') AS respondidos,
                COUNT(*) FILTER (WHERE e.codigo = 'listo') AS listos,
                COUNT(*) FILTER (WHERE e.codigo = 'finalizado') AS finalizados,
                COUNT(*) FILTER (WHERE e.codigo = 'cancelado') AS cancelados
         FROM presupuestos p
         JOIN estados_presupuesto e ON e.id = p.estado_id
-    `);
+        ${tecnico ? 'WHERE ' + alcance() : ''}
+    `, tecnico ? [tecnico] : []);
 
     return resumen;
 };
@@ -299,7 +329,7 @@ exports.crear = ({ usuarioId, cliente, clienteId = null, ordenId = null, adminId
 
 // REVISIÓN ADMINISTRATIVA
 
-exports.revisar = (presupuestoId, adminId, productos) =>
+exports.revisar = (presupuestoId, usuario, productos) =>
     transaccion(async conexion => {
         const presupuesto = await bloquearPresupuesto(conexion, presupuestoId);
 
@@ -307,7 +337,7 @@ exports.revisar = (presupuestoId, adminId, productos) =>
             error('El presupuesto no admite modificaciones.');
         }
 
-        await validarAdministrador(conexion, adminId);
+        await validarRevisor(conexion, presupuestoId, usuario);
 
         const detalles = await bloquearDetalles(conexion, presupuestoId);
         const revision = new Map(productos.map(p => [p.producto_id, p]));
@@ -339,7 +369,7 @@ exports.revisar = (presupuestoId, adminId, productos) =>
         }
 
         if (presupuesto.estado_codigo === 'pendiente') {
-            await actualizarEstado(conexion, presupuestoId, 'en_revision', adminId);
+            await actualizarEstado(conexion, presupuestoId, 'en_revision', usuario.id);
         }
 
         const { rows: [resumen] } = await conexion.query(`
@@ -354,33 +384,32 @@ exports.revisar = (presupuestoId, adminId, productos) =>
 
 // RESPUESTA ADMINISTRATIVA
 
-exports.responder = (presupuestoId, adminId, mensaje, publicar = false) =>
+exports.responder = (presupuestoId, usuario, mensaje, publicar = false, decision = 'aceptado') =>
     transaccion(async conexion => {
         const presupuesto = await bloquearPresupuesto(conexion, presupuestoId);
-
-        if (presupuesto.estado_codigo !== 'en_revision') {
-            error('El presupuesto debe estar en revisión.');
+        await validarRevisor(conexion, presupuestoId, usuario);
+        const permite = decision === 'rechazado' ? ['pendiente', 'en_revision'] : ['en_revision'];
+        if (!permite.includes(presupuesto.estado_codigo)) {
+            error('El presupuesto no admite esta respuesta.');
         }
-
-        await validarAdministrador(conexion, adminId);
 
         if (publicar && !presupuesto.cliente_id) error('El presupuesto no está vinculado a un cliente del taller.');
-
-        if (await existeRespuesta(conexion, presupuestoId)) {
-            error('El presupuesto ya tiene una respuesta.');
+        if (await existeRespuesta(conexion, presupuestoId)) error('El presupuesto ya tiene una respuesta.');
+        if (decision === 'aceptado') {
+            const detalles = await bloquearDetalles(conexion, presupuestoId);
+            validarDisponibilidad(detalles);
+            if (!detalles.some(d => d.cantidad_confirmada > 0)) {
+                error('Confirmá al menos una unidad antes de aceptar. Podés rechazar la solicitud sin confirmar cantidades.');
+            }
         }
 
-        const detalles = await bloquearDetalles(conexion, presupuestoId);
-        validarDisponibilidad(detalles);
-
         const { rows: [respuesta] } = await conexion.query(`
-            INSERT INTO respuestas (presupuesto_id, admin_id, mensaje, visible_cliente)
-            VALUES ($1, $2, $3, $4)
-            RETURNING id, mensaje, creado_en, visible_cliente
-        `, [presupuestoId, adminId, mensaje, publicar]);
+            INSERT INTO respuestas (presupuesto_id, admin_id, mensaje, visible_cliente, decision)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING id, mensaje, creado_en, visible_cliente, decision
+        `, [presupuestoId, usuario.id, mensaje, publicar, decision]);
 
-        await actualizarEstado(conexion, presupuestoId, 'respondido', adminId);
-
+        await actualizarEstado(conexion, presupuestoId, 'respondido', usuario.id);
         return {
             id: presupuestoId,
             estado: 'respondido',
@@ -392,7 +421,7 @@ exports.responder = (presupuestoId, adminId, mensaje, publicar = false) =>
 exports.buscarRespuesta = async presupuestoId => {
     const { rows } = await db.query(`
         SELECT r.id, r.presupuesto_id, r.admin_id, r.mensaje,
-               r.creado_en, r.visible_cliente, u.nombre AS responsable
+               r.creado_en, r.visible_cliente, r.decision, u.nombre AS responsable
         FROM respuestas r
         JOIN usuarios u ON u.id = r.admin_id
         WHERE r.presupuesto_id = $1
@@ -423,9 +452,11 @@ exports.cambiarEstado = (presupuestoId, adminId, nuevoEstado) =>
         }
 
         if (nuevoEstado === 'listo') {
-            if (!await existeRespuesta(conexion, presupuestoId)) {
-                error('El presupuesto no tiene una respuesta registrada.');
-            }
+            const { rows: [respuesta] } = await conexion.query(
+                'SELECT decision FROM respuestas WHERE presupuesto_id = $1', [presupuestoId]
+            );
+            if (!respuesta) error('El presupuesto no tiene una respuesta registrada.');
+            if (respuesta.decision === 'rechazado') error('Un presupuesto rechazado no se puede preparar.');
 
             const detalles = await bloquearDetalles(conexion, presupuestoId);
 

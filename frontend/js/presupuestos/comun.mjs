@@ -1,9 +1,9 @@
 const $ = id => document.getElementById(id);
-const API = '/admin/api/presupuestos';
+const API = document.body?.dataset.presupuestosApi || '/admin/api/presupuestos';
 
 const estadosBase = [
-    { codigo: 'pendiente', nombre: 'Pendiente' },
-    { codigo: 'en_revision', nombre: 'En revisión' },
+    { codigo: 'pendiente', nombre: 'Sin revisión' },
+    { codigo: 'en_revision', nombre: 'Revisado' },
     { codigo: 'respondido', nombre: 'Respondido' },
     { codigo: 'listo', nombre: 'Listo para retiro o envío' },
     { codigo: 'finalizado', nombre: 'Finalizado' },

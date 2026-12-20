@@ -6,6 +6,7 @@ import { mostrarDisponibilidad, crearProductoDetalle, renderizarProductosDetalle
 
 export function modalPresupuesto({ cargarPresupuestos }) {
     const modal = $('presupuestoModal');
+    const esAdmin = API.startsWith('/admin/');
     let consultaDetalle = 0, detalleActual = null;
     let modo = 'detalle', guardando = false, nuevoEstado = null;
 
@@ -53,15 +54,23 @@ export function modalPresupuesto({ cargarPresupuestos }) {
     }
 
     function puedeResponder() {
+        return Boolean(detalleActual &&
+            ['pendiente','en_revision'].includes(detalleActual.presupuesto.estado_codigo) &&
+            !detalleActual.respuesta);
+    }
+
+    function puedeAceptar() {
         return Boolean(detalleActual?.productos.length &&
             detalleActual.presupuesto.estado_codigo === 'en_revision' &&
-            !detalleActual.respuesta &&
-            detalleActual.productos.every(revisionCompleta));
+            detalleActual.productos.every(revisionCompleta) &&
+            detalleActual.productos.some(p => Number(p.cantidad_confirmada) > 0) &&
+            !stockModificado(detalleActual.productos));
     }
 
     function puedeCambiarEstado(destino) {
         const actual = detalleActual?.presupuesto.estado_codigo;
-        return Boolean(transiciones[actual]?.includes(destino));
+        return esAdmin && Boolean(transiciones[actual]?.includes(destino)) &&
+            !(destino === 'listo' && detalleActual?.respuesta?.decision === 'rechazado');
     }
 
     function actualizarAcciones() {
@@ -143,6 +152,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
 
         $('respuestaTexto').disabled = bloqueado;
         $('respuestaPublicar').disabled = bloqueado;
+        $('respuestaDecision').disabled = bloqueado;
 
         ['guardarRevision', 'guardarRespuesta', 'guardarEstado']
             .forEach(id => { $(id).disabled = bloqueado; });
@@ -280,7 +290,15 @@ export function modalPresupuesto({ cargarPresupuestos }) {
         $('guardarRespuesta').disabled =
             guardando || modo !== 'respuesta' ||
             !valor.trim() || longitud > 2000 || !puedeResponder() ||
-            stockModificado(detalleActual?.productos || []);
+            ($('respuestaDecision').value === 'aceptado' && !puedeAceptar());
+    }
+
+    function actualizarDecision() {
+        const acepta = $('respuestaDecision').value === 'aceptado';
+        $('respuestaImportes').hidden = !acepta;
+        mensaje('respuestaMensaje', acepta && !puedeAceptar()
+            ? 'Para aceptar, confirmá primero las cantidades y precios disponibles.' : '', acepta && !puedeAceptar());
+        actualizarContador();
     }
 
     function actualizarCanal() {
@@ -292,7 +310,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
         const formulario = $('respuestaPublicarForm');
         formulario.reset();
         const id = Number(presupuesto?.id);
-        const puedePublicar = respuesta && !respuesta.visible_cliente && presupuesto?.cliente_id &&
+        const puedePublicar = esAdmin && respuesta && !respuesta.visible_cliente && presupuesto?.cliente_id &&
             ['respondido', 'listo', 'finalizado'].includes(presupuesto.estado_codigo) &&
             Number.isSafeInteger(id) && id > 0;
         formulario.hidden = !puedePublicar;
@@ -313,6 +331,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
 
         cambiarModo('respuesta');
         $('respuestaForm').reset();
+        $('respuestaDecision').value = puedeAceptar() ? 'aceptado' : 'rechazado';
 
         texto('respuestaDestinatario',
             registrado ? p.usuario || p.cliente : p.cliente || 'No informado');
@@ -330,12 +349,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
         mostrarDisponibilidad('respuestaDisponibilidad',
             unidades, unidadesSolicitadas(productos));
 
-        if (stockModificado(productos)) {
-            mensaje('respuestaMensaje',
-                'La disponibilidad cambió. Cancelá la respuesta y actualizá la revisión.', true);
-        }
-
-        actualizarContador();
+        actualizarDecision();
 
         $('respuestaContenido').scrollIntoView({ behavior: 'smooth', block: 'start' });
         $('respuestaTexto').focus({ preventScroll: true });
@@ -354,11 +368,8 @@ export function modalPresupuesto({ cargarPresupuestos }) {
             return;
         }
 
-        if (stockModificado(detalleActual.productos)) {
-            mensaje('respuestaMensaje',
-                'La disponibilidad cambió. Actualizá la revisión antes de responder.', true);
-            return;
-        }
+        const decision = $('respuestaDecision').value;
+        if (decision === 'aceptado' && !puedeAceptar()) return;
 
         const publicar = Boolean(detalleActual.presupuesto.cliente_id && $('respuestaPublicar').checked);
         const alcance = publicar ? 'El cliente podrá verla en su portal.' : 'La respuesta quedará como registro interno.';
@@ -366,7 +377,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
 
         await guardarOperacion(
             'respuesta', 'POST',
-            { mensaje: contenido, publicar_cliente: publicar },
+            { mensaje: contenido, publicar_cliente: publicar, decision },
             'Respuesta registrada correctamente.'
         );
     }
@@ -539,7 +550,9 @@ export function modalPresupuesto({ cargarPresupuestos }) {
         if (!modal.open) modal.showModal();
 
         try {
+            const marcado = await consultar(`${API}/${id}/visto`, 'PATCH', {});
             const datos = await consultar(`${API}/${id}`);
+            if (marcado) void cargarPresupuestos();
 
             if (!modal.open || consultaActual !== consultaDetalle) return false;
 
@@ -557,7 +570,10 @@ export function modalPresupuesto({ cargarPresupuestos }) {
                 detalleEmail: p.email || 'No informado',
                 detalleTelefono: p.telefono || 'No informado',
                 detalleFecha: formatearFecha(p.creado_en),
-                detalleEstado: p.estado,
+                detalleEstado: p.estado_codigo === 'pendiente' ? (p.visto_en ? 'Revisado' : 'Sin revisión')
+                    : p.estado_codigo === 'en_revision' ? 'Revisado'
+                    : p.estado_codigo === 'respondido' && p.decision ? (p.decision === 'aceptado' ? 'Aceptado' : 'Rechazado')
+                    : p.estado,
                 detalleObservaciones: p.observaciones || 'Sin observaciones.'
             };
 
@@ -573,7 +589,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
             detalleActual = datos;
 
             texto('revisarPresupuesto', p.estado_codigo === 'en_revision'
-                ? 'Editar revisión' : 'Revisar presupuesto');
+                ? 'Editar cantidades y precios' : 'Confirmar cantidades y precios');
 
             actualizarAcciones();
             mensaje('detalleMensaje');
@@ -628,6 +644,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
     $('cancelarRespuesta').addEventListener('click', cancelarEdicion);
     $('respuestaTexto').addEventListener('input', actualizarContador);
     $('respuestaPublicar').addEventListener('change', actualizarCanal);
+    $('respuestaDecision').addEventListener('change', actualizarDecision);
     $('respuestaForm').addEventListener('submit', guardarRespuesta);
 
     Object.entries(accionesEstado).forEach(([destino, accion]) => {

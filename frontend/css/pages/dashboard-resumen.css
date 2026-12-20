@@ -1,0 +1,24 @@
+.resumen-encabezado{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.resumen-encabezado h2{margin:0}
+.resumen-atajo,.resumen-solicitudes a{color:var(--roma-naranja,#ffa400);text-underline-offset:.2em}
+.resumen-atajo{display:inline-flex;align-items:center;min-height:36px}
+.resumen-secundario{margin:.35rem 0 1rem;color:var(--panel-muted,#b7b7b7)}
+.resumen-totales,.resumen-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.resumen-totales div{background:#262421;padding:.8rem;border-radius:.6rem;overflow-wrap:anywhere}
+.resumen-totales dd{margin:.25rem 0 0;font-weight:750;font-size:clamp(1.05rem,3vw,1.55rem)}
+.resumen-total dd{color:var(--roma-naranja,#ffa400)}
+.resumen-retiros,.resumen-solicitudes{padding:0;list-style:none;margin:.75rem 0}
+.resumen-retiros li,.resumen-solicitudes li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.7rem 0;border-bottom:1px solid #383838}
+.resumen-solicitudes strong,.resumen-solicitudes small{display:block;overflow-wrap:anywhere}
+.resumen-solicitudes small{color:#bbb;margin-top:.2rem}
+.resumen-solicitudes .panel-estado{flex-shrink:0}
+.resumen-form{align-items:end;margin-top:.75rem}
+.resumen-form label{display:grid;gap:.3rem}
+.resumen-form input,.resumen-form button{font:inherit;color:inherit;background:#222;border:1px solid #777;border-radius:.4rem;padding:.55rem;width:100%;min-width:0}
+.resumen-form button,.resumen-caja summary{cursor:pointer}
+.resumen-form button{color:#ffb43c}
+@media(max-width:600px){
+  .resumen-form,.resumen-totales{grid-template-columns:1fr}
+  .resumen-totales div{display:flex;align-items:baseline;justify-content:space-between;gap:.65rem}
+  .resumen-totales dd{margin:0;text-align:right}
+}

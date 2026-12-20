@@ -1,56 +1,7 @@
-<%
-    const renderMenu = () => {
-%>
-    <nav class="panel-menu" aria-label="Menú del panel">
-        <small><%= panel.grupo %></small>
-
-        <% panel.menu.forEach(item => { %>
-            <% if (item.url) { %>
-                <a href="<%= item.url %>"
-                    class="<%= panel.activo === item.id ? 'activo' : '' %>"
-                    <% if (panel.activo === item.id) { %>aria-current="page"<% } %>>
-                    <span class="panel-icono" aria-hidden="true">
-                        <%= item.icono %>
-                    </span>
-                    <%= item.nombre %>
-                </a>
-            <% } else { %>
-                <span class="panel-deshabilitado" aria-disabled="true">
-                    <span class="panel-icono" aria-hidden="true">
-                        <%= item.icono %>
-                    </span>
-                    <%= item.nombre %>
-                </span>
-            <% } %>
-        <% }); %>
-    </nav>
-<% }; %>
-
-<%
-    const renderFooter = () => {
-%>
-    <div class="panel-sidebar-footer">
-        <form action="/logout" method="POST">
-            <input type="hidden" name="_csrf" value="<%= csrf %>">
-            <button type="submit">Cerrar sesión</button>
-        </form>
-    </div>
-<% }; %>
-
 <aside class="panel-sidebar">
-
     <a href="<%= panel.inicio %>" class="panel-brand">
         TALLER <span>ROMA</span>
     </a>
 
-    <% renderMenu(); %>
-    <% renderFooter(); %>
-
-    <details class="panel-menu-toggle">
-        <summary>☰ Menú de gestión</summary>
-
-        <% renderMenu(); %>
-        <% renderFooter(); %>
-    </details>
-
+    <%- include('panel-menu') %>
 </aside>

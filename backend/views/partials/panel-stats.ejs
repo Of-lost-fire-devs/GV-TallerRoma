@@ -8,7 +8,7 @@
 
                 <span><%= tarjeta.titulo %></span>
 
-                <span class="panel-stat-icono">
+                <span class="panel-stat-icono" aria-hidden="true">
                     <%= tarjeta.icono %>
                 </span>
 
@@ -20,6 +20,9 @@
 
                 <small><%= tarjeta.descripcion %></small>
 
+            <% } %>
+            <% if (tarjeta.url) { %>
+                <a class="resumen-atajo" href="<%= tarjeta.url %>" aria-label="Abrir <%= tarjeta.titulo %>">Ver →</a>
             <% } %>
 
         </article>

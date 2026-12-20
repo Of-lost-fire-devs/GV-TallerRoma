@@ -115,8 +115,7 @@
             <h3>Respuesta administrativa</h3>
 
             <p class="presupuesto-respuesta-ayuda">
-                Revisá las cantidades y los precios confirmados
-                antes de registrar la respuesta al cliente.
+                Para aceptar, primero confirmá cantidades y precios. Para rechazar, alcanza con dejar una explicación.
             </p>
 
             <div class="presupuesto-detalle-grid">
@@ -130,6 +129,7 @@
                 </div>
             </div>
 
+            <div id="respuestaImportes">
             <div id="respuestaProductos" class="presupuesto-detalle-productos"></div>
 
             <div class="presupuesto-detalle-total">
@@ -144,8 +144,16 @@
             </div>
 
             <p id="respuestaDisponibilidad" role="status"></p>
+            </div>
 
             <form id="respuestaForm">
+                <div class="presupuesto-respuesta-campo">
+                <label for="respuestaDecision">Decisión</label>
+                <select id="respuestaDecision" name="decision" required>
+                    <option value="aceptado">Aceptar</option>
+                    <option value="rechazado">Rechazar</option>
+                </select>
+                </div>
                 <div class="presupuesto-respuesta-campo">
                     <label for="respuestaTexto">Mensaje de respuesta</label>
 
@@ -162,11 +170,10 @@
 
                 <label id="respuestaPublicacion" class="presupuesto-publicacion" hidden>
                     <input type="checkbox" id="respuestaPublicar" name="publicar_cliente">
-                    Mostrar esta respuesta y sus importes al cliente en el portal
+                    Mostrar la respuesta al cliente en el portal
                 </label>
                 <p class="presupuesto-respuesta-aviso">
-                    Al registrar la respuesta, el presupuesto cambiará al estado
-                    Respondido. El registro no reserva ni descuenta existencias
+                    La decisión se registra en el historial. No reserva ni descuenta existencias
                     y no envía correos ni mensajes de WhatsApp.
                 </p>
 
@@ -184,7 +191,7 @@
 
             <div class="presupuesto-detalle-grid">
                 <div>
-                    <span>Administrador responsable</span>
+                    <span>Responsable</span>
                     <strong id="respuestaResponsable"></strong>
                 </div>
                 <div>
@@ -198,7 +205,7 @@
                 <input type="hidden" name="_csrf" value="<%= csrf %>">
                 <label class="presupuesto-publicacion">
                     <input type="checkbox" name="confirmar" value="true" required>
-                    Confirmo que el cliente podrá ver este mensaje y los importes en su portal.
+                    Confirmo que el cliente podrá ver este mensaje y, si corresponde, los importes.
                 </label>
                 <button type="submit" class="presupuesto-btn">Publicar respuesta registrada</button>
             </form>

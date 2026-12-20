@@ -4,7 +4,7 @@ const { pasosAsistencia } = require("./asistencias");
 const { notificaciones } = require("./cuentas");
 
 exports.panelTecnico = async usuario => ({
-    ordenes: await filas(`SELECT o.id,o.estado,o.progreso,o.motivo,o.diagnostico,o.trabajo_realizado,
+    ordenes: await filas(`SELECT o.id,o.estado,o.progreso,o.recibido_en,o.motivo,o.diagnostico,o.trabajo_realizado,
         CONCAT_WS(' ', v.marca,v.modelo) AS vehiculo, vc.patente
         FROM ordenes_trabajo o JOIN vehiculos_clientes vc ON vc.id=o.vehiculo_cliente_id
         JOIN vehiculos v ON v.id=vc.vehiculo_id WHERE o.tecnico_id=$1 ORDER BY o.id DESC${limite}`,[usuario]),

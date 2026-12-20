@@ -112,11 +112,14 @@ async function validarTecnico(conexion, id) {
 
 // CONSULTAS
 
-exports.listar = async () => {
+exports.listar = async ([desde,hasta] = [null,null]) => {
+    const { zona } = require('../utils/fechas-locales');
     const { rows } = await db.query(`
         ${consulta}
+        WHERE ($1::date IS NULL OR o.creado_en >= ($1::date::timestamp AT TIME ZONE $3))
+          AND ($2::date IS NULL OR o.creado_en < (($2::date+1)::timestamp AT TIME ZONE $3))
         ORDER BY o.creado_en DESC, o.id DESC
-    `);
+    `, [desde,hasta,zona]);
 
     return rows;
 };

@@ -1,38 +1,90 @@
+<script src="/js/cobros.js" defer></script>
 <section class="panel-seccion">
-    <h2>Registrar un cobro ya recibido</h2>
-    <p>No procesa tarjetas, transferencias ni cobros en línea. El saldo se calcula sobre el costo estimado de la orden.</p>
-    <form method="post" action="/admin/pagos" class="op-form">
+    <h2>Registrar un cobro</h2>
+    <p>Registro interno. No procesa el pago ni emite un comprobante fiscal.</p>
+    <form method="post" action="<%= base %>" class="op-form cobros-form" data-cobros>
         <input name="_csrf" type="hidden" value="<%= csrf %>">
         <input name="operacion_id" type="hidden" value="<%= operacion %>">
-        <label>Orden con saldo <select name="orden_id" required>
-            <option value="">Elegir orden</option>
-            <% datos.ordenes.filter(o=>Number(o.saldo)>0).forEach(o=>{ %>
-                <option value="<%= o.id %>">TR-<%= o.id %> · <%= o.cliente %> · Saldo $ <%= o.saldo %></option>
+        <input name="total_visto" type="hidden">
+        <label>Orden <select name="orden_id" id="cobro-orden">
+            <option value="">Venta normal</option>
+            <% datos.ordenes.forEach(o=>{ %>
+                <option value="<%= o.id %>" data-saldo="<%= o.saldo %>">TR-<%= o.id %> · <%= o.cliente %> · Saldo <%= datos.formato(o.saldo) %></option>
             <% }); %>
         </select></label>
-        <label>Monto <input name="monto" type="number" step="0.01" min="0.01" required></label>
-        <label>Método <select name="metodo"><% datos.metodos.forEach(m=>{ %><option><%= m %></option><% }); %></select></label>
-        <label>Referencia <input name="referencia" maxlength="150"></label>
-        <label>Observación <input name="observaciones" maxlength="2000"></label>
-        <button <%= datos.ordenes.some(o=>Number(o.saldo)>0) ? '' : 'disabled' %>>Registrar</button>
+        <div class="cobros-productos" id="cobro-productos">
+            <label for="cobro-buscar">Productos</label>
+            <input id="cobro-buscar" type="search" placeholder="Buscar por código o nombre" maxlength="100" autocomplete="off">
+            <p id="cobro-busqueda-estado" role="status"></p>
+            <ul id="cobro-resultados" class="cobros-lista" aria-label="Resultados de búsqueda"></ul>
+            <ul id="cobro-carrito" class="cobros-lista" aria-label="Productos de esta venta"></ul>
+        </div>
+        <label>Método de pago <select name="metodo" id="cobro-metodo">
+            <option value="efectivo">Efectivo</option>
+            <option value="tarjeta">Tarjeta</option>
+            <option value="transferencia">Transferencia</option>
+        </select></label>
+        <label id="cobro-tarjeta" hidden>Tipo de tarjeta <select name="tipo_tarjeta" disabled>
+            <option value="debito">Débito</option>
+            <option value="credito">Crédito</option>
+        </select></label>
+        <label>Monto recibido <input name="monto" inputmode="decimal" placeholder="$ 0,00" maxlength="24" required></label>
+        <dl class="cobros-totales" aria-live="polite">
+            <div><dt>Total a facturar</dt><dd id="cobro-total"><%= datos.formato(0) %></dd></div>
+            <div><dt id="cobro-diferencia-etiqueta">Diferencia / vuelto</dt><dd id="cobro-diferencia"><%= datos.formato(0) %></dd></div>
+        </dl>
+        <noscript><p>Activá JavaScript para buscar productos y calcular el vuelto en pantalla.</p></noscript>
+        <button>Registrar cobro</button>
     </form>
 </section>
+<% const legible=d=>d.split('-').reverse().join('/');
+const filtro=p=>base+'?'+new URLSearchParams({desde:datos.desde,hasta:datos.hasta,pagina:p}).toString();
+const metodos={ efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',otro:'Otro (histórico)' };
+%>
 <section class="panel-seccion">
-    <h2>Últimos 200 cobros registrados</h2>
-    <% if (!datos.pagos.length) { %><p>Todavía no hay cobros registrados.</p><% } %>
+    <h2>Facturación <%= datos.desde===datos.hasta ? 'del día '+legible(datos.desde) : 'del '+legible(datos.desde)+' al '+legible(datos.hasta) %></h2>
+    <% if (datos.tecnico) { %><p>Se muestran únicamente los cobros que registraste.</p><% } %>
+    <form method="get" action="<%= base %>" class="op-form">
+        <label>Desde <input type="date" name="desde" value="<%= datos.desde %>" required></label>
+        <label>Hasta <input type="date" name="hasta" value="<%= datos.hasta %>" required></label>
+        <button>Filtrar por fecha</button>
+    </form>
+    <% if (!datos.pagos.length) { %><p>No hay cobros registrados en estas fechas.</p><% } else { %>
     <div class="panel-tabla-contenedor"><table class="panel-tabla">
-        <thead><tr><th>Orden</th><th>Monto</th><th>Método</th><th>Referencia</th><th>Registró</th><th>Fecha</th><th>Estado</th></tr></thead>
-        <tbody><% datos.pagos.forEach(p=>{ %><tr><td>TR-<%= p.orden_id %></td><td>$ <%= p.monto %></td>
-            <td><%= p.metodo %></td><td><%= p.referencia || '—' %></td><td><%= p.responsable %></td>
-            <td><%= new Date(p.creado_en).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires'}) %></td>
-            <td><% if (p.anulado_en) { %>Anulado · <%= p.motivo_anulacion %><% } else { %>
-                <details><summary>Corregir registro</summary>
-                    <form method="post" action="/admin/pagos/<%= p.id %>/anular" class="op-acciones">
+        <thead><tr><th>Orden o venta</th><th>Monto</th><th>Método</th><th>Registró</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody><% datos.pagos.forEach(p=>{ %><tr>
+            <td><%= p.orden_id===null ? 'Venta #'+p.id : 'TR-'+p.orden_id %>
+                <% if (p.lineas?.length) { %><details><summary>Productos</summary><ul>
+                    <% p.lineas.forEach(l=>{ %><li><%= l.cantidad %> × <%= l.codigo %> · <%= l.nombre %> (<%= datos.formato(l.precio) %> c/u)</li><% }); %>
+                </ul></details><% } %>
+            </td>
+            <td><%= datos.formato(p.monto) %>
+                <% if (Number(p.vuelto)>0) { %><br><small>Vuelto: <%= datos.formato(p.vuelto) %></small><% } %>
+            </td>
+            <td><%= metodos[p.metodo] %><%= p.tipo_tarjeta ? ' · '+(p.tipo_tarjeta==='debito'?'Débito':'Crédito') : '' %></td>
+            <td><%= p.responsable %></td>
+            <td><%= datos.fechaHora.format(new Date(p.creado_en)) %></td>
+            <td><% if (p.anulado_en) { %>Anulado · <%= p.motivo_anulacion %>
+                <% } else if (!datos.tecnico) { %><details><summary>Corregir registro</summary>
+                    <form method="post" action="<%= base %>/<%= p.id %>/anular" class="op-acciones">
                         <input name="_csrf" type="hidden" value="<%= csrf %>">
                         <label>Motivo <input name="motivo" required maxlength="250"></label>
+                        <% if (p.orden_id===null) { %><label><input type="checkbox" name="devolver_stock" value="1"> Los productos volvieron físicamente al stock</label><% } %>
                         <button>Anular registro (sin reembolso)</button>
                     </form>
-                </details>
-            <% } %></td></tr><% }); %></tbody>
-    </table></div>
+                </details><% } else { %>Registrado<% } %></td>
+        </tr><% }); %></tbody>
+    </table></div><% } %>
+    <% if (datos.pagina>1 || datos.pagina*100<datos.totales.cantidad) { %><nav class="cobros-paginacion" aria-label="Páginas de cobros">
+        <% if (datos.pagina>1) { %><a class="op-boton" href="<%= filtro(datos.pagina-1) %>">Anterior</a><% } %>
+        <span>Página <%= datos.pagina %></span>
+        <% if (datos.pagina*100<datos.totales.cantidad) { %><a class="op-boton" href="<%= filtro(datos.pagina+1) %>">Siguiente</a><% } %>
+    </nav><% } %>
+    <dl class="cobros-totales">
+        <div><dt>Total tarjeta</dt><dd><%= datos.formato(datos.totales.tarjeta) %></dd></div>
+        <div><dt>Total efectivo</dt><dd><%= datos.formato(datos.totales.efectivo) %></dd></div>
+        <div><dt>Total transferencia</dt><dd><%= datos.formato(datos.totales.transferencia) %></dd></div>
+        <% if (Number(datos.totales.otro)>0) { %><div><dt>Otros medios (histórico)</dt><dd><%= datos.formato(datos.totales.otro) %></dd></div><% } %>
+        <div><dt>Total facturado</dt><dd><strong><%= datos.formato(datos.totales.total) %></strong></dd></div>
+    </dl>
 </section>

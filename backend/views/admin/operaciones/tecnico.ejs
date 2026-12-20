@@ -1,8 +1,16 @@
 <section class="panel-seccion"><h2>Órdenes asignadas</h2>
+    <p><a href="/tecnico/presupuestos">Ver presupuestos de mis órdenes</a></p>
     <% if (!datos.ordenes.length) { %><p>No hay órdenes asignadas.</p><% } %>
     <% datos.ordenes.forEach(o=>{ %><details class="op-fila">
         <summary>TR-<%= o.id %> · <%= o.vehiculo %> · <%= o.patente || 'Sin patente' %> · <%= o.estado.replaceAll('_',' ') %></summary>
         <p><%= o.motivo %> · <%= o.progreso %>%</p>
+        <% if (o.recibido_en) { %><p>Vehículo recibido en taller.</p>
+        <% } else if (!['entregado','cancelado'].includes(o.estado)) { %>
+            <form method="post" action="/tecnico/ordenes/<%= o.id %>/recepcion" class="op-acciones">
+                <input name="_csrf" type="hidden" value="<%= csrf %>">
+                <button>Registrar recepción del vehículo</button>
+            </form>
+        <% } %>
         <% if (!['listo','entregado','cancelado'].includes(o.estado)) { %>
             <form method="post" action="/tecnico/ordenes/<%= o.id %>" class="op-form">
                 <input name="_csrf" type="hidden" value="<%= csrf %>">

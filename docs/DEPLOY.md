@@ -32,6 +32,9 @@ Usá **una base y un almacenamiento**. El modo local no copia ni sincroniza dato
   ```sh
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/001_operaciones_taller.sql
   psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/002_portal_clientes.sql
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/003_cobros_y_ventas.sql
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/004_panel_y_retiros.sql
+  psql -X -h 127.0.0.1 -U taller_roma_app -d taller_roma -v ON_ERROR_STOP=1 -f database/migrations/005_presupuestos_vistos.sql
   ```
 
 - Copiá `.env.example` a `.env` con permisos privados. Completá DB y una clave de sesión larga, aleatoria y exclusiva de esta instalación. No uses datos de prueba. Si hay PostgreSQL administrado, configurá TLS y la CA indicada por el proveedor, sin desactivar la validación. La base debe conservar el nombre y el rol anteriores.
@@ -82,3 +85,8 @@ tar -xzf /ruta/privada/copia/imagenes.tar.gz -C /ruta/del/volumen-de-prueba
 ```
 
 Para una recuperación real, usá el mismo procedimiento en una instalación vacía, con versión de app compatible con la copia. Si rotás el secreto de sesión, todos deberán volver a iniciar sesión.
+
+
+## Demo Android existente
+
+Solo para la demo reparada que usa PostgreSQL nativo de Termux. No es una instalación de producción. Cerrá el servidor con Ctrl+C, guardá `actualizar-termux.sh` en Descargas y ejecutá `bash ~/storage/downloads/actualizar-termux.sh SHA_COMPLETO` (usá la revisión publicada que se te indicó). El actualizador usa Internet, guarda un respaldo local de la base y los archivos, aplica solo migraciones y deja la versión anterior en el contenedor. Después iniciá con `bash ~/taller-roma.sh`. El APK no se reinstala. No borres los respaldos ni reinstales Termux para actualizar.

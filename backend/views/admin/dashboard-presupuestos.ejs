@@ -1,0 +1,16 @@
+<section class="panel-seccion">
+    <div class="resumen-encabezado">
+        <h2>Presupuestos solicitados</h2>
+        <a href="/admin/presupuestos" class="resumen-atajo">Ver presupuestos →</a>
+    </div>
+    <p class="resumen-secundario">Solicitudes de clientes todavía sin respuesta.</p>
+    <% if (presupuestos.length) { %>
+        <ul class="resumen-solicitudes">
+            <% presupuestos.forEach(p=>{ %><li>
+                <div><a href="/admin/presupuestos?solicitud=<%= p.id %>">#P-<%= String(p.id).padStart(4,'0') %></a>
+                    <strong><%= p.cliente %></strong><small><%= fecha(p.creado_en) %></small></div>
+                <span class="panel-estado <%= p.estado === 'Revisado' ? 'diagnostico' : 'pendiente' %>"><%= p.estado %></span>
+            </li><% }); %>
+        </ul>
+    <% } else { %><p class="panel-vacio">No hay solicitudes pendientes.</p><% } %>
+</section>

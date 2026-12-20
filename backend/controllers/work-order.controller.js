@@ -4,8 +4,8 @@ const { responder } = require('../utils/http');
 
 // CONSULTAS
 
-exports.listar = responder(() =>
-    Order.listar()
+exports.listar = responder(req =>
+    Order.listar(req.query)
 );
 
 exports.opciones = responder(() =>

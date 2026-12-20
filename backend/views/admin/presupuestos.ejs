@@ -17,7 +17,8 @@
     <script type="module" src="/js/admin-presupuestos.js"></script>
 </head>
 
-<body class="panel-body">
+<% const tecnico = typeof soloAsignados !== 'undefined' && soloAsignados; %>
+<body class="panel-body" data-presupuestos-api="<%= tecnico ? '/tecnico/presupuestos/api' : '/admin/api/presupuestos' %>">
 
     <%- include('../partials/panel-sidebar', { panel }) %>
 
@@ -28,9 +29,9 @@
         <div class="presupuestos-contenido">
 
             <section class="presupuestos-encabezado">
-                <h1>Gestión de presupuestos</h1>
-                <p>Administrá las solicitudes de tus clientes.</p>
-                <a class="presupuesto-btn" href="/admin/presupuestos/nuevo">Nuevo presupuesto interno</a>
+                <h1><%= tecnico ? 'Presupuestos asignados' : 'Gestión de presupuestos' %></h1>
+                <p><%= tecnico ? 'Solicitudes vinculadas a las órdenes a tu cargo.' : 'Administrá las solicitudes de tus clientes.' %></p>
+                <% if (!tecnico) { %><a class="presupuesto-btn" href="/admin/presupuestos/nuevo">Nuevo presupuesto interno</a><% } %>
             </section>
 
             <section class="presupuestos-estadisticas">
@@ -46,7 +47,7 @@
                 </article>
 
                 <article class="presupuesto-stat violeta">
-                    <span>En revisión</span>
+                    <span>Revisados</span>
                     <strong id="statRevision">—</strong>
                 </article>
 

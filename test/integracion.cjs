@@ -83,6 +83,13 @@ async function main() {
  await db.query(migracionPortal);
  await db.query(migracionPortal);
  console.log('OK: migración de portal aplicable a esquema anterior y repetible');
+ const migracionCobros=fs.readFileSync('database/migrations/003_cobros_y_ventas.sql','utf8');
+ await db.query(`DROP TABLE pago_productos; DROP INDEX IF EXISTS pagos_creado_en_idx,pagos_orden_vigente_idx;
+     ALTER TABLE pagos ALTER COLUMN orden_id SET NOT NULL, DROP COLUMN monto_entregado, DROP COLUMN tipo_tarjeta`);
+ await db.query(migracionCobros);
+ await db.query(migracionCobros);
+ console.log('OK: migración de cobros y ventas aplicable y repetible');
+ await require('./presupuestos-vistos.cjs').migrar(db);
  await db.query("insert into usuarios(nombre,usuario,email,password_hash,rol) values('Admin ficticio','demo_admin','demo@example.invalid',$1,'admin')",[await bcrypt.hash('ficticio-no-usar-2026',10)]);
  await iniciar();
  let r;
@@ -189,15 +196,48 @@ async function main() {
  const cobro={orden_id:o.id,monto:'10.50',metodo:'efectivo',operacion_id:randomUUID()};
  await form('/admin/pagos',cobro);
  await form('/admin/pagos',cobro);
- await form('/admin/pagos',{...cobro,monto:'50',operacion_id:randomUUID()},409);
+ await form('/admin/pagos',{...cobro,monto:'50',metodo:'transferencia',operacion_id:randomUUID()},409);
  const {rows:[saldo]}=await db.query('SELECT count(*)::int n,SUM(monto)::text total FROM pagos WHERE orden_id=$1',[o.id]);
  assert.deepEqual(saldo,{n:1,total:'10.50'});
  const pago=(await db.query('SELECT id FROM pagos WHERE orden_id=$1',[o.id])).rows[0].id;
  await form('/admin/pagos/'+pago+'/anular',{motivo:'Registro de prueba corregido'});
  await form('/admin/pagos/'+pago+'/anular',{motivo:'Reintento'},409);
- await form('/admin/pagos',{...cobro,monto:'40',operacion_id:randomUUID()});
+ await form('/admin/pagos',{...cobro,monto:'50,00',operacion_id:randomUUID()});
  const neto=(await db.query('SELECT SUM(monto)::text AS total FROM pagos WHERE orden_id=$1 AND anulado_en IS NULL',[o.id])).rows[0].total;
  assert.equal(neto,'40.00');
+ const recibido=(await db.query('SELECT monto_entregado::text FROM pagos WHERE orden_id=$1 AND anulado_en IS NULL',[o.id])).rows[0].monto_entregado;
+ assert.equal(recibido,'50.00');
+ assert.equal((await req('/admin/pagos/productos?q=demo-1')).status,200);
+ const resultados=await (await req('/admin/pagos/productos?q=editado')).json();
+ assert.equal(resultados.productos[0].id,prod.id);
+ const venta={orden_id:'',producto_id:prod.id,cantidad:1,monto:'12,00',metodo:'tarjeta',tipo_tarjeta:'credito',operacion_id:randomUUID()};
+ assert.equal(await stock(),4);
+ await form('/admin/pagos',{...venta,cantidad:5,operacion_id:randomUUID()},409);
+ await form('/admin/pagos',{...venta,monto:'11,99',operacion_id:randomUUID()},409);
+ await form('/admin/pagos',{...venta,monto:'15,00',operacion_id:randomUUID()},409);
+ await form('/admin/pagos',{...venta,tipo_tarjeta:'',operacion_id:randomUUID()},400);
+ assert.equal(await stock(),4);
+ await form('/admin/pagos',venta);
+ await form('/admin/pagos',venta);
+ assert.equal(await stock(),3);
+ await form('/admin/pagos',{...venta,cantidad:2},409);
+ const retail=(await db.query(`SELECT p.id,p.monto::text,p.tipo_tarjeta,p.orden_id,l.codigo,l.cantidad
+     FROM pagos p JOIN pago_productos l ON l.pago_id=p.id WHERE p.operacion_id=$1`,[venta.operacion_id])).rows[0];
+ assert.deepEqual({...retail,id:undefined},{id:undefined,monto:'12.00',tipo_tarjeta:'credito',orden_id:null,codigo:'DEMO-1',cantidad:1});
+ const hoy=(await db.query("SELECT TO_CHAR(NOW() AT TIME ZONE 'America/Argentina/Buenos_Aires','YYYY-MM-DD') hoy")).rows[0].hoy;
+ const caja=await (await req('/admin/pagos?desde='+hoy+'&hasta='+hoy)).text();
+ assert.match(caja,/Facturación del día/);
+ assert.match(caja,/Total facturado/);
+ assert.match(caja,/52,00/);
+ assert.match(caja,/Transferencia/);
+ assert.match(await (await req('/admin/pagos?desde=2000-01-01&hasta=2000-01-02')).text(),/No hay cobros registrados/);
+ assert.equal((await req('/admin/pagos?desde=2099-01-01&hasta=2000-01-02')).status,400);
+ await form('/admin/pagos/'+retail.id+'/anular',{motivo:'Mercadería devuelta',devolver_stock:'1'});
+ assert.equal(await stock(),4);
+ await form('/admin/pagos/'+retail.id+'/anular',{motivo:'Duplicado',devolver_stock:'1'},409);
+ assert.equal(await stock(),4);
+ console.log('OK: venta de mostrador, límites, vuelto, fechas, anulación y stock auditado');
+
 
  await form('/admin/planes',{nombre:'Plan demo',precio_mensual:'18.25',cobertura_km:'25'});
  const plan=(await db.query("SELECT id FROM planes WHERE nombre='Plan demo'")).rows[0].id;
@@ -249,6 +289,15 @@ async function main() {
  assert.match(techHtml,new RegExp('TR-'+asignada.id));
  assert.doesNotMatch(techHtml,new RegExp('TR-'+o.id+' ·'));
  assert.equal((await req('/admin/pagos')).status,403);
+ assert.equal((await req('/tecnico/pagos')).status,200);
+ const cajaTecnico=await (await req('/tecnico/pagos')).text();
+ assert.doesNotMatch(cajaTecnico,/Mercadería devuelta/);
+ assert.doesNotMatch(cajaTecnico,/52,00/);
+ assert.match(cajaTecnico,/únicamente los cobros que registraste/);
+ await form('/tecnico/pagos',{...cobro,operacion_id:randomUUID()},404);
+ assert.equal((await req('/tecnico/pagos/productos?q=DEMO-1')).status,200);
+
+ await require('./presupuestos-vistos.cjs').probar({db,req,csrf,asignada,cliente:c,tecnico});
  await form('/tecnico/ordenes/'+o.id,{progreso:20},404);
  await form('/tecnico/ordenes/'+asignada.id,{progreso:35,diagnostico:'Diagnóstico de prueba'});
  assert.equal((await db.query('SELECT progreso FROM ordenes_trabajo WHERE id=$1',[asignada.id])).rows[0].progreso,35);
@@ -271,6 +320,7 @@ async function main() {
      await api('/ordenes/'+ordenCancelada.id+'/estado','PATCH',{estado:'cancelado',observaciones:'Cancelación para prueba en navegador'});
      const { repuestos: [repuestoCancelado] } = await api('/ordenes/'+ordenCancelada.id+'/repuestos');
      await require('./navegador.cjs')({ origin, cliente:c, orden:asignada, ordenCancelada, repuestoCancelado, producto:prod, db });
+     await require('./cobros-ui.cjs')({ origin, producto:prod, db });
  }
  r=await req('/logout',{method:'POST',body:new URLSearchParams({_csrf:csrf})});assert.equal(r.status,302);
  r = await req(fotoPrivada);

@@ -23,6 +23,8 @@ router.get('/ordenes/:id', order.detalle);
 router.post('/ordenes', validarCSRF, order.crear);
 router.put('/ordenes/:id', validarCSRF, order.actualizar);
 router.patch('/ordenes/:id/estado', validarCSRF, order.cambiarEstado);
+router.post('/ordenes/:id/recepcion', validarCSRF, require('../utils/http').responder(
+    req => require('../services/recepcion.service').registrar(req.params.id,req.usuario)));
 
 // EVIDENCIA FOTOGRÁFICA
 

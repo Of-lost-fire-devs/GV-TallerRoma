@@ -67,6 +67,7 @@
 .presupuestos-filtros input,
 .presupuestos-filtros select,
 .presupuesto-revision-campos input,
+.presupuesto-respuesta-campo select,
 .presupuesto-respuesta-campo textarea {
     width: 100%;
     min-width: 0;
@@ -83,6 +84,7 @@
 .presupuestos-filtros input:focus,
 .presupuestos-filtros select:focus,
 .presupuesto-revision-campos input:focus,
+.presupuesto-respuesta-campo select:focus,
 .presupuesto-respuesta-campo textarea:focus { border-color: #38bdf8; }
 
 .presupuesto-revision-campos input:invalid { border-color: #f87171; }

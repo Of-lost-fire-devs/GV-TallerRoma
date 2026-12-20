@@ -17,8 +17,8 @@
         <% } %>
     </ul>
     <% if (p.respuesta) { %>
-    <p>Total confirmado por el taller: <strong><%= pesos(datos.total ?? 0) %></strong></p>
-    <h2>Respuesta del taller</h2>
+    <% if (p.decision !== 'rechazado') { %><p>Total confirmado por el taller: <strong><%= pesos(datos.total ?? 0) %></strong></p><% } %>
+    <h2><%= p.decision === 'rechazado' ? 'Solicitud rechazada por el taller' : 'Respuesta del taller' %></h2>
     <p class="portal-texto"><%= p.respuesta %></p>
     <p>El presupuesto no reserva repuestos ni realiza cobros.</p>
     <% } %>

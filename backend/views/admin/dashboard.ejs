@@ -4,91 +4,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel principal | Taller Roma</title>
-
     <link rel="stylesheet" href="/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/css/pages/dashboard-resumen.css">
 </head>
 <body class="panel-body">
-
     <%- include('../partials/panel-sidebar') %>
-
     <main class="panel-main">
-
         <%- include('../partials/panel-topbar') %>
-
         <div class="panel-contenido">
-
             <div class="panel-titulo">
                 <h1>Panel principal</h1>
-                <p>
-                    Bienvenido, <%= usuario.nombre %>.
-                    Gestioná todas las operaciones de Taller Roma.
-                </p>
+                <p>Bienvenido, <%= usuario.nombre %>. Gestioná las operaciones de Taller Roma.</p>
             </div>
-
             <%- include('../partials/panel-stats') %>
 
-            <section class="panel-seccion">
-
-                <div class="panel-seccion-titulo">
-                    <h2>Actividad reciente</h2>
-                    <p>Últimas órdenes de trabajo actualizadas.</p>
+            <section class="panel-seccion resumen-caja" id="caja" aria-labelledby="tituloCaja">
+                <div class="resumen-encabezado">
+                    <h2 id="tituloCaja">Facturación del día <%= caja.fecha %></h2>
+                    <a href="/admin/pagos" class="resumen-atajo">Ver cobros →</a>
                 </div>
-
-                <% if (ordenes.length) { %>
-
-                    <div class="panel-tabla-contenedor">
-                        <table class="panel-tabla">
-                            <thead>
-                                <tr>
-                                    <th>Orden</th>
-                                    <th>Cliente</th>
-                                    <th>Vehículo</th>
-                                    <th>Estado</th>
-                                    <th>Progreso</th>
-                                    <th>Actualización</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <% ordenes.forEach(orden => { %>
-                                    <tr>
-                                        <td>
-                                            #TR-<%= String(orden.id).padStart(4, '0') %>
-                                        </td>
-                                        <td><%= orden.cliente %></td>
-                                        <td><%= orden.vehiculo %></td>
-                                        <td>
-                                            <span class="panel-estado <%= orden.estado %>">
-                                                <%= estadosOrden[orden.estado] || orden.estado %>
-                                            </span>
-                                        </td>
-                                        <td><%= orden.progreso %>%</td>
-                                        <td>
-                                            <%= new Date(orden.actualizado_en).toLocaleDateString('es') %>
-                                        </td>
-                                    </tr>
-                                <% }); %>
-                            </tbody>
-                        </table>
-                    </div>
-
-                <% } else { %>
-
-                    <div class="panel-vacio">
-                        <span class="panel-vacio-icono">🔧</span>
-                        <h3>No hay actividad registrada</h3>
-                        <p>
-                            Las órdenes de trabajo aparecerán automáticamente
-                            en esta sección.
-                        </p>
-                    </div>
-
+                <p class="resumen-secundario">Registro interno de cobros. No emite comprobantes fiscales.</p>
+                <dl class="resumen-totales">
+                    <div><dt>Facturación registrada</dt><dd><%= moneda(caja.facturado) %></dd></div>
+                    <div><dt>Gastos del día</dt><dd><%= moneda(caja.gastos) %></dd></div>
+                    <div class="resumen-total"><dt>Total del día</dt><dd><%= moneda(caja.total) %></dd></div>
+                </dl>
+                <% if (caja.retiros.length) { %>
+                    <ul class="resumen-retiros" aria-label="Últimos retiros del día">
+                        <% caja.retiros.forEach(r=>{ %><li><span><%= r.concepto %></span><strong><%= moneda(r.monto) %></strong></li><% }); %>
+                    </ul>
                 <% } %>
-
+                <% if (error) { %><p role="alert"><%= error %></p><% } %>
+                <% if (retiroGuardado) { %><p role="status">Retiro registrado.</p><% } %>
+                <details <%= error ? 'open' : '' %>>
+                    <summary>Registrar retiro</summary>
+                    <form method="post" action="/admin/caja/retiros" class="resumen-form">
+                        <input type="hidden" name="_csrf" value="<%= csrf %>">
+                        <input type="hidden" name="operacion" value="<%= operacion %>">
+                        <label>Concepto <input name="concepto" maxlength="150" required></label>
+                        <label>Monto ($) <input name="monto" inputmode="decimal" placeholder="0,00" maxlength="17" required></label>
+                        <button>Guardar retiro</button>
+                    </form>
+                </details>
             </section>
 
+            <section class="panel-seccion">
+                <div class="resumen-encabezado">
+                    <h2>Solicitudes de trabajo</h2>
+                    <a href="/admin/ordenes" class="resumen-atajo">Ver órdenes →</a>
+                </div>
+                <p class="resumen-secundario">Órdenes abiertas, de la más nueva a la más antigua.</p>
+                <% if (ordenes.length) { %>
+                    <ul class="resumen-solicitudes">
+                        <% ordenes.forEach(o=>{ %>
+                            <li>
+                                <div><a href="/admin/ordenes?orden=<%= o.id %>">#TR-<%= String(o.id).padStart(4,'0') %></a>
+                                    <strong><%= o.cliente %></strong><small><%= o.vehiculo %> · <%= fecha(o.creado_en) %></small></div>
+                                <span class="panel-estado <%= o.estado %>"><%= o.etiqueta %></span>
+                            </li>
+                        <% }); %>
+                    </ul>
+                <% } else { %><p class="panel-vacio">No hay solicitudes pendientes.</p><% } %>
+            </section>
+            <%- include('dashboard-presupuestos') %>
         </div>
-
+        <%- include('../partials/panel-footer') %>
     </main>
-
 </body>
 </html>

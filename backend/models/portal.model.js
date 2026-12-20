@@ -10,7 +10,7 @@ const ordenes = `SELECT o.id,o.estado,o.tipo,o.progreso,o.fecha_estimada::text A
     o.creado_en,o.fecha_finalizacion,${rotulo} ${equipos} JOIN ordenes_trabajo o ON o.vehiculo_cliente_id=vc.id`;
 const presupuestos = `SELECT p.id,p.orden_id,p.creado_en,CASE WHEN NOT coalesce(r.visible_cliente,FALSE)
     AND e.codigo NOT IN ('pendiente','en_revision','cancelado') THEN 'en_revision' ELSE e.codigo END AS estado,
-    r.mensaje AS respuesta
+    r.mensaje AS respuesta,r.decision
     FROM presupuestos p JOIN estados_presupuesto e ON e.id=p.estado_id
     LEFT JOIN respuestas r ON r.presupuesto_id=p.id AND r.visible_cliente
     WHERE p.cliente_id=$1 AND (p.usuario_id=$2 OR r.id IS NOT NULL)`;
@@ -50,8 +50,8 @@ exports.presupuesto = async (id, cuenta) => {
             CASE WHEN $2 THEN d.precio_confirmado END AS precio_confirmado,
             CASE WHEN $2 THEN d.cantidad_confirmada*d.precio_confirmado END AS subtotal
             FROM presupuesto_detalles d JOIN productos p ON p.id=d.producto_id
-            WHERE d.presupuesto_id=$1 ORDER BY p.nombre`,[cotizacion.id,Boolean(cotizacion.respuesta)]),
-        cotizacion.respuesta ? uno(`SELECT sum(cantidad_confirmada*precio_confirmado) AS monto
+            WHERE d.presupuesto_id=$1 ORDER BY p.nombre`,[cotizacion.id,Boolean(cotizacion.respuesta && cotizacion.decision !== 'rechazado')]),
+        cotizacion.respuesta && cotizacion.decision !== 'rechazado' ? uno(`SELECT sum(cantidad_confirmada*precio_confirmado) AS monto
             FROM presupuesto_detalles WHERE presupuesto_id=$1`,[cotizacion.id]) : null
     ]);
     return { cotizacion, items, total:total?.monto };

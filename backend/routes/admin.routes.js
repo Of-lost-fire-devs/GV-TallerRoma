@@ -21,6 +21,7 @@ router.use(require('./portal-admin.routes'));
 // PÁGINAS ADMINISTRATIVAS
 
 router.get('/', admin.dashboard);
+router.post('/caja/retiros', validarCSRF, admin.retirarCaja);
 router.get('/productos', admin.productos);
 router.get('/presupuestos', admin.presupuestos);
 
@@ -65,6 +66,7 @@ router.get('/api/presupuestos', budget.listar);
 router.get('/api/presupuestos/estados', budget.estados);
 router.get('/api/presupuestos/estadisticas', budget.estadisticas);
 router.get('/api/presupuestos/:id', budget.detalle);
+router.patch('/api/presupuestos/:id/visto', validarCSRF, budget.marcarVisto);
 router.patch('/api/presupuestos/:id/revision', validarCSRF, budget.revisar);
 router.post('/api/presupuestos/:id/respuesta', validarCSRF, budget.responder);
 router.patch('/api/presupuestos/:id/estado', validarCSRF, budget.cambiarEstado);

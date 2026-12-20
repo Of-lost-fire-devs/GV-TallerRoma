@@ -153,6 +153,8 @@ CREATE TABLE ordenes_trabajo (
     costo_estimado NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (costo_estimado >= 0),
     fecha_estimada TIMESTAMPTZ,
     fecha_finalizacion TIMESTAMPTZ,
+    recibido_en TIMESTAMPTZ,
+    recibido_por INTEGER REFERENCES usuarios(id),
     actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -235,6 +237,8 @@ CREATE TABLE presupuestos (
     telefono_invitado VARCHAR(30),
     estado_id SMALLINT NOT NULL REFERENCES estados_presupuesto(id),
     observaciones TEXT,
+    visto_en TIMESTAMPTZ,
+    visto_por INTEGER REFERENCES usuarios(id),
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CHECK (
@@ -279,6 +283,7 @@ CREATE TABLE respuestas (
     presupuesto_id INTEGER NOT NULL UNIQUE REFERENCES presupuestos(id),
     admin_id INTEGER NOT NULL REFERENCES usuarios(id),
     mensaje TEXT NOT NULL,
+    decision VARCHAR(12) CHECK (decision IN ('aceptado','rechazado')),
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -287,12 +292,14 @@ CREATE TABLE respuestas (
 
 CREATE TABLE pagos (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    orden_id INTEGER NOT NULL REFERENCES ordenes_trabajo(id),
+    orden_id INTEGER REFERENCES ordenes_trabajo(id),
     usuario_id INTEGER NOT NULL REFERENCES usuarios(id),
     monto NUMERIC(12,2) NOT NULL CHECK (monto > 0),
     metodo VARCHAR(30) NOT NULL CHECK (metodo IN (
         'efectivo', 'transferencia', 'tarjeta', 'otro'
     )),
+    monto_entregado NUMERIC(12,2) CHECK (monto_entregado >= monto),
+    tipo_tarjeta VARCHAR(10) CHECK (tipo_tarjeta IS NULL OR (metodo = 'tarjeta' AND tipo_tarjeta IN ('debito','credito'))),
     referencia VARCHAR(150),
     operacion_id UUID,
     anulado_en TIMESTAMPTZ,
@@ -304,6 +311,20 @@ CREATE TABLE pagos (
 
 
 CREATE UNIQUE INDEX pagos_operacion_idx ON pagos(operacion_id);
+
+
+CREATE TABLE pago_productos (
+    pago_id INTEGER NOT NULL REFERENCES pagos(id),
+    producto_id INTEGER NOT NULL REFERENCES productos(id),
+    codigo VARCHAR(50) NOT NULL,
+    nombre VARCHAR(150) NOT NULL,
+    cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+    precio_unitario NUMERIC(12,2) NOT NULL CHECK (precio_unitario >= 0),
+    PRIMARY KEY (pago_id, producto_id)
+);
+
+CREATE INDEX pagos_creado_en_idx ON pagos(creado_en);
+CREATE INDEX pagos_orden_vigente_idx ON pagos(orden_id) WHERE anulado_en IS NULL;
 
 
 -- PLANES CLUB AUXILIO
@@ -363,6 +384,20 @@ CREATE TABLE asistencias (
 );
 
 
+-- CAJA INTERNA
+
+CREATE TABLE caja_retiros (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id),
+    monto NUMERIC(12,2) NOT NULL CHECK (monto > 0),
+    concepto VARCHAR(150) NOT NULL CHECK (LENGTH(BTRIM(concepto)) > 0),
+    operacion_id UUID NOT NULL UNIQUE,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX caja_retiros_fecha_idx ON caja_retiros(creado_en DESC);
+CREATE INDEX asistencias_fecha_idx ON asistencias(creado_en DESC);
+CREATE INDEX pagos_fecha_activos_idx ON pagos(creado_en DESC) WHERE anulado_en IS NULL;
 -- NOTIFICACIONES
 
 CREATE TABLE notificaciones (

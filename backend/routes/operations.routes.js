@@ -9,7 +9,6 @@ const { validarCSRF } = require('../middlewares/auth.middleware');
 const modulos = {
     vehiculos: ['Vehículos y maquinaria', O.vehiculos],
     movimientos: ['Movimientos de inventario', req => O.inventario(req.query.producto)],
-    pagos: ['Cobros y pagos', O.pagos],
     planes: ['Club Auxilio', O.planes],
     suscripciones: ['Suscripciones', O.suscripciones],
     asistencias: ['Asistencia vial', O.asistencias],
@@ -50,8 +49,9 @@ for (const modulo of Object.keys(modulos))
     router.get(url(modulo).slice('/admin'.length),(req,res)=>render(req,res,modulo));
 guardar('/vehiculos','vehiculos',r=>O.crearModelo(r.body));
 guardar('/vehiculos/:id','vehiculos',r=>O.editarModelo(r.body,r.params.id));
-guardar('/pagos','pagos',r=>O.registrarPago(r.body,r.usuario.id));
-guardar('/pagos/:id/anular','pagos',r=>O.anularPago(r.body,r.params.id,r.usuario.id));
+router.use('/pagos',require('./cash.routes')({
+    base:'/admin/pagos',admin:true,panel:req=>admin.panel('Cobros y pagos','pagos',req.usuario.id)
+}));
 guardar('/planes','planes',r=>O.crearPlan(r.body));
 guardar('/planes/:id','planes',r=>O.editarPlan(r.body,r.params.id));
 guardar('/suscripciones','suscripciones',r=>O.crearSuscripcion(r.body));

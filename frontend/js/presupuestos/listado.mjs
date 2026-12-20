@@ -2,6 +2,10 @@ import { $, API, estadosBase, normalizar, escapar, numeroSolicitud, claseEstado,
     mensaje, formatearFecha, renderizarColeccion } from './comun.mjs';
 import { consultar } from './api.mjs';
 
+const fase = p => p.estado_codigo === 'pendiente' && p.visto_en ? 'en_revision'
+    : p.estado_codigo === 'respondido' && p.decision ? p.decision : p.estado_codigo;
+const labels = { pendiente:'Sin revisión', en_revision:'Revisado', aceptado:'Aceptado', rechazado:'Rechazado' };
+
 export function listado({ abrirDetalle }) {
     const estado = { presupuestos: [], pagina: 1, porPagina: 15 };
     const filtros = ['buscarPresupuesto', 'filtroCliente', 'filtroEstado'].map($);
@@ -27,9 +31,10 @@ export function listado({ abrirDetalle }) {
         const seleccionado = select.value;
 
         select.replaceChildren(new Option('Todos', ''));
-        estados.forEach(e => select.add(new Option(e.nombre, e.codigo)));
+        const opciones = [...estados, {codigo:'aceptado'}, {codigo:'rechazado'}];
+        opciones.forEach(e => select.add(new Option(labels[e.codigo] || e.nombre, e.codigo)));
 
-        select.value = estados.some(e => e.codigo === seleccionado)
+        select.value = opciones.some(e => e.codigo === seleccionado)
             ? seleccionado : '';
 
         renderizar();
@@ -43,7 +48,7 @@ export function listado({ abrirDetalle }) {
             [p.id, numeroSolicitud(p.id), p.cliente, p.usuario, p.email]
                 .some(v => normalizar(v).includes(busqueda)) &&
             (!tipo || p.tipo_cliente === tipo) &&
-            (!estadoFiltro || p.estado_codigo === estadoFiltro)
+            (!estadoFiltro || fase(p) === estadoFiltro)
         );
     }
 
@@ -53,7 +58,8 @@ export function listado({ abrirDetalle }) {
         const fila = document.createElement('tr');
         const registrado = p.tipo_cliente === 'registrado';
         const nombre = registrado ? p.usuario || p.cliente : p.cliente;
-        const habilitado = p.estado_codigo === 'en_revision';
+        const habilitado = ['pendiente','en_revision'].includes(p.estado_codigo);
+        const textoEstado = labels[fase(p)] || p.estado;
 
         fila.setAttribute('role', 'row');
         fila.innerHTML = `
@@ -72,7 +78,7 @@ export function listado({ abrirDetalle }) {
             <td role="cell"><span class="presupuesto-campo-movil" aria-hidden="true">Fecha</span>${escapar(formatearFecha(p.creado_en))}</td>
             <td role="cell"><span class="presupuesto-campo-movil" aria-hidden="true">Estado</span>
                 <span class="presupuesto-estado ${claseEstado(p.estado_codigo)}">
-                    ${escapar(p.estado)}
+                    ${escapar(textoEstado)}
                 </span>
             </td>
             <td role="cell"><span class="presupuesto-campo-movil" aria-hidden="true">Acciones</span>

@@ -97,9 +97,10 @@ function validarResponsable(usuario) {
 
 // CONSULTAS
 
-exports.listar = async () => {
+exports.listar = async query => {
+    const rango = require('../utils/fechas-locales').rango(query);
     const [ordenes, estadisticas] = await Promise.all([
-        Order.listar(),
+        Order.listar(rango),
         Order.estadisticas()
     ]);
 

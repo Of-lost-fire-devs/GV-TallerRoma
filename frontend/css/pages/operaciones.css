@@ -21,3 +21,17 @@ a.panel-campana { text-decoration:none; color:inherit; }
     .op-form input, .op-form select, .op-form textarea { font-size: 16px; }
     .op-form button { min-height: 2.75rem; }
 }
+
+/* Cobros y ventas */
+.cobros-productos { grid-column: 1 / -1; min-width: 0; }
+.cobros-productos input[type="search"] { width: 100%; }
+.cobros-lista { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .45rem; }
+.cobros-lista li { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; padding: .4rem .6rem; border: 1px solid #dbe2e9; border-radius: 8px; }
+.cobros-lista li > span { flex: 1 1 12rem; overflow-wrap: anywhere; }
+.cobros-lista input[type="number"] { width: 6rem; min-width: 0; }
+.cobros-totales { display: flex; flex-wrap: wrap; gap: .6rem 1.15rem; padding: .65rem .8rem; border: 1px solid #dbe2e9; border-radius: 8px; margin: .5rem 0; }
+.cobros-totales dt { font-size: .85rem; }
+.cobros-totales dd { margin: 0; font-weight: 700; }
+.cobros-form .cobros-totales { grid-column: 1 / -1; }
+.cobros-form [hidden] { display: none !important; }
+.cobros-paginacion { display: flex; align-items: center; gap: .55rem; margin: .65rem 0; }
