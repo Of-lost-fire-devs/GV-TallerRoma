@@ -55,12 +55,24 @@ async function emitir(u,tipo,email,solicitud) {
 }
 
 exports.solicitarCorreo = async (usuario,{actual,email}) => {
-    if (!correo.disponible()) V.error('El envío de correo aún no está configurado.',503);
     email=typeof email==='string' ? email.trim().toLowerCase() : '';
     if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email) || email.length>254)
         V.error('Ingresá un correo válido.');
     const u=await credenciales(usuario,actual);
     if (!await disponible(email,u.id)) V.error('Ese correo no está disponible.',409);
+    if (!correo.disponible()) {
+        if (email===u.email.toLowerCase()) V.error('Ese ya es tu correo actual.');
+        try {
+            const {rowCount}=await db.query(`UPDATE usuarios u SET email=$3,email_verificado_en=NULL,
+                version_credenciales=version_credenciales+1
+                WHERE u.id=$1 AND u.version_credenciales=$2 AND ${activa}`,[u.id,u.version_credenciales,email]);
+            if (!rowCount) V.error('La cuenta cambió. Volvé a iniciar sesión.',409);
+        } catch (error) {
+            if (error.code==='23505') V.error('Ese correo no está disponible.',409);
+            throw error;
+        }
+        return null;
+    }
     const id=randomUUID();
     let emitido;
     try { emitido=await emitir(u,'correo',email,id); }

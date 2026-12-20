@@ -42,10 +42,26 @@
 }
 
 .cuenta-contenedor .cuenta-volver {
-    display: block;
-    margin-top: .75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 1rem auto 0;
+    padding: .55rem 1rem;
+    border: 1px solid #38bdf8;
+    border-radius: .65rem;
+    color: #bae6fd;
+    background: #38bdf815;
+    font-size: .875rem;
+    font-weight: 700;
     text-align: center;
+    text-decoration: none;
 }
+
+.cuenta-contenedor .cuenta-volver:hover { background: #38bdf829; }
+.cuenta-contenedor .cuenta-volver:focus-visible { outline: 2px solid #bae6fd; outline-offset: 3px; }
 
 .cuenta-reenviar {
     margin-top: 1rem;

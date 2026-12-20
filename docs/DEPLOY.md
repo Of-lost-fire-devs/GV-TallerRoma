@@ -101,6 +101,6 @@ Solo para la demo reparada que usa PostgreSQL nativo de Termux. No es una instal
 4. Probá desde un navegador privado **¿Olvidaste tu contraseña?** con esa cuenta después de verificar el correo. Introducí el código de seis dígitos en la misma sesión que lo solicitó. Vence en diez minutos, admite cinco intentos y no se reutiliza. Si se solicita otro código después del intervalo de un minuto, solo sirve el más reciente.
 5. Probá con un buzón controlado antes de habilitarlo a clientes: confirmá recepción real, cambio de contraseña, rechazo de la anterior y cierre de otras sesiones. La aplicación no registra los códigos ni las contraseñas.
 
-La operación local y el cambio de contraseña con la contraseña actual no necesitan SMTP. La demo de Termux deja el envío deshabilitado hasta configurar SMTP con un remitente válido.
+La operación local y el cambio de contraseña con la contraseña actual no necesitan SMTP. Si SMTP no está configurado, **Mi cuenta** permite guardar un correo nuevo con la contraseña actual: queda sin verificar y puede usarse para iniciar sesión, pero no para recuperar la contraseña hasta confirmarlo. La demo de Termux deja el envío deshabilitado hasta configurar un remitente válido.
 
 En la demo Android reparada, si también querés probar entrega de correos, las variables `ROMA_SMTP_*` van en el `.env` privado del proyecto dentro del contenedor Debian, en `/home/romalocal/taller-roma/.env`. No uses el `demo.env` que genera el lanzador, porque se vuelve a escribir en cada arranque. El actualizador conserva el `.env` del proyecto.

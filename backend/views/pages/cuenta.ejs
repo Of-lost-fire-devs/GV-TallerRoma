@@ -31,7 +31,7 @@
                 </form>
             </section>
             <section class="cuenta-seccion" aria-labelledby="cuenta-correo">
-                <h2 id="cuenta-correo">Correo de recuperación</h2>
+                <h2 id="cuenta-correo">Correo de la cuenta</h2>
                 <p class="cuenta-ayuda cuenta-correo-actual"><%= usuario.email %> · <%= correoVerificado ? "Verificado" : "Sin verificar" %></p>
                 <% if (pendiente) { %>
                     <p class="cuenta-ayuda" id="cuenta-codigo-ayuda">Ingresá el código enviado al correo indicado para confirmar.</p>
@@ -41,28 +41,26 @@
                         <button type="submit" class="boton-inicio">Verificar correo</button>
                     </form>
                 <% } %>
-                <% if (correoDisponible) { %>
-                    <p class="cuenta-ayuda">Podés verificar tu correo actual o confirmar uno nuevo. El cambio se aplica solo al confirmar el código.</p>
-                    <form action="/mi-cuenta/correo" method="post">
-                        <input type="hidden" name="_csrf" value="<%= csrf %>">
-                        <div class="input-contenedor">
-                            <label for="correo-nuevo">Correo a verificar</label>
-                            <div class="input-grupo"><input id="correo-nuevo" name="email" value="<%= usuario.email %>" type="email" autocomplete="email" maxlength="254" required></div>
-                        </div>
-                        <div class="input-contenedor">
-                            <label for="correo-clave-actual">Contraseña actual</label>
-                            <div class="input-grupo"><input id="correo-clave-actual" name="actual" type="password" autocomplete="current-password" required></div>
-                        </div>
-                        <button type="submit" class="<%= pendiente ? 'boton-alternativo' : 'boton-inicio' %>">
-                            <%= pendiente ? 'Enviar un código nuevo' : 'Enviar código' %>
-                        </button>
-                    </form>
-                <% } else { %>
-                    <p class="cuenta-ayuda">El envío de correos no está disponible en esta instalación.</p>
-                <% } %>
+                <p class="cuenta-ayuda"><%= correoDisponible
+                    ? 'Podés verificar tu correo actual o confirmar uno nuevo. El cambio se aplica solo al confirmar el código.'
+                    : 'Podés cambiar tu correo. Hasta que el taller habilite el envío por correo y verifiques la dirección, no podrás usarla para recuperar tu contraseña.' %></p>
+                <form action="/mi-cuenta/correo" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <div class="input-contenedor">
+                        <label for="correo-nuevo"><%= correoDisponible ? 'Correo a verificar' : 'Correo nuevo' %></label>
+                        <div class="input-grupo"><input id="correo-nuevo" name="email" value="<%= usuario.email %>" type="email" autocomplete="email" maxlength="254" required></div>
+                    </div>
+                    <div class="input-contenedor">
+                        <label for="correo-clave-actual">Contraseña actual</label>
+                        <div class="input-grupo"><input id="correo-clave-actual" name="actual" type="password" autocomplete="current-password" required></div>
+                    </div>
+                    <button type="submit" class="<%= pendiente ? 'boton-alternativo' : 'boton-inicio' %>">
+                        <%= !correoDisponible ? 'Guardar correo' : pendiente ? 'Enviar un código nuevo' : 'Enviar código' %>
+                    </button>
+                </form>
             </section>
         </div>
-        <a class="auth-enlace cuenta-volver" href="<%= retorno %>">← Volver a mi panel</a>
+        <a class="boton-alternativo cuenta-volver" href="<%= retorno %>">← Volver al panel</a>
     </div>
 </main>
 </body>

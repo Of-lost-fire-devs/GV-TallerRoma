@@ -218,11 +218,16 @@
     align-items: center;
     min-width: 0;
     gap: 8px;
+    padding: 0 8px 0 2px;
+    border: 1px solid #f59e0b55;
+    border-radius: .65rem;
     color: var(--panel-texto);
+    background: #f59e0b12;
     text-decoration: none;
 }
 
-.panel-enlace-cuenta strong { text-decoration: underline; text-underline-offset: .15em; }
+.panel-enlace-cuenta:hover { background: #f59e0b28; }
+.panel-enlace-cuenta:focus-visible { outline: 2px solid var(--panel-acento); outline-offset: 3px; }
 
 .panel-identidad strong { font-size: 14px; }
 

@@ -20,6 +20,7 @@ exports.mostrar = (req, res) => {
         vista: 'login',
         error: null,
         correoActualizado: req.query.correo === 'actualizado',
+        correoGuardado: req.query.correo === 'guardado',
         claveActualizada: req.query.clave === 'actualizada'
     });
 };

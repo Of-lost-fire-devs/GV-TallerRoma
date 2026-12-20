@@ -25,6 +25,8 @@
                 <p class="login-exito" role="status">Contraseña actualizada. Iniciá sesión de nuevo.</p>
             <% } else if (typeof correoActualizado !== 'undefined' && correoActualizado) { %>
                 <p class="login-exito" role="status">Correo verificado. Iniciá sesión de nuevo.</p>
+            <% } else if (typeof correoGuardado !== 'undefined' && correoGuardado) { %>
+                <p class="login-exito" role="status">Correo actualizado, todavía sin verificar. Iniciá sesión de nuevo.</p>
             <% } %>
 
             <section data-panel="login">

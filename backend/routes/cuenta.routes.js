@@ -8,7 +8,7 @@ const correo = require('../services/cuenta-correo.service');
 
 const limite = n => rateLimit({windowMs:15*60_000,limit:n,standardHeaders:'draft-8',legacyHeaders:false,
     message:'Demasiados intentos. Volvé a intentar en 15 minutos.'});
-const codigos=limite(35), envios=limite(8), cambios=limite(12);
+const codigos=limite(35), envios=limite(8), correoCambios=limite(6), cambios=limite(12);
 const destinos={admin:'/admin',tecnico:'/tecnico',cliente:'/cliente'};
 const generico='Si los datos corresponden a una cuenta con correo verificado, vas a recibir un código. Revisá también Spam.';
 const cerrar = (req,res,next,destino) => req.session.destroy(error=>{
@@ -40,8 +40,10 @@ router.post('/mi-cuenta/clave',validarCSRF,cambios,procesar(async (req,res,next)
     await cuenta.cambiarClave(req.usuario,req.body);
     cerrar(req,res,next,'/login?clave=actualizada');
 },perfil));
-router.post('/mi-cuenta/correo',validarCSRF,envios,procesar(async (req,res)=>{
-    req.session.confirmacionCorreo=await cuenta.solicitarCorreo(req.usuario,req.body);
+router.post('/mi-cuenta/correo',validarCSRF,correoCambios,procesar(async (req,res,next)=>{
+    const solicitud=await cuenta.solicitarCorreo(req.usuario,req.body);
+    if (!solicitud) return cerrar(req,res,next,'/login?correo=guardado');
+    req.session.confirmacionCorreo=solicitud;
     return perfil(req,res,'Enviamos un código al correo indicado. Todavía no cambiamos el correo de la cuenta.');
 },perfil));
 router.post('/mi-cuenta/correo/confirmar',validarCSRF,codigos,procesar(async (req,res,next)=>{
