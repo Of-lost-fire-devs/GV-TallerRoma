@@ -28,6 +28,11 @@ nav a[aria-current]{color:var(--texto);text-decoration:none}
 .principal:hover{background:#ffd7b9;color:#21150e}
 .contorno{border-color:var(--borde);color:var(--texto)}
 .contorno:hover{border-color:var(--acento);color:var(--acento)}
+.acceso-identidad{max-width:min(100%,15rem);text-align:left}
+.acceso-identidad .panel-avatar{display:grid;flex:none;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--acento);color:#21150e}
+.acceso-identidad .panel-identidad{display:grid;min-width:0;line-height:1.2}
+.acceso-identidad strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acceso-identidad small{font-size:.72rem;color:var(--suave);font-weight:500}
 .hero,.bloque{background:#191b1e;border-bottom:1px solid var(--borde)}
 .hero-cuadricula{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:1.7rem;padding-block:clamp(1.8rem,7vw,5rem)}
 .hero h1{font-size:clamp(2.65rem,7vw,5.15rem);margin-bottom:1rem}

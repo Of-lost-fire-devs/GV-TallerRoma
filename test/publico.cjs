@@ -9,6 +9,8 @@ module.exports = async ({origin, db}) => {
     };
     const vacio = await pagina('/');
     assert.match(vacio, /BIENVENIDO A TALLER ROMA/);
+    assert.match(vacio, /href="\/login">Iniciar sesión/);
+    assert.doesNotMatch(vacio, /Mi cuenta:/);
     assert.match(vacio, /Todavía no hay repuestos destacados/);
     const {rows:[marca]} = await db.query("INSERT INTO marcas (nombre) VALUES ('Marca Vidriera') RETURNING id");
     const {rows:[categoria]} = await db.query("INSERT INTO categorias (nombre) VALUES ('Categoría Vidriera') RETURNING id");
@@ -55,6 +57,14 @@ module.exports = async ({origin, db}) => {
         ['repuesto','VID-2'],['repuesto','VID-1'],['repuesto','VID-PRIVADO']])});
     const destino = '/cliente/presupuestos/nuevo?repuesto=VID-2&repuesto=VID-1';
     assert.equal(r.headers.get('location'),destino);
+    const inicioCliente = await (await req('/')).text();
+    assert.match(inicioCliente,/Mi cuenta: cliente_demo/);
+    assert.match(inicioCliente,/href="\/cliente">Seguir mi vehículo/);
+    assert.match(await (await req('/cliente')).text(),/href="\/" class="portal-boton">Volver al inicio/);
+    assert.match(await (await req('/mi-cuenta')).text(),/href="\/">Volver al inicio/);
+    const presupuestoCliente = await (await req('/presupuesto?repuesto=VID-2&repuesto=VID-1')).text();
+    assert.match(presupuestoCliente,/href="\/cliente\/presupuestos\/nuevo\?repuesto=VID-2&amp;repuesto=VID-1"/);
+    assert.doesNotMatch(presupuestoCliente,/Crear cuenta/);
     const form = await req(destino);
     const vista = await form.text();
     assert.match(vista,/input name="codigo"[^>]+value="VID-2"/);
@@ -78,6 +88,14 @@ module.exports = async ({origin, db}) => {
     const loginAdmin = await req('/login',{method:'POST',body:new URLSearchParams({
         _csrf:tokenAdmin,identificador:'demo_admin',password:'ficticio-no-usar-2026'})});
     assert.equal(loginAdmin.headers.get('location'),'/admin');
+    const inicioAdmin = await (await req('/')).text();
+    assert.match(inicioAdmin,/BIENVENIDO A TALLER ROMA/);
+    assert.match(inicioAdmin,/Mi cuenta: demo_admin/);
+    assert.match(inicioAdmin,/<small>Administrador<\/small>/);
+    assert.match(inicioAdmin,/href="\/admin">Ir al panel/);
+    const contactoAdmin = await (await req('/contacto')).text();
+    assert.match(contactoAdmin,/https:\/\/wa\.me\/5491100000000/);
+    assert.doesNotMatch(contactoAdmin,/Iniciar sesión|Crear cuenta/);
     const vistaAdmin = await (await req('/admin/productos/vidriera')).text();
     const csrfAdmin = vistaAdmin.match(/name="_csrf" type="hidden" value="([^"]+)/)[1];
     const {rows:extras} = await db.query(`INSERT INTO productos(codigo,nombre,categoria_id,marca_id,precio,visibilidad)
@@ -99,6 +117,34 @@ module.exports = async ({origin, db}) => {
     assert.equal((await cambiarEstado(true)).status,200);
     assert.doesNotMatch(await pagina('/catalogo'), /Extra vidriera 5/);
     await db.query("DELETE FROM productos WHERE codigo LIKE 'EXTRA-%'");
+    const guardarLote = (cambios, token = csrfAdmin) => req('/admin/productos/vidriera',{
+        method:'POST', body:new URLSearchParams({_csrf:token,cambios:JSON.stringify(cambios)})});
+    const {rows:lote} = await db.query(`INSERT INTO productos(codigo,nombre,categoria_id,marca_id,precio)
+        SELECT 'LOTE-'||i,'Lote '||i,$1,$2,1 FROM generate_series(1,10) i RETURNING id`,[categoria.id,marca.id]);
+    const cambio = ({id},desde,visibilidad) => ({id,desde,visibilidad});
+    const destacados = async () => (await db.query(
+        "SELECT id FROM productos WHERE activo AND visibilidad='destacado' ORDER BY id")).rows;
+    const originales = await destacados();
+    assert.equal(originales.length,4);
+    const cuatro = lote.slice(0,4).map(p=>cambio(p,'interna','destacado'));
+    assert.equal((await guardarLote(cuatro,'')).status,403);
+    assert.equal((await guardarLote(cuatro)).status,303);
+    const ocho = await destacados();
+    assert.equal(ocho.length,8);
+    const nuevo = cambio(lote[4],'interna','destacado');
+    const publicos = lote.slice(5).map(p=>cambio(p,'interna','catalogo'));
+    assert.equal((await guardarLote([nuevo,...publicos])).status,409);
+    assert.deepEqual(await destacados(),ocho);
+    assert.doesNotMatch(await pagina('/catalogo'),/LOTE-10/);
+    assert.equal((await guardarLote([nuevo,...publicos,cambio(lote[0],'destacado','catalogo')])).status,303);
+    assert.equal((await destacados()).length,8);
+    assert.match(await pagina('/catalogo?q=LOTE-10'),/LOTE-10/);
+    assert.equal((await guardarLote([cambio(lote[1],'catalogo','interna')])).status,409);
+    assert.equal((await guardarLote((await destacados()).map(p=>cambio(p,'destacado','catalogo')))).status,303);
+    assert.equal((await destacados()).length,0);
+    assert.equal((await guardarLote(originales.map(p=>cambio(p,'catalogo','destacado')))).status,303);
+    await db.query("DELETE FROM productos WHERE codigo LIKE 'LOTE-%'");
+    console.log('OK: guardado atómico de lote, 0 a 8 destacados, más de ocho en catálogo y rechazo de borrador desactualizado');
     console.log('OK: vidriera solo para admin, cupo de ocho y desactivar y reactivar no vuelve a publicar');
     console.log('OK: inicio público sin sesión, filtros, privacidad del inventario y selección a presupuesto sin pagos');
 };

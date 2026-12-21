@@ -105,7 +105,8 @@ async function mostrarVidriera(req,res,datos,error = null) {
 exports.vidriera = (req,res) => mostrarVidriera(req,res,req.query);
 exports.guardarVidriera = async (req,res) => {
     try {
-        await Vidriera.guardar(req.params.id,req.body.visibilidad);
+        if (req.params.id) await Vidriera.guardar(req.params.id,req.body.visibilidad);
+        else await Vidriera.guardarLote(req.body.cambios);
         return res.redirect(303, urlVidriera({...filtrosVidriera(req.body),guardado:1}));
     } catch (error) {
         if (!error.status) throw error;

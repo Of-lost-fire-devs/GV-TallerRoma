@@ -45,7 +45,7 @@ module.exports = async ({origin,db,orden}) => {
             for (const ruta of publico) await ver(visitante.p,ruta,ruta==='/'?'portada':ruta==='/login'?'acceso':null);
             const fondo = locator => locator.evaluate(e=>getComputedStyle(e).backgroundColor);
             await ver(visitante.p,'/contacto','contacto');
-            const ingreso = visitante.p.getByRole('link',{name:'Iniciar sesión',exact:true});
+            const ingreso = visitante.p.getByRole('link',{name:'Ver opciones de presupuesto',exact:true});
             const alta = visitante.p.getByRole('link',{name:'Crear cuenta',exact:true});
             assert.equal(await ingreso.evaluate(e=>getComputedStyle(e).borderTopStyle),'solid');
             assert.equal(await fondo(ingreso),'rgb(255, 205, 57)');
@@ -57,6 +57,13 @@ module.exports = async ({origin,db,orden}) => {
             await visitante.c.close();
             const staff = await crear();
             await entrar(staff.p,'demo_admin','ficticio-no-usar-2026','/admin');
+            await ver(staff.p,'/');
+            const cuenta = staff.p.getByRole('link',{name:'Mi cuenta: demo_admin'});
+            assert.equal(await cuenta.getAttribute('href'),'/mi-cuenta');
+            await cuenta.getByText('Administrador').waitFor();
+            await ver(staff.p,'/contacto');
+            assert.equal(await staff.p.getByRole('link',{name:'Abrir WhatsApp'}).getAttribute('href'), 'https://wa.me/5491100000000');
+            assert.equal(await staff.p.getByRole('link',{name:'Iniciar sesión',exact:true}).count(),0);
             for (const ruta of admin) await ver(staff.p,ruta,ruta==='/admin'?'panel':ruta==='/admin/pagos'?'caja':null);
             await ver(staff.p,'/admin/productos','productos');
             assert.equal(await fondo(staff.p.locator('#nuevoProducto')),'rgb(24, 53, 38)');
@@ -70,6 +77,9 @@ module.exports = async ({origin,db,orden}) => {
             const cliente = await crear();
             await entrar(cliente.p,'cliente_demo','clave-final-navegador-portal-2026','/cliente');
             await ver(cliente.p,'/cliente','portal');
+            await cliente.p.getByRole('link',{name:'Volver al inicio',exact:true}).click();
+            await cliente.p.getByRole('link',{name:'Mi cuenta: cliente_demo'}).waitFor();
+            assert.equal(new URL(cliente.p.url()).pathname,'/');
             await ver(cliente.p,'/cliente/ordenes/'+orden.id);
             await ver(cliente.p,'/cliente/presupuestos/nuevo');
             await ver(cliente.p,'/cliente/presupuestos/'+presupuesto.id);

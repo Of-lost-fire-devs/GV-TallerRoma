@@ -648,3 +648,11 @@
 .vidriera-fila { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
 .vidriera-fila h3,.vidriera-fila p,.vidriera-fila .op-form { margin:0; }
 .vidriera-control { display:grid; gap:.25rem; min-width:0; }
+
+.vidriera-control { width:min(100%,22rem); }
+.vidriera-control select { width:100%; }
+.vidriera-acciones {
+    position:sticky; bottom:0; z-index:1; margin:0; padding:.6rem .3rem;
+    background:var(--roma-grafito,#191919);
+}
+#vidriera-lote [hidden] { display:none; }

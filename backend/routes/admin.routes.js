@@ -25,6 +25,7 @@ router.post('/caja/retiros', validarCSRF, admin.retirarCaja);
 router.post('/caja/retiros/:id/anular', validarCSRF, admin.anularRetiro);
 router.get('/productos', admin.productos);
 router.get('/productos/vidriera', admin.vidriera);
+router.post('/productos/vidriera', validarCSRF, admin.guardarVidriera);
 router.post('/productos/vidriera/:id', validarCSRF, admin.guardarVidriera);
 router.get('/presupuestos', admin.presupuestos);
 

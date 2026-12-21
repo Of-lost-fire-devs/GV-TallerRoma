@@ -14,11 +14,13 @@ exports.cargarUsuario = async (req, res, next) => {
         delete req.session.versionCredenciales;
     }
 
-    req.session.csrf ||= crypto.randomBytes(32).toString('hex');
-
     res.locals.usuario = req.usuario;
-    res.locals.csrf = req.session.csrf;
+    next();
+};
 
+exports.prepararCSRF = (req, res, next) => {
+    req.session.csrf ||= crypto.randomBytes(32).toString('hex');
+    res.locals.csrf = req.session.csrf;
     next();
 };
 

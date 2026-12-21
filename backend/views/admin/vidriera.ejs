@@ -19,7 +19,7 @@
         <section class="panel-seccion">
             <h2>Elegí qué ven los visitantes</h2>
             <p>Revisá la descripción y la foto antes de publicar. El precio y el stock interno no se muestran en la vidriera.</p>
-            <p><strong><%= destacados %> de <%= maxDestacados %> lugares ocupados en el carrusel.</strong></p>
+            <p>Podés elegir hasta <%= maxDestacados %> destacados para el carrusel. El catálogo no tiene límite.</p>
             <% if (error) { %><p class="op-aviso error" role="alert"><%= error %></p>
             <% } else if (guardado) { %><p class="op-aviso" role="status">Visibilidad guardada. El cambio ya se refleja en la web.</p><% } %>
             <form action="<%= rutaVidriera %>" method="get" class="op-form">
@@ -29,24 +29,31 @@
                 </select></label>
                 <button type="submit">Buscar</button>
             </form>
+            <form action="<%= rutaVidriera %>" method="post" id="vidriera-lote" data-destacados="<%= destacados %>" data-cupo="<%= maxDestacados %>" data-usuario="<%= usuario.id %>" data-guardado="<%= guardado ? '1' : '0' %>">
+                <input name="_csrf" type="hidden" value="<%= csrf %>">
+                <input name="q" type="hidden" value="<%= q %>">
+                <input name="filtro" type="hidden" value="<%= filtro %>">
+                <input name="pagina" type="hidden" value="<%= pagina %>">
+                <input name="cambios" type="hidden">
+                <p data-vidriera-resumen aria-live="polite"><%= destacados %> de <%= maxDestacados %> lugares ocupados en el carrusel.</p>
+                <p class="op-aviso error" role="alert" data-vidriera-error hidden></p>
+                <noscript><p>Activá JavaScript para guardar varios productos de una vez.</p></noscript>
             <% if (!productos.length) { %><p>No hay productos que coincidan con tu búsqueda.</p><% } %>
             <% for (const producto of productos) { %>
                 <article class="op-fila vidriera-fila">
                     <div><h3><%= producto.nombre %></h3><p><%= producto.codigo %></p></div>
                     <% if (!producto.activo) { %><p>Desactivado · No se publica</p><% } else { %>
-                        <form action="<%= rutaVidriera %>/<%= producto.id %>" method="post" class="op-form">
-                            <input name="_csrf" type="hidden" value="<%= csrf %>">
-                            <input name="q" type="hidden" value="<%= q %>">
-                            <input name="filtro" type="hidden" value="<%= filtro %>">
-                            <input name="pagina" type="hidden" value="<%= pagina %>">
-                            <div class="vidriera-control"><label for="visibilidad-<%= producto.id %>">Visibilidad de <%= producto.nombre %></label><select id="visibilidad-<%= producto.id %>" name="visibilidad">
+                        <div class="op-form vidriera-control"><label for="visibilidad-<%= producto.id %>">Visibilidad de <%= producto.nombre %></label><select id="visibilidad-<%= producto.id %>" name="visibilidad" data-producto="<%= producto.id %>" data-original="<%= producto.visibilidad %>">
                             <% for (const [id,titulo] of Object.entries(opciones)) { %><option value="<%= id %>" <%= producto.visibilidad === id ? 'selected' : '' %>><%= titulo %></option><% } %>
-                            </select></div>
-                            <button type="submit">Guardar</button>
-                        </form>
+                        </select></div>
                     <% } %>
                 </article>
             <% } %>
+                <div class="op-form vidriera-acciones">
+                    <button type="submit" disabled>Guardar cambios</button>
+                    <button type="button" class="op-secundario" data-vidriera-descartar hidden>Descartar cambios</button>
+                </div>
+            </form>
             <% if (pagina > 1 || haySiguiente) { %><nav class="op-acciones" aria-label="Páginas de productos">
                 <% if (pagina > 1) { %><a href="<%= urlVidriera({q,filtro,pagina:pagina-1}) %>">← Anterior</a><% } %>
                 <span>Página <%= pagina %></span>
@@ -56,5 +63,6 @@
     </div>
     <%- include('../partials/panel-footer') %>
 </main>
+<script src="/js/admin-vidriera.js" defer></script>
 </body>
 </html>

@@ -14,6 +14,7 @@
     <div class="portal-ancho portal-barra">
         <a href="/cliente" class="portal-marca"><%- include('../partials/roma-marca') %><small>Mi taller</small></a>
         <nav aria-label="Cuenta">
+            <a href="/" class="portal-boton">Volver al inicio</a>
             <% if (!usuario.clave_temporal) { %>
                 <a href="/mi-cuenta" class="portal-cuenta" aria-label="Mi cuenta: <%= usuario.usuario %>"><%= usuario.usuario %></a>
             <% } %>

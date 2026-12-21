@@ -4,6 +4,11 @@ const limpiar = valor => typeof valor === 'string' ? valor.trim().slice(0, 80) :
 const normalizar = valor => String(valor ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const incluye = (valor, filtro) => normalizar(valor).includes(normalizar(filtro));
 const paginas = { '/': 'Inicio', '/catalogo': 'Repuestos', '/servicios': 'Servicios', '/presupuesto': 'Presupuesto', '/contacto': 'Contacto' };
+const paneles = { admin:'/admin', tecnico:'/tecnico', cliente:'/cliente' };
+router.use((req, res, next) => {
+    res.locals.panelUrl = paneles[req.usuario?.rol] || '/login';
+    next();
+});
 
 router.get(Object.keys(paginas).filter(r => r !== '/presupuesto'), async (req, res) => {
     const pagina = req.path.replace(/\/$/, '') || '/';
@@ -24,9 +29,11 @@ router.get(Object.keys(paginas).filter(r => r !== '/presupuesto'), async (req, r
 
 router.get('/presupuesto', async (req, res) => {
     const productos = await Catalogo.seleccion(req.query.repuesto);
+    const consulta = Catalogo.parametros(productos);
     return res.render('publico/index', {
-        pagina: '/presupuesto', paginas, productos, continuar: '/login?' + Catalogo.parametros(productos),
-        registro: '/registro?' + Catalogo.parametros(productos)
+        pagina: '/presupuesto', paginas, productos,
+        continuar: (req.usuario?.rol === 'cliente' ? '/cliente/presupuestos/nuevo' : '/login') + '?' + consulta,
+        registro: '/registro?' + consulta
     });
 });
 

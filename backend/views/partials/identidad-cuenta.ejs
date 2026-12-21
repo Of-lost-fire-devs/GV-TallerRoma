@@ -1,0 +1,5 @@
+<span class="panel-avatar" aria-hidden="true"><%= usuario.nombre.charAt(0).toUpperCase() %></span>
+<span class="panel-identidad">
+    <strong><%= usuario.usuario %></strong>
+    <small><%= ({ admin:'Administrador', tecnico:'Técnico', cliente:'Cliente' })[usuario.rol] || 'Usuario' %></small>
+</span>

@@ -7,7 +7,7 @@ const PgStore = require('connect-pg-simple')(session);
 
 const authRoutes = require('../routes/auth.routes');
 const adminRoutes = require('../routes/admin.routes');
-const { cargarUsuario } = require('../middlewares/auth.middleware');
+const { cargarUsuario, prepararCSRF } = require('../middlewares/auth.middleware');
 
 const app = express();
 const { whatsappLink } = require('../config/contact');
@@ -40,7 +40,6 @@ app.get('/prueba-servidor', async (_req, res) => {
         res.status(503).json({ ok: false, sistema: 'Taller Roma' });
     }
 });
-app.use(require('../routes/publico.routes'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -62,6 +61,8 @@ app.use(session({
 }));
 
 app.use(cargarUsuario);
+app.use(require('../routes/publico.routes'));
+app.use(prepararCSRF);
 
 app.use('/admin', adminRoutes);
 app.use('/tecnico/presupuestos', require('../routes/budget-technician.routes'));
