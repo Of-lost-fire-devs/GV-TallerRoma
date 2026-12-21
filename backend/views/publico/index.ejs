@@ -37,7 +37,7 @@
     </section>
     <section class="marco seccion" aria-labelledby="destacados">
         <p class="ceja">EL CATÁLOGO DEL TALLER</p>
-        <div class="encabezado"><h2 id="destacados">Repuestos destacados</h2><a href="/catalogo">Ver catálogo completo <span aria-hidden="true">→</span></a></div>
+        <div class="encabezado"><h2 id="destacados">Repuestos destacados</h2><a class="boton contorno" href="/catalogo">Ver catálogo completo</a></div>
         <% if (productos.length) { %>
             <div class="carrusel" data-carrusel>
                 <% if (productos.length > 1) { %><div class="controles" hidden><button type="button" aria-controls="destacados-lista" aria-label="Repuesto anterior">←</button><button type="button" aria-controls="destacados-lista" aria-label="Repuesto siguiente">→</button></div><% } %>
@@ -58,7 +58,7 @@
                 <label>Categoría <select name="categoria"><option value="">Todas</option><% for (const c of categorias) { %><option <%= c === filtros.categoria ? 'selected' : '' %>><%= c %></option><% } %></select></label>
                 <label>Vehículo <input name="vehiculo" maxlength="80" value="<%= filtros.vehiculo %>" placeholder="Marca o modelo"></label>
                 <label>Año <input name="anio" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" value="<%= filtros.anio %>" placeholder="Ej. 2015"></label>
-                <div class="acciones"><button class="boton principal">Buscar</button><a href="/catalogo">Limpiar</a></div>
+                <div class="acciones"><button class="boton principal">Buscar</button><a class="boton contorno" href="/catalogo">Limpiar</a></div>
             </form>
             <p><strong><%= productos.length %></strong> <%= productos.length === 1 ? 'repuesto encontrado' : 'repuestos encontrados' %></p>
         <% } %>
@@ -70,7 +70,7 @@
                 </div>
                 <ul class="grilla"><% for (const p of productos) { %><%- include('producto', {p, seleccionar:true}) %><% } %></ul>
             </form>
-        <% } else { %><p class="vacio"><%= hayCatalogo ? 'No encontramos repuestos con esos filtros.' : 'Todavía no hay repuestos publicados.' %> <a href="/contacto">Consultá con Taller Roma</a>.</p><% } %>
+        <% } else { %><p class="vacio"><%= hayCatalogo ? 'No encontramos repuestos con esos filtros.' : 'Todavía no hay repuestos publicados.' %> <a class="boton contorno" href="/contacto">Consultá con Taller Roma</a>.</p><% } %>
     </section>
 <% } %>
 <% if (pagina === '/presupuesto') { %>
@@ -79,19 +79,19 @@
         <% if (productos.length) { %>
             <p class="intro">Revisá los repuestos elegidos. En tu cuenta podés ajustar cantidades y enviar la consulta. Todavía no se envió nada.</p>
             <ul class="seleccion-lista"><% for (const p of productos) { %><li><strong><%= p.nombre %></strong> · <%= p.codigo %></li><% } %></ul>
-            <div class="acciones"><a class="boton principal" href="<%= continuar %>">Continuar en mi cuenta</a><a href="/catalogo">Volver al catálogo</a></div>
-        <% } else { %><p class="vacio">No hay repuestos disponibles en la selección. <a href="/catalogo">Volver al catálogo</a>.</p><% } %>
+            <div class="acciones"><a class="boton principal" href="<%= continuar %>">Continuar en mi cuenta</a><a class="boton contorno" href="/catalogo">Volver al catálogo</a></div>
+        <% } else { %><p class="vacio">No hay repuestos disponibles en la selección. <a class="boton contorno" href="/catalogo">Volver al catálogo</a>.</p><% } %>
     </section>
 <% } %>
 <% if (pagina === '/' || pagina === '/servicios') { %>
     <section class="bloque"><div class="marco seccion">
         <p class="ceja">CÓMO TE PODEMOS AYUDAR</p>
-        <% if (pagina === '/') { %><div class="encabezado"><h2>Servicios del taller</h2><a href="/servicios">Ver servicios <span aria-hidden="true">→</span></a></div>
+        <% if (pagina === '/') { %><div class="encabezado"><h2>Servicios del taller</h2><a class="boton contorno" href="/servicios">Ver servicios</a></div>
         <% } else { %><h1 class="titulo">Servicios del taller</h1><% } %>
         <div class="grilla servicios">
-            <article><p class="ceja">01 / TALLER</p><h3>Diagnóstico y reparación</h3><p>Consultá por una revisión y por el estado de un trabajo en curso.</p><a href="/contacto">Consultar al taller <span aria-hidden="true">→</span></a></article>
-            <article><p class="ceja">02 / PRESUPUESTOS</p><h3>Repuestos y cotizaciones</h3><p>Elegí un repuesto y enviá una solicitud desde tu cuenta.</p><a href="/catalogo">Ver repuestos <span aria-hidden="true">→</span></a></article>
-            <article><p class="ceja">03 / ATENCIÓN</p><h3>Asistencia vial</h3><p>Contactá al taller para consultar disponibilidad de asistencia.</p><a href="/contacto">Ver contacto <span aria-hidden="true">→</span></a></article>
+            <article><p class="ceja">01 / TALLER</p><h3>Diagnóstico y reparación</h3><p>Consultá por una revisión y por el estado de un trabajo en curso.</p><a class="boton contorno" href="/contacto">Consultar al taller</a></article>
+            <article><p class="ceja">02 / PRESUPUESTOS</p><h3>Repuestos y cotizaciones</h3><p>Elegí un repuesto y enviá una solicitud desde tu cuenta.</p><a class="boton contorno" href="/catalogo">Ver repuestos</a></article>
+            <article><p class="ceja">03 / ATENCIÓN</p><h3>Asistencia vial</h3><p>Contactá al taller para consultar disponibilidad de asistencia.</p><a class="boton contorno" href="/contacto">Ver contacto</a></article>
         </div>
     </div></section>
 <% } %>
@@ -100,10 +100,10 @@
         <p class="ceja">ATENCIÓN DE TALLER ROMA</p><h1 class="titulo">Contacto</h1>
         <div class="grilla servicios">
             <article><h2>Consultas al taller</h2>
-                <% if (whatsappUrl) { %><p>Consultá por servicios, repuestos o asistencia.</p><a class="boton principal" href="<%= whatsappUrl %>">Abrir WhatsApp →</a>
-                <% } else { %><p>El taller todavía no publicó un número de WhatsApp. Si ya tenés cuenta, dejá tu consulta desde el portal.</p><a href="/login">Entrar a mi cuenta →</a><% } %>
+                <% if (whatsappUrl) { %><p>Consultá por servicios, repuestos o asistencia.</p><a class="boton contorno contacto-whatsapp" href="<%= whatsappUrl %>">Abrir WhatsApp</a>
+                <% } else { %><p>El taller todavía no publicó un número de WhatsApp. Si ya tenés cuenta, dejá tu consulta desde el portal.</p><a class="boton principal" href="/login">Entrar a mi cuenta</a><% } %>
             </article>
-            <article><h2>Solicitar un presupuesto</h2><p>Desde el portal podés enviar una consulta y ver la respuesta del taller. Si sos nuevo, el taller tiene que habilitar tu acceso.</p><a href="/login">Iniciar sesión →</a> · <a href="/registro">Crear cuenta</a></article>
+            <article><h2>Solicitar un presupuesto</h2><p>Desde el portal podés enviar una consulta y ver la respuesta del taller. Si sos nuevo, el taller tiene que habilitar tu acceso.</p><div class="acciones"><a class="boton principal" href="/login">Iniciar sesión</a><a class="boton contorno roma-sumar" href="/registro">Crear cuenta</a></div></article>
         </div>
     </section>
 <% } %>

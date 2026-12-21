@@ -32,7 +32,7 @@
             <section class="presupuestos-encabezado">
                 <h1><%= tecnico ? 'Presupuestos asignados' : 'Gestión de presupuestos' %></h1>
                 <p><%= tecnico ? 'Solicitudes vinculadas a las órdenes a tu cargo.' : 'Administrá las solicitudes de tus clientes.' %></p>
-                <% if (!tecnico) { %><a class="presupuesto-btn" href="/admin/presupuestos/nuevo">Nuevo presupuesto interno</a><% } %>
+                <% if (!tecnico) { %><a class="presupuesto-btn roma-sumar" href="/admin/presupuestos/nuevo">Nuevo presupuesto interno</a><% } %>
             </section>
 
             <section class="presupuestos-estadisticas">

@@ -22,7 +22,7 @@ h3{font-size:1.28rem}
 .marca strong{color:var(--acento)}
 nav{display:flex;gap:.3rem 1.1rem;flex-wrap:wrap}
 nav a{color:var(--suave);text-decoration:none;padding:.5rem 0}
-nav a[aria-current]{color:var(--texto);text-decoration:underline;text-decoration-color:var(--acento);text-decoration-thickness:2px}
+nav a[aria-current]{color:var(--texto);text-decoration:none}
 .boton{min-height:2.75rem;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.52rem .85rem;border:1px solid transparent;border-radius:.35rem;text-decoration:none;font-weight:700;cursor:pointer}
 .principal{background:var(--acento);color:#21150e}
 .principal:hover{background:#ffd7b9;color:#21150e}

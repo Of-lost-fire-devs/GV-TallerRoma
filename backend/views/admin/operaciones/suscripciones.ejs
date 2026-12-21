@@ -9,7 +9,7 @@
             <% datos.planes.forEach(p=>{ %><option value="<%= p.id %>"><%= p.nombre %> · $ <%= p.precio_mensual %></option><% }); %></select></label>
         <label>Inicio <input name="fecha_inicio" type="date" required></label>
         <label>Vencimiento (inclusive) <input name="fecha_vencimiento" type="date" required></label>
-        <button <%= datos.vehiculos.length && datos.planes.length ? '' : 'disabled' %>>Registrar</button>
+        <button class="roma-sumar" <%= datos.vehiculos.length && datos.planes.length ? '' : 'disabled' %>>Registrar</button>
     </form>
 </section>
 <section class="panel-seccion"><h2>Suscripciones recientes</h2>

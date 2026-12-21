@@ -89,6 +89,7 @@
                 const li=nodo('li','');
                 const titulo=nodo('span',`${p.codigo} · ${p.nombre} · ${pesos(importe(p.precio)??0n)} · Stock: ${p.stock}`);
                 const b=boton('Agregar',()=>sumar(p));
+                b.classList.add('roma-sumar');
                 b.setAttribute('aria-label',`Agregar ${p.nombre}`);
                 li.append(titulo,b);
                 resultados.append(li);

@@ -13,7 +13,7 @@
         <label>Distancia (km) <input name="distancia_km" type="number" step="0.01" min="0"></label>
         <label>Costo asentado <input name="costo" type="number" step="0.01" min="0" value="0"></label>
         <label>Descripción <textarea name="descripcion" maxlength="2000"></textarea></label>
-        <button <%= datos.vehiculos.length ? '' : 'disabled' %>>Registrar asistencia</button>
+        <button class="roma-sumar" <%= datos.vehiculos.length ? '' : 'disabled' %>>Registrar asistencia</button>
     </form>
 </section>
 <section class="panel-seccion"><h2>Asistencias recientes</h2>

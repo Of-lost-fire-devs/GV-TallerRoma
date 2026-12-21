@@ -165,3 +165,118 @@
 .panel-body :is(.producto-form-grid,.cliente-form-grid,.presupuesto-revision-campos,.presupuesto-respuesta-campo) :is(input,textarea,select):focus-visible {
     border-color:var(--roma-amarillo); outline-color:var(--roma-amarillo);
 }
+
+/* Acciones: chapa para navegación, amarillo para confirmar, verde para sumar. */
+:is(.roma-publico,.panel-body,.roma-auth,.roma-portal) {
+    --accion-tinta:#fff5d7;
+    --accion-fondo:#2b2920;
+    --accion-relieve:#383323;
+    --accion-borde:#82703f;
+    --accion-brillo:#ffde71;
+    --suma-fondo:#183526;
+    --suma-relieve:#215438;
+    --suma-tinta:#c9ffda;
+    --suma-borde:#4b9c6c;
+    --suma-brillo:#a9efbd;
+}
+.roma-portal .portal-contenido {
+    --accion-tinta:#4a2f08; --accion-fondo:#fff7e2; --accion-relieve:#f8e5b1;
+    --accion-borde:#a28445; --accion-brillo:#755722;
+    --suma-fondo:#e2f7e7; --suma-relieve:#cef0d6; --suma-tinta:#17452b;
+    --suma-borde:#398050; --suma-brillo:#285339;
+}
+:is(.roma-publico,.panel-body,.roma-auth,.roma-portal) :is(a,button,summary) {
+    text-decoration:none;
+}
+:is(.roma-publico,.panel-body,.roma-auth,.roma-portal) :is(a,summary):focus-visible { text-decoration:none; }
+:is(.roma-publico,.panel-body,.roma-auth,.roma-portal) :is(a,button)[hidden] { display:none!important; }
+.roma-publico nav a[aria-current] {
+    color:var(--roma-amarillo-claro); background:#332b17; border-color:#937537;
+    text-decoration:none;
+}
+.roma-publico nav a {
+    border:1px solid transparent; border-radius:.48rem; padding:.48rem .6rem;
+    min-height:2.75rem; display:inline-flex; align-items:center; font-weight:650;
+}
+.roma-publico nav a:hover { color:var(--roma-amarillo-claro); background:#2b281c; }
+@media (max-width:700px) {
+    .roma-publico .barra nav { gap:.1rem; }
+    .roma-publico nav a { padding-inline:clamp(.26rem,1.45vw,.58rem); }
+}
+@media (max-width:350px) {
+    .roma-publico nav a { font-size:.87rem; }
+}
+
+/* Estilo con borde y relieve que deja reconocibles los enlaces de acción. */
+.roma-publico :is(.boton.contorno,.controles button,.pie a:not(.marca)),
+.roma-auth .login-container :is(.boton-alternativo,.auth-enlace,.cuenta-volver,.contacto-whatsapp),
+.panel-body :is(.producto-btn,.cliente-btn,.presupuesto-btn,.panel-boton,.op-boton,.op-secundario,.resumen-atajo),
+.panel-body :is(.panel-titulo,.operaciones,.resumen-solicitudes,.panel-vacio) a:not([class]),
+.roma-portal .portal-contenido a:not(.portal-boton),
+.roma-portal .portal-cabecera :is(.portal-cuenta,.portal-boton) {
+    border:1px solid var(--accion-borde);
+    color:var(--accion-tinta);
+    background:var(--accion-fondo);
+    border-radius:.55rem;
+    box-shadow:inset 0 1px #ffffff12,0 2px 0 #12110d55;
+    display:inline-flex;
+    gap:.4rem;
+    align-items:center;
+    justify-content:center;
+    min-height:2.75rem;
+    padding:.47rem .72rem;
+    text-align:center;
+    text-decoration:none;
+    line-height:1.25;
+    font-weight:680;
+    max-width:100%;
+    vertical-align:middle;
+    transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s;
+}
+.roma-publico :is(.boton.contorno,.controles button,.pie a:not(.marca)):hover:not(:disabled),
+.roma-auth .login-container :is(.boton-alternativo,.auth-enlace,.cuenta-volver,.contacto-whatsapp):hover,
+.panel-body :is(.producto-btn,.cliente-btn,.presupuesto-btn,.panel-boton,.op-boton,.op-secundario,.resumen-atajo):hover:not(:disabled),
+.panel-body :is(.panel-titulo,.operaciones,.resumen-solicitudes,.panel-vacio) a:not([class]):hover,
+.roma-portal .portal-contenido a:not(.portal-boton):hover,
+.roma-portal .portal-cabecera :is(.portal-cuenta,.portal-boton):hover {
+    border-color:var(--accion-brillo); background:var(--accion-relieve); color:var(--accion-tinta);
+}
+.roma-publico .boton.principal,.roma-auth .login-container .boton-inicio,
+.panel-body :is(.producto-btn.primario,.cliente-btn.principal,.presupuesto-btn.primario,.presupuesto-btn.principal),
+.roma-portal .portal-contenido .portal-boton {
+    background:var(--roma-amarillo); color:var(--roma-tinta); border:1px solid var(--roma-amarillo);
+    border-radius:.55rem; box-shadow:inset 0 1px #fff2b7,0 2px 0 #926f25;
+}
+.roma-publico .boton.principal:hover,.roma-auth .login-container .boton-inicio:hover,
+.panel-body :is(.producto-btn.primario,.cliente-btn.principal,.presupuesto-btn.primario,.presupuesto-btn.principal):hover:not(:disabled),
+.roma-portal .portal-contenido .portal-boton:hover { background:var(--roma-amarillo-claro); }
+.roma-auth .login-container .boton-alternativo { display:flex; }
+.roma-auth .login-container .login-alternativa .auth-enlace { margin-top:.6rem; }
+.roma-auth .login-container .cuenta-reenviar summary.auth-enlace {
+    display:list-item; list-style-position:inside; width:fit-content; text-decoration:none; cursor:pointer;
+}
+.panel-body .resumen-solicitudes a:not([class]) { margin-bottom:.12rem; }
+.panel-body :is(.panel-titulo,.operaciones,.panel-vacio) a:not([class]),
+.roma-portal .portal-contenido a:not(.portal-boton) { margin:.15rem 0; }
+.roma-portal .portal-lista a:not(.portal-boton) { justify-content:flex-start; text-align:start; }
+.roma-portal .portal-lista small { margin-top:.22rem; }
+.panel-body :is(.gasto-anulacion button,.producto-accion.eliminar,.cliente-btn.peligro) {
+    color:#ffd1cc; background:#432424; border-color:#a85d56;
+}
+.panel-body :is(.gasto-anulacion button,.producto-accion.eliminar,.cliente-btn.peligro):hover:not(:disabled) { background:#63312e; }
+
+/* El verde y el signo + distinguen altas de las acciones comunes. */
+:is(.roma-publico,.roma-auth .login-container,.panel-body,.roma-portal .portal-contenido) :is(.roma-sumar,
+    #nuevoProducto,#nuevoCliente,#nuevaOrden,#nuevoVehiculo,#nuevoModelo,#ordenRegistrarCliente,
+    #ordenCrearPresupuesto,#agregarCompatibilidad,#agregarFotoOrden,#agregarRepuestoOrden,
+    #anadirRenglon,#agregar-repuesto,.contacto-whatsapp) {
+    border:1px solid var(--suma-borde); color:var(--suma-tinta); background:var(--suma-fondo);
+    box-shadow:inset 0 1px #ffffff1a,0 2px 0 #111a1470;
+}
+:is(.roma-publico,.roma-auth .login-container,.panel-body,.roma-portal .portal-contenido) :is(.roma-sumar,
+    #nuevoProducto,#nuevoCliente,#nuevaOrden,#nuevoVehiculo,#nuevoModelo,#ordenRegistrarCliente,
+    #ordenCrearPresupuesto,#agregarCompatibilidad,#agregarFotoOrden,#agregarRepuestoOrden,
+    #anadirRenglon,#agregar-repuesto,.contacto-whatsapp):hover:not(:disabled) {
+    border-color:var(--suma-brillo); color:var(--suma-tinta); background:var(--suma-relieve);
+}
+.roma-portal .portal-contenido .contacto-whatsapp { margin-top:.45rem; }

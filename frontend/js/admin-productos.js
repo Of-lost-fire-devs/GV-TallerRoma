@@ -676,6 +676,7 @@ const calcularStock = () => {
     $('stockResultado').className =
         valido ? claseStock(resultado) : 'stock-agotado';
 
+    $('guardarStock').classList.toggle('roma-sumar', tipo === 'entrada');
     $('guardarStock').disabled = !valido || guardandoStock;
 
     $('stockMensaje').textContent = valido

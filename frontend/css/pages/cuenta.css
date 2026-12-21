@@ -72,7 +72,7 @@
     display: list-item;
     width: fit-content;
     line-height: 44px;
-    text-decoration: underline;
+    text-decoration: none;
     cursor: pointer;
 }
 

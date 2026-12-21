@@ -205,7 +205,7 @@
 
 .link-formulario:hover {
     color: #ffffff;
-    text-decoration: underline;
+    text-decoration: none;
 }
 
 /* FORMULARIOS OCULTOS */
