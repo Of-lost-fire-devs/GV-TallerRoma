@@ -9,7 +9,7 @@ module.exports = async ({origin, db}) => {
     };
     const vacio = await pagina('/');
     assert.match(vacio, /BIENVENIDO A TALLER ROMA/);
-    assert.match(vacio, /Por ahora no hay repuestos publicados/);
+    assert.match(vacio, /Todavía no hay repuestos destacados/);
     const {rows:[marca]} = await db.query("INSERT INTO marcas (nombre) VALUES ('Marca Vidriera') RETURNING id");
     const {rows:[categoria]} = await db.query("INSERT INTO categorias (nombre) VALUES ('Categoría Vidriera') RETURNING id");
     await db.query(`INSERT INTO productos (codigo,nombre,descripcion,categoria_id,marca_id,precio,stock,activo,imagen)
@@ -21,6 +21,8 @@ module.exports = async ({origin, db}) => {
     await db.query(`WITH v AS (INSERT INTO vehiculos(marca,modelo,tipo) VALUES ('Fábrica Test','Modelo Uno','auto') RETURNING id)
         INSERT INTO compatibilidades(producto_id,vehiculo_id,desde,hasta)
         SELECT p.id,v.id,2013,2017 FROM v,productos p WHERE p.codigo='VID-1'`);
+    assert.doesNotMatch(await pagina('/catalogo'), /Bujía de prueba/);
+    await db.query("UPDATE productos SET visibilidad='destacado' WHERE codigo IN ('VID-1','VID-2','VID-3','VID-4','VID-INACTIVO')");
     assert.match(await pagina('/'), /Repuestos destacados[\s\S]*Bujía de prueba/);
     assert.match(await pagina('/servicios'), /Diagnóstico y reparación/);
     assert.match(await pagina('/contacto'), /https:\/\/wa\.me\/5491100000000/);
@@ -68,5 +70,35 @@ module.exports = async ({origin, db}) => {
     await db.query("UPDATE productos SET activo=false WHERE codigo='VID-1'");
     assert.doesNotMatch(await pagina('/catalogo'),/Bujía de prueba/);
     await db.query("UPDATE productos SET activo=true WHERE codigo='VID-1'");
+    assert.equal((await req('/admin/productos/vidriera')).status,403);
+    assert.equal((await req('/admin/productos/vidriera/1',{method:'POST',
+        body:new URLSearchParams({_csrf,visibilidad:'destacado'})})).status,403);
+    cookie = undefined;
+    const tokenAdmin = (await (await req('/login')).text()).match(/name="_csrf" value="([^"]+)/)[1];
+    const loginAdmin = await req('/login',{method:'POST',body:new URLSearchParams({
+        _csrf:tokenAdmin,identificador:'demo_admin',password:'ficticio-no-usar-2026'})});
+    assert.equal(loginAdmin.headers.get('location'),'/admin');
+    const vistaAdmin = await (await req('/admin/productos/vidriera')).text();
+    const csrfAdmin = vistaAdmin.match(/name="_csrf" type="hidden" value="([^"]+)/)[1];
+    const {rows:extras} = await db.query(`INSERT INTO productos(codigo,nombre,categoria_id,marca_id,precio,visibilidad)
+        SELECT 'EXTRA-'||i,'Extra vidriera '||i,$1,$2,1,CASE WHEN i=5 THEN 'interna' ELSE 'destacado' END
+        FROM generate_series(1,5) AS i RETURNING id,codigo`,[categoria.id,marca.id]);
+    const guardar = (id, visibilidad, token = csrfAdmin) => req('/admin/productos/vidriera/'+id,{
+        method:'POST',body:new URLSearchParams({_csrf:token,visibilidad})});
+    const extra = extras.find(p=>p.codigo === 'EXTRA-5');
+    assert.equal((await guardar(extra.id,'destacado','')).status,403);
+    const lleno = await guardar(extra.id,'destacado');
+    assert.equal(lleno.status,409);
+    assert.match(await lleno.text(),/El carrusel está lleno/);
+    assert.equal((await guardar(extras[0].id,'interna')).status,303);
+    assert.equal((await guardar(extra.id,'destacado')).status,303);
+    const cambiarEstado = activo => req('/admin/api/productos/'+extra.id+'/estado',{
+        method:'PATCH',body:new URLSearchParams({_csrf:csrfAdmin,activo:String(activo)})});
+    assert.equal((await cambiarEstado(false)).status,200);
+    assert.equal((await guardar(extra.id,'destacado')).status,409);
+    assert.equal((await cambiarEstado(true)).status,200);
+    assert.doesNotMatch(await pagina('/catalogo'), /Extra vidriera 5/);
+    await db.query("DELETE FROM productos WHERE codigo LIKE 'EXTRA-%'");
+    console.log('OK: vidriera solo para admin, cupo de ocho y desactivar y reactivar no vuelve a publicar');
     console.log('OK: inicio público sin sesión, filtros, privacidad del inventario y selección a presupuesto sin pagos');
 };

@@ -13,7 +13,7 @@ async function iniciarServidor() {
 
         await storage.inicializar();
 
-        await db.query('SELECT 1');
+        await require('./config/vidriera').inicializar();
 
         console.log('PostgreSQL conectado: Taller Roma');
 

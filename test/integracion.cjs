@@ -35,8 +35,7 @@ async function iniciar() {
         env: { ...process.env, DB_HOST: host, DB_PORT: String(port), DB_USER: user,
             DB_NAME: database, DB_PASSWORD: password, DB_SSL:'false', DB_SSL_CA_FILE:'', PORT: String(puertoApp), HOST: host,
             SESSION_SECRET: secret, NODE_ENV: 'production', TRUST_PROXY: 'loopback',
-            STORAGE_DIR: almacenamiento, WHATSAPP_NUMBER: '5491100000000',
-            ROMA_PUBLIC_PRODUCT_CODES: 'VID-1,VID-2,VID-3,VID-4,VID-INACTIVO' },
+            STORAGE_DIR: almacenamiento, WHATSAPP_NUMBER: '5491100000000' },
         stdio: 'inherit'
     });
     for (let i = 0; i < 40; i++) {
@@ -92,7 +91,11 @@ async function main() {
  console.log('OK: migración de cobros y ventas aplicable y repetible');
  await require('./presupuestos-vistos.cjs').migrar(db);
  await db.query("insert into usuarios(nombre,usuario,email,password_hash,rol) values('Admin ficticio','demo_admin','demo@example.invalid',$1,'admin')",[await bcrypt.hash('ficticio-no-usar-2026',10)]);
+ await db.query('ALTER TABLE productos DROP COLUMN visibilidad');
  await iniciar();
+ const {rows:[columnaVidriera]} = await db.query("SELECT column_default FROM information_schema.columns WHERE table_name='productos' AND column_name='visibilidad'");
+ assert.match(columnaVidriera.column_default,/interna/);
+ console.log('OK: arranque aplica la migración de vidriera sobre un esquema anterior');
  let r;
  async function login(identificador,password,destino) {
      cookie=undefined;
@@ -332,6 +335,9 @@ async function main() {
  await require('./publico.cjs')({origin,db});
  if (process.env.ROMA_TEST_BROWSER === '1') {
      await require('./publico-navegador.cjs')({origin});
+     // Las suites comparten loopback; reiniciar aísla el contador de intentos de login en memoria.
+     await detener();
+     await iniciar();
      const ordenCancelada = await api('/ordenes','POST',base,201);
      await api('/ordenes/'+ordenCancelada.id+'/repuestos','POST',{producto_id:prod.id,cantidad:1},201);
      await api('/ordenes/'+ordenCancelada.id+'/estado','PATCH',{estado:'cancelado',observaciones:'Cancelación para prueba en navegador'});

@@ -114,6 +114,7 @@ CREATE TABLE productos (
     aplicacion VARCHAR(20) NOT NULL DEFAULT 'ambos'
         CHECK (aplicacion IN ('liviano', 'pesado', 'ambos')),
     imagen TEXT,
+    visibilidad VARCHAR(12) NOT NULL DEFAULT 'interna' CHECK (visibilidad IN ('interna', 'catalogo', 'destacado')),
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

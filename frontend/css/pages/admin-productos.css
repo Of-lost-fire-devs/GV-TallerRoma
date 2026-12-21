@@ -643,3 +643,8 @@
     margin: 0;
     text-align: center;
 }
+.productos-vidriera-acciones { display:flex; gap:.55rem; flex-wrap:wrap; }
+.productos-vidriera-acciones a { text-decoration:none; }
+.vidriera-fila { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+.vidriera-fila h3,.vidriera-fila p,.vidriera-fila .op-form { margin:0; }
+.vidriera-control { display:grid; gap:.25rem; min-width:0; }

@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {ruta,sinDesborde} = require('./navegador.cjs');
+const {ruta,sinDesborde,entrar} = require('./navegador.cjs');
 
 module.exports = async ({origin}) => {
     const {chromium} = require(process.env.ROMA_PLAYWRIGHT_MODULE || 'playwright');
@@ -40,11 +40,39 @@ module.exports = async ({origin}) => {
             assert.deepEqual(await page.locator('input[name=codigo]').evaluateAll(campos=>campos.map(c=>c.value).slice(0,2)),
                 ['VID-1','VID-2']);
             await sinDesborde(page);
+            // Crea una sesión de administrador separada del cliente.
+            const otro = await browser.newContext({baseURL:origin,viewport:{width,height:820},
+                extraHTTPHeaders:{'X-Forwarded-Proto':'https'}});
+            const admin = await otro.newPage();
+            await entrar(admin,'demo_admin','ficticio-no-usar-2026','/admin');
+            await ruta(admin,'/admin/productos');
+            await admin.getByRole('link',{name:'Configurar vidriera y carrusel'}).click();
+            await sinDesborde(admin);
+            await admin.getByRole('searchbox',{name:'Buscar repuesto'}).fill('bujia');
+            await admin.getByRole('button',{name:'Buscar',exact:true}).click();
+            await admin.locator('select[name=visibilidad]').selectOption('catalogo');
+            await admin.getByRole('button',{name:'Guardar',exact:true}).click();
+            await admin.getByRole('status').filter({hasText:'Visibilidad guardada'}).waitFor();
+            await ruta(page,'/');
+            assert.equal(await page.getByRole('heading',{name:'Bujía de prueba',exact:true}).count(),0);
+            await ruta(page,'/catalogo');
+            assert.equal(await page.getByRole('heading',{name:'Bujía de prueba',exact:true}).count(),1);
+            await admin.locator('select[name=visibilidad]').selectOption('interna');
+            await admin.getByRole('button',{name:'Guardar',exact:true}).click();
+            await admin.getByRole('status').filter({hasText:'Visibilidad guardada'}).waitFor();
+            await ruta(page,'/catalogo');
+            assert.equal(await page.getByRole('heading',{name:'Bujía de prueba',exact:true}).count(),0);
+            await admin.locator('select[name=visibilidad]').selectOption('destacado');
+            await admin.getByRole('button',{name:'Guardar',exact:true}).click();
+            await admin.getByRole('status').filter({hasText:'Visibilidad guardada'}).waitFor();
+            await ruta(page,'/');
+            assert.equal(await page.getByRole('heading',{name:'Bujía de prueba',exact:true}).count(),1);
+            await otro.close();
             assert.deepEqual(errores,[]);
             assert.deepEqual(externas,[]);
             await context.close();
         }
-        console.log('OK: portada, carrusel, filtros y selección hasta presupuesto en Chromium 390/1280 px');
+        console.log('OK: portada, carrusel, filtros y selección hasta presupuesto y administración de vidriera en Chromium 390/1280 px');
     } finally {
         await browser.close();
     }

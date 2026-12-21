@@ -81,6 +81,38 @@ exports.productos = async (req, res) => {
     res.render('admin/productos', { panel });
 };
 
+const Vidriera = require('../models/vidriera.model');
+const rutaVidriera = '/admin/productos/vidriera';
+const filtrosVidriera = datos => ({
+    q: typeof datos.q === 'string' ? datos.q.trim().slice(0,80) : '',
+    filtro: typeof datos.filtro === 'string' && Object.hasOwn(Vidriera.opciones,datos.filtro) ? datos.filtro : '',
+    pagina: typeof datos.pagina === 'string' && /^[1-9][0-9]{0,4}$/.test(datos.pagina) ? Number(datos.pagina) : 1
+});
+const urlVidriera = parametros => rutaVidriera + '?' + new URLSearchParams(parametros);
+
+async function mostrarVidriera(req,res,datos,error = null) {
+    const filtros = filtrosVidriera(datos);
+    const [listado, notificaciones] = await Promise.all([
+        Vidriera.listar(filtros.q, filtros.filtro, filtros.pagina), obtenerNotificaciones(req.usuario.id)
+    ]);
+    return res.render('admin/vidriera',{
+        panel:crearPanel('Vidriera pública','productos',notificaciones), ...filtros, ...listado,
+        opciones:Vidriera.opciones,maxDestacados:Vidriera.maxDestacados,
+        guardado:req.query.guardado === '1',error,rutaVidriera,urlVidriera
+    });
+}
+
+exports.vidriera = (req,res) => mostrarVidriera(req,res,req.query);
+exports.guardarVidriera = async (req,res) => {
+    try {
+        await Vidriera.guardar(req.params.id,req.body.visibilidad);
+        return res.redirect(303, urlVidriera({...filtrosVidriera(req.body),guardado:1}));
+    } catch (error) {
+        if (!error.status) throw error;
+        return mostrarVidriera(req,res.status(error.status),req.body,error.message);
+    }
+};
+
 exports.presupuestos = async (req, res) => {
     const notificaciones = await obtenerNotificaciones(req.usuario.id);
 

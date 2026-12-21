@@ -221,7 +221,7 @@ exports.establecerStock = async (id, cantidad, usuarioId, motivo, stockVisto) =>
 exports.cambiarEstado = async (id, activo) => {
     const { rows } = await db.query(`
         UPDATE productos
-        SET activo = $2
+        SET activo = $2, visibilidad = CASE WHEN $2 THEN visibilidad ELSE 'interna' END
         WHERE id = $1
         RETURNING *
     `, [id, activo]);

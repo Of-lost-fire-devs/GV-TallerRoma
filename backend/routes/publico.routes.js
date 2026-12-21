@@ -7,7 +7,7 @@ const paginas = { '/': 'Inicio', '/catalogo': 'Repuestos', '/servicios': 'Servic
 
 router.get(Object.keys(paginas), async (req, res) => {
     const pagina = req.path.replace(/\/$/, '') || '/';
-    const listado = ['/', '/catalogo'].includes(pagina) ? await Catalogo.listado() : [];
+    const listado = ['/', '/catalogo'].includes(pagina) ? await Catalogo.listado(pagina === '/') : [];
     const categorias = [...new Set(listado.map(p => p.categoria))].sort((a, b) => a.localeCompare(b, 'es'));
     const filtros = Object.fromEntries(['q', 'categoria', 'vehiculo', 'anio'].map(k => [k, limpiar(req.query[k])]));
     const coincide = p => {
@@ -18,7 +18,7 @@ router.get(Object.keys(paginas), async (req, res) => {
                 incluye(`${v.marca} ${v.modelo}`, filtros.vehiculo)
                 && (!filtros.anio || /^\d{4}$/.test(filtros.anio) && v.desde <= +filtros.anio && v.hasta >= +filtros.anio)));
     };
-    const productos = pagina === '/' ? listado.slice(0, 8) : listado.filter(coincide);
+    const productos = pagina === '/' ? listado : listado.filter(coincide);
     return res.render('publico/index', { pagina, paginas, productos, categorias, filtros, hayCatalogo: listado.length > 0 });
 });
 

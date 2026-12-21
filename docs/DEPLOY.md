@@ -115,13 +115,13 @@ Este alta y la aprobación no envían correo y funcionan también por la red loc
 
 La portada abre en `/`; `/login` y las rutas de administración, técnicos y clientes conservan su acceso habitual.
 `/catalogo`, `/servicios`, `/contacto` y `/presupuesto` son públicos. Sin introducir una variable adicional, la portada funciona y
-el catálogo no publica existencias del inventario. Para publicar repuestos seleccionados, configurá
-`ROMA_PUBLIC_PRODUCT_CODES` como una lista de códigos exactos separados por coma en el Web Service y redesplegá.
-Ejemplo ilustrativo: `ROMA_PUBLIC_PRODUCT_CODES=FILTRO-001,CORREA-002`. Solo se muestran productos activos incluidos
-en esa lista (máximo 150), con nombre, código, descripción, categoría, marca, foto y compatibilidades orientativas.
-Antes de habilitar cada código, revisá que la descripción y la foto sean aptas para visitantes.
+ningún producto se publica por defecto. Entrá como administrador a **Productos → Configurar vidriera y carrusel**.
+Buscá el repuesto, elegí **Solo inventario**, **Mostrar en catálogo** o **Mostrar en catálogo y carrusel**, y guardá.
+La portada refleja los cambios sin tocar Render ni redesplegar. El carrusel admite hasta ocho productos destacados.
+Antes de publicar un producto, revisá la descripción y la foto. La variable anterior del prototipo
+`ROMA_PUBLIC_PRODUCT_CODES` ya no se usa: volvé a elegir desde el panel si la habías configurado.
 No se publica ni el precio ni la cantidad en stock ni se añaden pagos en línea.
-Si desactivás un producto en el panel, sale de la vidriera sin cambiar la variable.
+Si desactivás un producto, vuelve a Solo inventario. Reactivarlo no lo publica de nuevo automáticamente.
 
 `WHATSAPP_NUMBER` es opcional y solo debe contener el número de atención verificado, en formato internacional
 sin espacios ni signo `+`. Si no se configura, la página ofrece el portal, sin mostrar un enlace de WhatsApp vacío.
@@ -129,6 +129,8 @@ Para solicitar presupuesto, el cliente puede revisar una selección de hasta 10 
 confirmarla en el formulario habitual;
 las cuentas nuevas siguen requiriendo aprobación. No se envía nada hasta que la persona confirma el formulario.
 
-No se requiere migración ni dependencia nueva para la portada. Para probar en Render sin afectar tu demo,
+Al arrancar el servidor aplica la migración 008 automáticamente si falta; no hace falta correr SQL manualmente.
+El usuario de PostgreSQL debe ser dueño de la tabla de productos. No hay dependencias nuevas.
+Para probar en Render sin afectar tu demo,
 usá un servicio aparte vinculado a la rama de prueba y una base descartable. El sistema de archivos del plan Free
 no conserva imágenes subidas cuando reinicia; los productos sin una foto disponible muestran el marcador del taller.

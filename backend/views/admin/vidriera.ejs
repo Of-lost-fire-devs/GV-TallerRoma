@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vidriera pública | Taller Roma</title>
+    <link rel="stylesheet" href="/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/css/pages/operaciones.css">
+    <link rel="stylesheet" href="/css/pages/admin-productos.css">
+</head>
+<body class="panel-body">
+<%- include('../partials/panel-sidebar') %>
+<main class="panel-main">
+    <%- include('../partials/panel-topbar') %>
+    <div class="panel-contenido operaciones">
+        <div class="panel-titulo"><h1>Vidriera pública</h1></div>
+        <div class="op-acciones"><a class="op-secundario" href="/admin/productos">← Volver a Productos</a><a class="op-secundario" href="/">Ver portada</a></div>
+        <section class="panel-seccion">
+            <h2>Elegí qué ven los visitantes</h2>
+            <p>Revisá la descripción y la foto antes de publicar. El precio y el stock interno no se muestran en la vidriera.</p>
+            <p><strong><%= destacados %> de <%= maxDestacados %> lugares ocupados en el carrusel.</strong></p>
+            <% if (error) { %><p class="op-aviso error" role="alert"><%= error %></p>
+            <% } else if (guardado) { %><p class="op-aviso" role="status">Visibilidad guardada. El cambio ya se refleja en la web.</p><% } %>
+            <form action="<%= rutaVidriera %>" method="get" class="op-form">
+                <label>Buscar repuesto <input name="q" value="<%= q %>" maxlength="80" type="search" placeholder="Nombre o código"></label>
+                <label>Visibilidad actual <select name="filtro"><option value="">Todas</option>
+                    <% for (const [id,titulo] of Object.entries(opciones)) { %><option value="<%= id %>" <%= filtro === id ? 'selected' : '' %>><%= titulo %></option><% } %>
+                </select></label>
+                <button type="submit">Buscar</button>
+            </form>
+            <% if (!productos.length) { %><p>No hay productos que coincidan con tu búsqueda.</p><% } %>
+            <% for (const producto of productos) { %>
+                <article class="op-fila vidriera-fila">
+                    <div><h3><%= producto.nombre %></h3><p><%= producto.codigo %></p></div>
+                    <% if (!producto.activo) { %><p>Desactivado · No se publica</p><% } else { %>
+                        <form action="<%= rutaVidriera %>/<%= producto.id %>" method="post" class="op-form">
+                            <input name="_csrf" type="hidden" value="<%= csrf %>">
+                            <input name="q" type="hidden" value="<%= q %>">
+                            <input name="filtro" type="hidden" value="<%= filtro %>">
+                            <input name="pagina" type="hidden" value="<%= pagina %>">
+                            <div class="vidriera-control"><label for="visibilidad-<%= producto.id %>">Visibilidad de <%= producto.nombre %></label><select id="visibilidad-<%= producto.id %>" name="visibilidad">
+                            <% for (const [id,titulo] of Object.entries(opciones)) { %><option value="<%= id %>" <%= producto.visibilidad === id ? 'selected' : '' %>><%= titulo %></option><% } %>
+                            </select></div>
+                            <button type="submit">Guardar</button>
+                        </form>
+                    <% } %>
+                </article>
+            <% } %>
+            <% if (pagina > 1 || haySiguiente) { %><nav class="op-acciones" aria-label="Páginas de productos">
+                <% if (pagina > 1) { %><a href="<%= urlVidriera({q,filtro,pagina:pagina-1}) %>">← Anterior</a><% } %>
+                <span>Página <%= pagina %></span>
+                <% if (haySiguiente) { %><a href="<%= urlVidriera({q,filtro,pagina:pagina+1}) %>">Siguiente →</a><% } %>
+            </nav><% } %>
+        </section>
+    </div>
+</main>
+</body>
+</html>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<%= csrf %>">
 
-    <title>Productos | BlackSteel Seller</title>
+    <title>Productos | Taller Roma</title>
 
     <link rel="stylesheet" href="/css/pages/dashboard.css">
     <link rel="stylesheet" href="/css/pages/admin-productos.css">
@@ -31,9 +31,10 @@
                     <p>Administrá tu catálogo, precios y existencias.</p>
                 </div>
 
-                <button class="producto-btn primario" id="nuevoProducto" disabled>
-                    + Nuevo producto
-                </button>
+                <div class="productos-vidriera-acciones">
+                    <a class="producto-btn secundario" href="/admin/productos/vidriera">Configurar vidriera y carrusel</a>
+                    <button class="producto-btn primario" id="nuevoProducto" disabled>+ Nuevo producto</button>
+                </div>
             </div>
 
             <section class="panel-estadisticas">
@@ -53,7 +54,7 @@
                         <span>✓</span>
                     </div>
                     <strong id="statActivos">—</strong>
-                    <small>Visibles en el catálogo</small>
+                    <small>Activos en inventario</small>
                 </article>
 
                 <article class="panel-stat amarillo">
