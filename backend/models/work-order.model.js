@@ -1,8 +1,24 @@
+const Estimacion = require('./order-estimate.model');
 const db = require('../config/database');
+
+// La recepción física y el inicio del trabajo son independientes.
+const etapaOrden = `
+    CASE
+        WHEN o.estado IN ('listo','entregado','cancelado') THEN o.estado
+        WHEN o.estado = 'en_proceso' OR (o.estado = 'esperando_repuestos' AND EXISTS (
+            SELECT 1 FROM historial_ordenes h
+            WHERE h.orden_id = o.id
+              AND (h.estado_nuevo = 'en_proceso' OR h.estado_anterior = 'en_proceso')
+        )) THEN 'en_proceso'
+        WHEN o.recibido_en IS NOT NULL THEN 'en_taller'
+        ELSE 'pendiente'
+    END
+`;
 
 const consulta = `
     SELECT
         o.*,
+        ${etapaOrden} AS etapa,
         c.nombre AS cliente,
         c.telefono AS cliente_telefono,
         v.marca,
@@ -149,34 +165,19 @@ exports.historial = async id => {
 
 exports.estadisticas = async () => {
     const { rows } = await db.query(`
+        WITH etapas AS (
+            SELECT o.estado, ${etapaOrden} AS etapa FROM ordenes_trabajo o
+        )
         SELECT
             COUNT(*)::int AS total,
-
-            COUNT(*) FILTER (
-                WHERE estado = 'pendiente'
-            )::int AS pendientes,
-
-            COUNT(*) FILTER (
-                WHERE estado IN ('diagnostico', 'en_proceso')
-            )::int AS en_proceso,
-
-            COUNT(*) FILTER (
-                WHERE estado = 'esperando_repuestos'
-            )::int AS esperando_repuestos,
-
-            COUNT(*) FILTER (
-                WHERE estado = 'listo'
-            )::int AS listos,
-
-            COUNT(*) FILTER (
-                WHERE estado = 'entregado'
-            )::int AS entregados,
-
-            COUNT(*) FILTER (
-                WHERE estado = 'cancelado'
-            )::int AS cancelados
-
-        FROM ordenes_trabajo
+            COUNT(*) FILTER (WHERE etapa = 'pendiente')::int AS pendientes,
+            COUNT(*) FILTER (WHERE etapa = 'en_taller')::int AS en_taller,
+            COUNT(*) FILTER (WHERE etapa = 'en_proceso')::int AS en_proceso,
+            COUNT(*) FILTER (WHERE estado = 'esperando_repuestos')::int AS esperando_repuestos,
+            COUNT(*) FILTER (WHERE etapa = 'listo')::int AS listos,
+            COUNT(*) FILTER (WHERE etapa = 'entregado')::int AS entregados,
+            COUNT(*) FILTER (WHERE etapa = 'cancelado')::int AS cancelados
+        FROM etapas
     `);
 
     return rows[0];
@@ -191,6 +192,7 @@ exports.listarVehiculos = async () => {
             vc.id,
             c.id AS cliente_id,
             c.nombre AS cliente,
+            c.documento AS cliente_documento,
             v.marca,
             v.modelo,
             v.tipo,
@@ -226,6 +228,7 @@ exports.listarTecnicos = async () => {
 exports.crear = (datos, usuarioId) =>
     transaccion(async conexion => {
 
+        const presupuesto = await Estimacion.bloquear(conexion,datos.presupuesto_id);
         const { rows: vehiculos } = await conexion.query(`
             SELECT vc.id
             FROM vehiculos_clientes vc
@@ -239,6 +242,7 @@ exports.crear = (datos, usuarioId) =>
         if (!vehiculos[0])
             error('El vehículo o su cliente no está activo.');
 
+        await Estimacion.validar(conexion,presupuesto,datos.vehiculo_cliente_id,null,datos);
         await validarTecnico(conexion, datos.tecnico_id);
 
         const { rows } = await conexion.query(`
@@ -266,11 +270,12 @@ exports.crear = (datos, usuarioId) =>
         ]);
 
         const orden = rows[0];
+        if (presupuesto) await Estimacion.vincular(conexion,presupuesto,orden.id);
 
         await registrarHistorial(
             conexion, orden.id, usuarioId,
             null, orden.estado, orden.progreso,
-            'Orden de trabajo registrada.'
+            presupuesto ? `Orden registrada con presupuesto #${presupuesto.id}.` : 'Orden de trabajo registrada.'
         );
 
         if (orden.tecnico_id) await notificarAsignacion(conexion, orden);
@@ -290,11 +295,13 @@ async function notificarAsignacion(conexion, orden) {
 exports.actualizar = (id, datos, usuarioId) =>
     transaccion(async conexion => {
 
+        const presupuesto = await Estimacion.bloquear(conexion,datos.presupuesto_id);
         const anterior = await bloquearOrden(conexion, id);
 
         if (['listo', 'entregado', 'cancelado'].includes(anterior.estado))
             error('La orden ya no permite modificaciones.', 409);
 
+        await Estimacion.validar(conexion,presupuesto,anterior.vehiculo_cliente_id,anterior.id,datos);
         await validarTecnico(conexion, datos.tecnico_id);
 
         const { rows } = await conexion.query(`
@@ -326,12 +333,13 @@ exports.actualizar = (id, datos, usuarioId) =>
         ]);
 
         const orden = rows[0];
+        if (presupuesto) await Estimacion.vincular(conexion,presupuesto,orden.id);
 
         await registrarHistorial(
             conexion, id, usuarioId,
             anterior.estado, orden.estado,
             orden.progreso,
-            'Información de reparación actualizada.'
+            presupuesto ? `Estimación actualizada con presupuesto #${presupuesto.id}.` : 'Información de reparación actualizada.'
         );
 
         if (orden.tecnico_id && orden.tecnico_id !== anterior.tecnico_id)

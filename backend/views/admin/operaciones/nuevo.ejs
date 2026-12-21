@@ -3,10 +3,11 @@
     <p>Se registra como pendiente para revisar. No reserva stock ni envía mensajes. La respuesta se puede publicar en el portal al revisarlo.</p>
     <form method="post" action="/admin/presupuestos/nuevo" class="op-form">
         <input name="_csrf" type="hidden" value="<%= csrf %>">
+        <% if (datos.origen) { %><input type="hidden" name="unidad" value="<%= datos.origen.unidad %>"><% } %>
         <label>Cliente <select id="clientePresupuesto" name="cliente_id" required><option value="">Elegir</option>
-            <% datos.clientes.forEach(c=>{ %><option value="<%= c.id %>"><%= c.nombre %></option><% }); %></select></label>
+            <% datos.clientes.forEach(c=>{ %><option value="<%= c.id %>" <%= c.id===datos.origen?.cliente ? "selected" : "" %>><%= c.nombre %></option><% }); %></select></label>
         <label>Orden vinculada (opcional) <select id="ordenPresupuesto" name="orden_id"><option value="">Sin vincular</option>
-            <% datos.ordenes.forEach(o=>{ %><option value="<%= o.id %>" data-cliente="<%= o.cliente_id %>">TR-<%= o.id %> · <%= o.cliente %></option><% }); %>
+            <% datos.ordenes.forEach(o=>{ %><option value="<%= o.id %>" data-cliente="<%= o.cliente_id %>" <%= o.id===datos.origen?.orden && o.cliente_id===datos.origen?.cliente ? "selected" : "" %>>TR-<%= o.id %> · <%= o.cliente %></option><% }); %>
         </select></label>
         <label>Observaciones <textarea name="mensaje" maxlength="2000"></textarea></label>
         <fieldset class="op-lineas"><legend>Repuestos</legend>
@@ -24,6 +25,6 @@
             <p id="presupuestoRenglonesMensaje" role="status"></p>
         </fieldset>
         <button <%= datos.clientes.length && datos.productos.length?'':'disabled' %>>Registrar presupuesto</button>
-        <a href="/admin/presupuestos">Volver</a>
+        <a href="<%= datos.origen ? "/admin/ordenes?volver=estimacion" : "/admin/presupuestos" %>"><%= datos.origen ? "Volver a la orden" : "Volver" %></a>
     </form>
 </section>

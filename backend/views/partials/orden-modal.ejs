@@ -13,6 +13,21 @@
 
         <div class="cliente-form-grid">
 
+            <div id="ordenBuscarCliente" class="campo-completo">
+                <label for="ordenFiltroCliente">Buscar cliente</label>
+                <input type="search" id="ordenFiltroCliente" maxlength="150" autocomplete="off"
+                       placeholder="Nombre, razón social, DNI o CUIL"
+                       aria-describedby="ordenFiltroResultado">
+                <p id="ordenFiltroResultado" class="cliente-ayuda" role="status"></p>
+                <div class="orden-busqueda-acciones">
+                    <a class="cliente-btn" id="ordenRegistrarCliente" href="/admin/clientes?registrar=1&amp;volver=orden">
+                        + Registrar cliente
+                    </a>
+                    <button type="button" class="cliente-btn" id="ordenActualizarUnidades">Actualizar unidades</button>
+                </div>
+                <p class="cliente-ayuda">Si das de alta un cliente, registrá también su unidad. Tu borrador queda guardado al volver.</p>
+            </div>
+
             <label class="campo-completo">Cliente y vehículo *
                 <select name="vehiculo_cliente_id" required>
                     <option value="">Seleccionar unidad</option>
@@ -41,15 +56,26 @@
                 <input type="date" name="fecha_estimada">
             </label>
 
-            <label>Mano de obra
-                <input type="number" name="mano_obra"
-                    min="0" max="9999999999.99" step="0.01" value="0" required>
-            </label>
-
-            <label>Costo estimado total
-                <input type="number" name="costo_estimado"
-                    min="0" max="9999999999.99" step="0.01" value="0" required>
-            </label>
+            <fieldset class="campo-completo orden-estimacion">
+                <legend>Estimación del trabajo</legend>
+                <div class="cliente-form-grid">
+                    <label>Costo de revisión / mano de obra
+                        <input type="number" name="mano_obra"
+                            min="0" max="9999999999.99" step="0.01" value="0" required>
+                    </label>
+                    <label>Costo estimado total
+                        <input type="number" name="costo_estimado"
+                            min="0" max="9999999999.99" step="0.01" value="0" required>
+                    </label>
+                    <label class="campo-completo">Presupuesto del cliente
+                        <select name="presupuesto_id" disabled>
+                            <option value="">Sin vincular · ingresar total manualmente</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="ordenPresupuestoAviso" role="status">Elegí una unidad para buscar sus presupuestos.</p>
+                <a class="cliente-btn" id="ordenCrearPresupuesto" href="/admin/presupuestos/nuevo" hidden>+ Generar presupuesto</a>
+            </fieldset>
 
         </div>
 

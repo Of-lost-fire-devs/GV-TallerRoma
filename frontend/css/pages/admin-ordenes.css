@@ -89,6 +89,15 @@
     font-weight: 600;
 }
 
+.orden-etapa {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.orden-etapa small { color: var(--orden-muted); font-size: 11px; }
+.orden-estado.en_taller { background: #fbbf241a; color: var(--orden-amarillo); }
 .orden-estado.diagnostico { background: #60a5fa1a; color: #60a5fa; }
 .orden-estado.en_proceso { background: #f59e0b1a; color: var(--orden-acento); }
 .orden-estado.esperando_repuestos { background: #fbbf241a; color: var(--orden-amarillo); }
@@ -445,3 +454,22 @@
 
     .orden-foto-card a:hover img { transform: none; }
 }
+#ordenBuscarCliente,
+.orden-busqueda-acciones { display: flex; gap: .5rem; }
+#ordenBuscarCliente { flex-direction: column; }
+#ordenBuscarCliente[hidden] { display: none; }
+.orden-busqueda-acciones { flex-wrap: wrap; }
+.orden-busqueda-acciones a { text-decoration: none; }
+
+.orden-estimacion {
+    min-width: 0;
+    padding: .85rem;
+    border: 1px solid #f59e0b55;
+    border-radius: .75rem;
+    background: #f59e0b08;
+}
+.orden-estimacion legend { padding: 0 .35rem; color: #ffc368; font-weight: 700; }
+.orden-estimacion p { margin: .75rem 0; color: var(--panel-muted); line-height: 1.45; font-size: .88rem; }
+.orden-estimacion input[readonly] { color: #ffc368; }
+.orden-estimacion a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.orden-estimacion a[hidden] { display: none; }

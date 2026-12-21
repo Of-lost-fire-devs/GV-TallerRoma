@@ -371,3 +371,5 @@
     opacity: .45;
     cursor: not-allowed;
 }
+[data-volver-orden][hidden] { display: none; }
+[data-volver-orden] { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }

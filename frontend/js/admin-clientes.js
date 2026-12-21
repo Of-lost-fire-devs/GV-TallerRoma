@@ -568,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Ingresá una patente o un número de serie.'
                 );
 
-            await consultar(
+            const unidad = await consultar(
                 id
                     ? `/vehiculos-clientes/${id}`
                     : `/clientes/${cliente_id}/vehiculos`,
@@ -577,6 +577,9 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             cerrar('vehiculoModal');
+            if (!id && origen.get('volver')==='orden') document.querySelectorAll('[data-volver-orden]').forEach(a=>{
+                a.href='/admin/ordenes?volver=cliente&unidad='+encodeURIComponent(unidad.id);
+            });
 
             try {
                 await abrirDetalle(cliente_id);
@@ -698,6 +701,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 evento.preventDefault();
         });
     });
+
+    const origen=new URLSearchParams(location.search);
+    if (origen.get('volver')==='orden') document.querySelectorAll('[data-volver-orden]').forEach(a=>a.hidden=false);
+    if (origen.get('registrar')==='1') formularioCliente();
 
     cargarClientes().catch(error => {
         mensaje('clientesMensaje', error.message, true);

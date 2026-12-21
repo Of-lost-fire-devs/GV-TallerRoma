@@ -336,6 +336,7 @@ async function main() {
      await require('./navegador.cjs')({ origin, cliente:c, orden:asignada, ordenCancelada, repuestoCancelado, producto:prod, db });
      await require('./cobros-ui.cjs')({ origin, producto:prod, db });
  }
+ await require('./orden-estimacion.cjs')({api,req,csrf,db,cliente:c,vehiculo:v,producto:prod});
  r=await req('/logout',{method:'POST',body:new URLSearchParams({_csrf:csrf})});assert.equal(r.status,302);
  r = await req(fotoPrivada);
  assert.equal(r.status,302);

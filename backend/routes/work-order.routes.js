@@ -18,6 +18,8 @@ router.use(requerirSesion, requerirAdmin);
 
 router.get('/ordenes', order.listar);
 router.get('/ordenes/opciones', order.opciones);
+router.get('/ordenes/presupuestos', require('../utils/http').responder(
+    req => require('../services/work-order.service').presupuestos(req.query)));
 router.get('/ordenes/:id', order.detalle);
 
 router.post('/ordenes', validarCSRF, order.crear);

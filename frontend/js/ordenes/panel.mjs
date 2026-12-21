@@ -1,5 +1,7 @@
 import { prepararFotos } from './fotos.mjs';
 import { prepararRepuestos } from './repuestos.mjs';
+import { prepararEstimacion } from './estimacion.mjs';
+import { prepararSelectorUnidad } from './selector-unidad.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = id => document.getElementById(id);
@@ -86,10 +88,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const disponible = () => !estado.ocupado && Boolean(actual());
     const formulario = form => Object.fromEntries(new FormData(form));
 
-    const etiqueta = valor => `
-        <span class="orden-estado ${escapar(valor)}">
-            ${escapar(estados[valor] || valor)}
-        </span>`;
+    function etiqueta(orden) {
+        const etapa = orden.etapa || orden.estado;
+        const titulo = etapa === 'en_taller' ? 'Vehículo en taller' : estados[etapa];
+        const detalle = etapa !== orden.estado &&
+            ['diagnostico', 'esperando_repuestos'].includes(orden.estado)
+            ? estados[orden.estado] : '';
+        return `<div class="orden-etapa">
+            <span class="orden-estado ${escapar(etapa)}">${escapar(titulo || etapa)}</span>
+            ${detalle ? `<small>${escapar(detalle)}</small>` : ''}
+        </div>`;
+    }
 
     const campo = (nombre, valor) => `
         <div class="cliente-dato">
@@ -229,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <article class="cliente-tarjeta">
                 <div class="cliente-tarjeta-footer">
                     <span class="orden-numero">#${numero(o.id)}</span>
-                    ${etiqueta(o.estado)}
+                    ${etiqueta(o)}
                 </div>
 
                 <div>
@@ -257,13 +266,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const busqueda = normalizar($('buscarOrden').value);
         const filtroEstado = $('filtroEstado').value;
         const filtroTipo = $('filtroTipo').value;
+        const filtroDetalle = ['diagnostico', 'esperando_repuestos'].includes(filtroEstado);
 
         const ordenes = estado.ordenes.filter(o =>
             normalizar([
                 numero(o.id), o.id, o.cliente, o.marca, o.modelo,
                 o.patente, o.numero_serie, o.tecnico, o.motivo
             ].join(' ')).includes(busqueda) &&
-            (!filtroEstado || o.estado === filtroEstado) &&
+            (!filtroEstado || (filtroDetalle ? o.estado : o.etapa || o.estado) === filtroEstado) &&
             (!filtroTipo || o.tipo === filtroTipo)
         );
 
@@ -310,7 +320,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // REGISTRO Y EDICIÓN
 
-    async function abrirFormulario(orden = null) {
+    const estimacion = prepararEstimacion($('ordenForm'), consultar);
+    on('ordenRegistrarCliente','click',e=>{ if (!estimacion.guardar()) e.preventDefault(); });
+    const selectorUnidad = prepararSelectorUnidad($('ordenForm'), normalizar);
+    on('ordenActualizarUnidades', 'click', () => ejecutar('ordenFormMensaje', async () => {
+        const { vehiculos } = await consultar('/opciones');
+        selectorUnidad.actualizar(vehiculos);
+        mensaje('ordenFormMensaje', 'Unidades actualizadas.');
+    }));
+
+    async function abrirFormulario(orden = null, borrador = null, presupuesto = '') {
         const form = $('ordenForm');
         const datos = await consultar('/opciones');
         const vehiculos = [...datos.vehiculos];
@@ -327,13 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 nombre: `${orden.tecnico || 'Técnico'} (no disponible)`
             });
 
-        form.elements.vehiculo_cliente_id.innerHTML = opciones(
-            'Seleccionar unidad',
-            vehiculos.map(v => [
-                v.id,
-                `${v.cliente} — ${v.marca} ${v.modelo} (${v.patente || v.numero_serie || 'Sin patente'})`
-            ])
-        );
+        selectorUnidad.iniciar(vehiculos, orden?.vehiculo_cliente_id);
 
         form.elements.tecnico_id.innerHTML = opciones(
             'Sin asignar', tecnicos.map(t => [t.id, t.nombre])
@@ -360,6 +373,8 @@ document.addEventListener('DOMContentLoaded', () => {
         texto('progresoValor', `${form.elements.progreso.value}%`);
         mensaje('ordenFormMensaje');
         abrir('ordenModal');
+        await estimacion.abrir(borrador,presupuesto);
+        texto('progresoValor', `${form.elements.progreso.value}%`);
     }
 
     $('ordenForm').elements.progreso.addEventListener('input', e =>
@@ -379,6 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 datos
             );
 
+            estimacion.limpiar();
             cerrar('ordenModal');
 
             mensaje('ordenesMensaje',
@@ -453,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
         html('ordenDetalleDatos', `
             <div class="clientes-encabezado">
                 <h2>${escapar(o.marca)} ${escapar(o.modelo)}</h2>
-                ${etiqueta(o.estado)}
+                ${etiqueta(o)}
             </div>
 
             ${barra(o.progreso)}
@@ -647,6 +663,22 @@ document.addEventListener('DOMContentLoaded', () => {
     actualizarAcciones();
     ejecutar('ordenesMensaje', async () => {
         await cargarOrdenes();
+        if (['estimacion','cliente'].includes(filtrosUrl.get('volver'))) {
+            const borrador=estimacion.recuperar();
+            if (borrador) {
+                const datos=borrador.id ? (await consultar('/'+encodeURIComponent(borrador.id))).orden : null;
+                if (!datos || editable(datos)) {
+                    const unidad=filtrosUrl.get('unidad');
+                    if (!datos && /^[1-9]\d{0,9}$/.test(unidad || '')) {
+                        borrador.vehiculo_cliente_id=unidad;
+                        borrador.presupuesto_id='';
+                    }
+                    await abrirFormulario(datos,borrador,filtrosUrl.get('presupuesto'));
+                }
+            }
+            history.replaceState(null,'',location.pathname);
+            return;
+        }
         const orden = filtrosUrl.get('orden');
         if (/^[1-9]\d{0,9}$/.test(orden || '')) await abrirDetalle(orden);
     });

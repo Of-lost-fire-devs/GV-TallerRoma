@@ -4,6 +4,7 @@ const db = require('../config/database');
 const admin = require('../controllers/admin.controller');
 const O = require('../services/operations.service');
 const Budget = require('../services/budget.service');
+const V = require('../utils/validation');
 const { validarCSRF } = require('../middlewares/auth.middleware');
 
 const modulos = {
@@ -14,14 +15,24 @@ const modulos = {
     asistencias: ['Asistencia vial', O.asistencias],
     configuracion: ['Configuración', O.configuracion],
     notificaciones: ['Notificaciones', req => O.notificaciones(req.usuario.id)],
-    nuevo: ['Nuevo presupuesto interno', async () => {
+    nuevo: ['Nuevo presupuesto interno', async req => {
         const [clientes,ordenes,productos] = await Promise.all([
             db.query('SELECT id,nombre FROM clientes WHERE activo ORDER BY nombre'),
             db.query(`SELECT o.id,v.cliente_id,c.nombre AS cliente FROM ordenes_trabajo o JOIN vehiculos_clientes v ON v.id=o.vehiculo_cliente_id
                 JOIN clientes c ON c.id=v.cliente_id WHERE o.estado<>'cancelado' AND c.activo ORDER BY o.id DESC`),
             db.query('SELECT codigo,nombre,stock FROM productos WHERE activo AND stock>0 ORDER BY nombre')
         ]);
-        return { clientes:clientes.rows,ordenes:ordenes.rows,productos:productos.rows };
+        const contexto = req.method==='POST' ? req.body : req.query;
+        let origen = null;
+        if (contexto.unidad) {
+            const id = Number(contexto.unidad);
+            if (Number.isSafeInteger(id) && id>0 && id<=2147483647) {
+                const {rows:[v]}=await db.query('SELECT id,cliente_id FROM vehiculos_clientes WHERE id=$1 AND activo',[id]);
+                if (v && clientes.rows.some(c=>c.id===v.cliente_id))
+                    origen={unidad:v.id,cliente:v.cliente_id,orden:Number(contexto.orden ?? contexto.orden_id) || null};
+            }
+        }
+        return { clientes:clientes.rows,ordenes:ordenes.rows,productos:productos.rows,origen };
     }]
 };
 const url = modulo => '/admin/'+(modulo==='nuevo' ? 'presupuestos/nuevo' : modulo);
@@ -62,5 +73,22 @@ guardar('/asistencias/:id/estado','asistencias',r=>O.estadoAsistencia(r.body,r.p
 guardar('/configuracion/tecnicos','configuracion',r=>O.crearTecnico(r.body));
 guardar('/configuracion/tecnicos/:id','configuracion',r=>O.estadoTecnico(r.body,r.params.id));
 guardar('/notificaciones/:id/leer','notificaciones',r=>O.leerNotificacion(r.body,r.params.id,r.usuario.id));
-guardar('/presupuestos/nuevo','nuevo',r=>Budget.crearInterno(r.body,r.usuario),'/admin/presupuestos');
+router.post('/presupuestos/nuevo',validarCSRF,async(req,res,next)=>{
+    try {
+        if (req.body.unidad) {
+            const unidad=V.id(req.body.unidad,'Unidad');
+            const cliente=V.id(req.body.cliente_id,'Cliente');
+            const {rowCount}=await db.query(`SELECT 1 FROM vehiculos_clientes
+                WHERE id=$1 AND cliente_id=$2 AND activo`,[unidad,cliente]);
+            if (!rowCount) V.error('La unidad no corresponde al cliente.',409);
+        }
+        const p=await Budget.crearInterno(req.body,req.usuario);
+        return res.redirect(303,req.body.unidad
+            ? '/admin/ordenes?volver=estimacion&presupuesto='+p.id
+            : '/admin/presupuestos?guardado=1');
+    } catch(error) {
+        if (!error.status) return next(error);
+        return render(req,res.status(error.status),'nuevo',error.message);
+    }
+});
 module.exports = router;

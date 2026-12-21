@@ -1,4 +1,5 @@
 const Order = require('../models/work-order.model');
+const estimacion = require('../models/order-estimate.model');
 const V = require('../utils/validation');
 
 const tipos = [
@@ -83,6 +84,7 @@ function datosComunes(datos) {
         tipo: validarTipo(datos.tipo),
         motivo: V.texto(datos.motivo, 'Motivo de ingreso', 2000),
         fecha_estimada: validarFecha(datos.fecha_estimada),
+        presupuesto_id: idOpcional(datos.presupuesto_id,'Presupuesto'),
         ...validarCostos(datos)
     };
 }
@@ -115,6 +117,10 @@ exports.opciones = async () => {
 
     return { vehiculos, tecnicos };
 };
+
+exports.presupuestos = query => estimacion.opciones(
+    V.id(query.vehiculo,'Vehículo'), idOpcional(query.orden,'Orden')
+);
 
 exports.detalle = async id => {
     id = V.id(id, 'Orden de trabajo');

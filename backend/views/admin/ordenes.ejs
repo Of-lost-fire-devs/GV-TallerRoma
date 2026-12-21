@@ -42,22 +42,23 @@
             <section class="panel-estadisticas">
 
                 <% [
-                    ['Pendientes', 'pendientes', 'naranja', '⏱'],
-                    ['En proceso', 'en_proceso', 'azul', '🔧'],
-                    ['Esperando repuestos', 'esperando_repuestos', 'amarillo', '📦'],
-                    ['Listos para entregar', 'listos', 'verde', '✓']
-                ].forEach(([titulo, id, color, icono]) => { %>
+                    ['Pendientes', 'pendientes', 'naranja', '⏱', 'Sin recepción ni trabajo iniciado'],
+                    ['Vehículo en taller', 'en_taller', 'amarillo', '🅿️', 'Recibidos, sin trabajo iniciado'],
+                    ['En proceso', 'en_proceso', 'azul', '🔧', 'Trabajos iniciados, incluidos los que esperan repuestos'],
+                    ['Listos para entregar', 'listos', 'verde', '✓', 'Terminados, aún sin entregar']
+                ].forEach(([titulo, id, color, icono, descripcion]) => { %>
 
                     <article class="panel-stat <%= color %>">
 
                         <div class="panel-stat-encabezado">
                             <span><%= titulo %></span>
-                            <span class="panel-stat-icono">
+                            <span class="panel-stat-icono" aria-hidden="true">
                                 <%= icono %>
                             </span>
                         </div>
 
                         <strong data-stat="<%= id %>">—</strong>
+                        <small><%= descripcion %></small>
 
                     </article>
 
@@ -84,9 +85,10 @@
 
                         <option value="">Todos los estados</option>
                         <option value="pendiente">Pendiente</option>
-                        <option value="diagnostico">Diagnóstico</option>
+                        <option value="en_taller">Vehículo en taller</option>
                         <option value="en_proceso">En proceso</option>
-                        <option value="esperando_repuestos">Esperando repuestos</option>
+                        <option value="diagnostico">Diagnóstico (detalle)</option>
+                        <option value="esperando_repuestos">Esperando repuestos (detalle)</option>
                         <option value="listo">Listo</option>
                         <option value="entregado">Entregado</option>
                         <option value="cancelado">Cancelado</option>
