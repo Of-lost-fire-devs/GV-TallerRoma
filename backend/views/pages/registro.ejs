@@ -13,10 +13,22 @@
 <main class="login-section">
     <section class="login-container" aria-labelledby="tituloRegistro">
         <a href="/" class="login-etiqueta roma-marca-auth" aria-label="Taller Roma, inicio"><%- include('../partials/roma-marca') %></a>
-        <h1 id="tituloRegistro">Crear cuenta de cliente</h1>
-        <p class="login-descripcion">Elegí tu usuario y contraseña. El taller debe habilitar el acceso a tu ficha antes de que puedas ingresar.</p>
+        <h1 id="tituloRegistro"><%= verificar ? "Confirmá tu correo" : "Crear cuenta de cliente" %></h1>
+        <p class="login-descripcion"><%= verificar ? 'Si tus datos estaban disponibles, te enviamos un código. Ingresalo en este navegador; vence en 10 minutos.' : automatico ? 'Elegí un usuario y una contraseña. Podrás ingresar cuando verifiques tu correo.' : 'El taller debe aprobar el registro mientras la verificación por correo no esté disponible.' %></p>
         <% if (error) { %><p class="login-error" role="alert"><%= error %></p><% } %>
+        <% if (verificar) { %>
+        <form method="post" action="/registro/verificar">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <div class="input-contenedor"><label for="registro-codigo">Código de seis dígitos</label>
+                <div class="input-grupo"><input id="registro-codigo" name="codigo" inputmode="numeric"
+                    autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+            </div>
+            <button type="submit" class="boton-inicio">Verificar correo</button>
+        </form>
+        <a href="/registro" class="boton-alternativo login-crear-cuenta">Volver a crear cuenta</a>
+        <% } else { %>
         <form method="post" action="/registro">
+            <% for (const p of seleccion) { %><input type="hidden" name="repuesto" value="<%= p.codigo %>"><% } %>
             <input type="hidden" name="_csrf" value="<%= csrf %>">
             <div class="input-contenedor">
                 <label for="registro-nombre">Nombre o razón social</label>
@@ -40,8 +52,9 @@
                 <label for="registro-repetir">Repetir contraseña</label>
                 <div class="input-grupo"><input id="registro-repetir" name="repetir" type="password" autocomplete="new-password" minlength="12" required></div>
             </div>
-            <button type="submit" class="boton-inicio">Solicitar cuenta</button>
+            <button type="submit" class="boton-inicio"><%= automatico ? "Enviar código" : "Solicitar cuenta" %></button>
         </form>
+        <% } %>
         <a href="/login" class="boton-alternativo login-crear-cuenta">← Volver al login</a>
     </section>
 </main>

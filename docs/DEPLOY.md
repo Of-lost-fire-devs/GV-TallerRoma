@@ -134,3 +134,11 @@ El usuario de PostgreSQL debe ser dueño de la tabla de productos. No hay depend
 Para probar en Render sin afectar tu demo,
 usá un servicio aparte vinculado a la rama de prueba y una base descartable. El sistema de archivos del plan Free
 no conserva imágenes subidas cuando reinicia; los productos sin una foto disponible muestran el marcador del taller.
+
+### Alta directa con correo
+Configurá `ROMA_CORREO_FROM` con un remitente autorizado y `RESEND_API_KEY`
+como secreto de Render, o usá el SMTP existente si tu alojamiento lo permite.
+Cuando el envío esté probado, configurá `ROMA_REGISTRO_AUTOMATICO=true` y desplegá.
+El arranque aplica 009 si está activa esta opción y 007 ya está instalada.
+Las altas nuevas verificadas crean una ficha propia; no toman fichas ya registradas.
+Sin la opción configurada, se mantiene el flujo anterior para no cortar el acceso.

@@ -14,6 +14,7 @@ async function iniciarServidor() {
         await storage.inicializar();
 
         await require('./config/vidriera').inicializar();
+        await require("./services/registro-correo.service").inicializar();
 
         console.log('PostgreSQL conectado: Taller Roma');
 

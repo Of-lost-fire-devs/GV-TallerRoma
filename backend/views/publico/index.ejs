@@ -90,8 +90,8 @@
         <% if (productos.length) { %>
             <p class="intro">Revisá los repuestos elegidos. En tu cuenta podés ajustar cantidades y enviar la consulta. Todavía no se envió nada.</p>
             <ul class="seleccion-lista"><% for (const p of productos) { %><li><strong><%= p.nombre %></strong> · <%= p.codigo %></li><% } %></ul>
-            <div class="acciones"><a class="boton principal" href="<%= continuar %>">Continuar en mi cuenta</a><a class="boton contorno" href="/catalogo">Volver al catálogo</a></div>
-        <% } else { %><p class="vacio">No hay repuestos disponibles en la selección. <a class="boton contorno" href="/catalogo">Volver al catálogo</a>.</p><% } %>
+            <div class="acciones"><a class="boton principal" href="<%= continuar %>">Continuar en mi cuenta</a><a class="boton contorno" href="<%= registro %>">Crear cuenta</a><a class="boton contorno" href="/catalogo">Volver al catálogo</a></div>
+        <% } else { %><p class="vacio">Podés elegir repuestos y revisar la consulta sin iniciar sesión. Solo necesitás una cuenta para enviarla y seguir la respuesta. <a class="boton contorno" href="/catalogo">Elegir repuestos</a> <a class="boton contorno" href="/contacto">Contactar al taller</a></p><% } %>
     </section>
 <% } %>
 <% if (pagina === '/' || pagina === '/servicios') { %>
@@ -114,7 +114,7 @@
                 <% if (whatsappUrl) { %><p>Consultá por servicios, repuestos o asistencia.</p><a class="boton contorno contacto-whatsapp" href="<%= whatsappUrl %>">Abrir WhatsApp</a>
                 <% } else { %><p>El taller todavía no publicó un número de WhatsApp. Si ya tenés cuenta, dejá tu consulta desde el portal.</p><a class="boton principal" href="/login">Entrar a mi cuenta</a><% } %>
             </article>
-            <article><h2>Solicitar un presupuesto</h2><p>Desde el portal podés enviar una consulta y ver la respuesta del taller. Si sos nuevo, el taller tiene que habilitar tu acceso.</p><div class="acciones"><a class="boton principal" href="/login">Iniciar sesión</a><a class="boton contorno roma-sumar" href="/registro">Crear cuenta</a></div></article>
+            <article><h2>Solicitar un presupuesto</h2><p>Desde el portal podés enviar una consulta y ver la respuesta del taller. Podés revisar los repuestos y las opciones de presupuesto antes de iniciar sesión.</p><div class="acciones"><a class="boton principal" href="/login">Iniciar sesión</a><a class="boton contorno roma-sumar" href="/registro">Crear cuenta</a></div></article>
         </div>
     </section>
 <% } %>

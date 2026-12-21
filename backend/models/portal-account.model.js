@@ -16,14 +16,19 @@ function identificar(datos) {
     return { usuario, email };
 }
 
-exports.solicitar = async datos => {
+exports.datosRegistro = async datos => {
     const {usuario,email}=identificar(datos);
     const nombre=V.texto(datos.nombre,'Nombre',100);
     if (datos.password!==datos.repetir) V.error('Las contraseñas no coinciden.');
+    return {nombre,usuario,email,hash:await nuevaClave(datos.password)};
+};
+
+exports.solicitar = async datos => {
+    const {nombre,usuario,email,hash}=await exports.datosRegistro(datos);
     await db.query(`INSERT INTO usuarios (nombre,usuario,email,password_hash,rol)
         SELECT $1::varchar,$2::varchar,$3::varchar,$4,'cliente' WHERE NOT EXISTS (
             SELECT 1 FROM usuarios u WHERE lower(u.usuario) IN ($2,$3) OR lower(u.email) IN ($2,$3)
-        ) ON CONFLICT DO NOTHING`,[nombre,usuario,email,await nuevaClave(datos.password)]);
+        ) ON CONFLICT DO NOTHING`,[nombre,usuario,email,hash]);
 };
 
 exports.aprobar = async (id,datos) => {

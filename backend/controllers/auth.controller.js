@@ -1,6 +1,7 @@
 const Auth = require('../services/auth.service');
 const User = require('../models/user.model');
 const cuentas = require('../models/portal-account.model');
+const registroCorreo = require('../services/registro-correo.service');
 const catalogo = require('../models/catalogo-publico.model');
 
 const destinos = { admin:'/admin', tecnico:'/tecnico', cliente:'/cliente' };
@@ -28,6 +29,7 @@ exports.mostrar = async (req, res) => {
         correoActualizado: req.query.correo === 'actualizado',
         correoGuardado: req.query.correo === 'guardado',
         claveActualizada: req.query.clave === 'actualizada',
+        registroVerificado: req.query.registro === 'verificado',
         registroSolicitado: req.query.registro === 'solicitado'
     });
 };
@@ -70,18 +72,42 @@ exports.logout = (req, res, next) => {
         res.redirect('/login');
     });
 };
-function registro(req,res,error=null) {
+async function registro(req,res,error=null,verificar=false) {
     if (req.usuario && destinos[req.usuario.rol]) return res.redirect(destinos[req.usuario.rol]);
-    return res.render('pages/registro',{error});
+    const seleccion=await catalogo.seleccion(req.body?.repuesto ?? req.query.repuesto);
+    return res.render('pages/registro',{error,verificar,automatico:registroCorreo.disponible(),seleccion});
 }
 exports.registro = (req,res) => registro(req,res);
 exports.solicitar = async (req,res,next) => {
     if (req.usuario) return res.redirect(destinos[req.usuario.rol] || '/login');
     try {
-        await cuentas.solicitar(req.body);
-        return res.redirect(303,'/login?registro=solicitado');
+        if (!registroCorreo.disponible()) {
+            await cuentas.solicitar(req.body);
+            return res.redirect(303,'/login?registro=solicitado');
+        }
+        const seleccion=await catalogo.seleccion(req.body.repuesto);
+        const id=await registroCorreo.emitir(req.body);
+        if (id) req.session.registro={id,repuestos:seleccion.map(p=>p.codigo)};
+        if (!req.session.registro) return registro(req,res.status(429),'Esperá un minuto antes de volver a intentar.');
+        return res.redirect(303,'/registro/verificar');
+    } catch (error) {
+        if (!error.status || error.status>=500 && error.status!==503) return next(error);
+        return registro(req,res.status(error.status),error.message);
+    }
+};
+exports.verificar = (req,res) => registroCorreo.disponible() && req.session.registro
+    ? registro(req,res,null,true)
+    : res.redirect('/registro');
+exports.confirmarRegistro = async (req,res,next) => {
+    const borrador=req.session.registro;
+    if (!registroCorreo.disponible() || !borrador || req.usuario) return res.redirect('/registro');
+    try {
+        await registroCorreo.confirmar(borrador.id,req.body.codigo);
+        delete req.session.registro;
+        const seleccion=await catalogo.seleccion(borrador.repuestos);
+        return res.redirect(303,'/login?registro=verificado&'+catalogo.parametros(seleccion));
     } catch (error) {
         if (!error.status || error.status>=500) return next(error);
-        return registro(req,res.status(error.status),error.message);
+        return registro(req,res.status(error.status),error.message,true);
     }
 };

@@ -14,6 +14,8 @@ router.post('/login', limite, validarCSRF, auth.login);
 router.get('/registro',auth.registro);
 router.post('/registro',validarCSRF,rateLimit({windowMs:15*60_000,limit:6,standardHeaders:'draft-8',legacyHeaders:false,
     message:'Demasiadas solicitudes. Volvé a intentar en 15 minutos.'}),auth.solicitar);
+router.get('/registro/verificar',auth.verificar);
+router.post('/registro/verificar',limite,validarCSRF,auth.confirmarRegistro);
 router.post('/logout', validarCSRF, auth.logout);
 
 module.exports = router;

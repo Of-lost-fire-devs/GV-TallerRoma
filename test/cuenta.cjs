@@ -54,7 +54,7 @@ async function inicio() {
     assert.equal(dbInfo.existente,null,'Solo base descartable vacía.');
     await sql(fs.readFileSync('database/schema.sql','utf8'));
     await sql(fs.readFileSync('database/seed.sql','utf8'));
-    for(const f of fs.readdirSync('database/migrations').filter(f=>f.endsWith('.sql')).sort()){
+    for(const f of fs.readdirSync('database/migrations').filter(f=>f.endsWith('.sql') && !f.startsWith('009_')).sort()){
         const migration=fs.readFileSync('database/migrations/'+f,'utf8');
         await sql(migration); await sql(migration);
     }
@@ -85,6 +85,8 @@ async function inicio() {
         DB_HOST:host,DB_PORT:String(port),DB_NAME:database,DB_USER:user,DB_PASSWORD:password,DB_SSL:'false',
         ROMA_SMTP_HOST:host,ROMA_SMTP_PORT:String(smtp.server.address().port),ROMA_SMTP_FROM:'taller@example.invalid',
         ROMA_SMTP_USER:'taller',ROMA_SMTP_PASS:secret});
+    process.env.ROMA_REGISTRO_AUTOMATICO='true';
+    await require('../backend/services/registro-correo.service').inicializar();
     app=require('../backend/app').listen(0,host);
     await new Promise(resolve=>app.once('listening',resolve));
     base=`http://${host}:${app.address().port}`;
@@ -154,6 +156,30 @@ async function main() {
     assert.equal((await r('/login',{identificador:email,password:nueva})).status,400);
     await entrar(r,email,final);
     assert.equal(inbox.length,4);
+    const registro=await navegador(), ajeno=await navegador();
+    const registroEmail='registro@example.invalid', usuario='nuevo_cliente';
+    await sql('INSERT INTO clientes(nombre,email) VALUES($1,$2)',['Ficha ajena',registroEmail]);
+    const signup={nombre:'Cliente nuevo',usuario,email:registroEmail,password:original,repetir:original};
+    assert.match((await registro('/registro')).html,/Enviar código/);
+    assert.equal((await registro('/registro',signup)).location,'/registro/verificar');
+    const alta=await codigo(registroEmail,4);
+    assert.equal((await sql('SELECT id FROM usuarios WHERE usuario=$1',[usuario])).rowCount,0);
+    await ajeno('/login');
+    assert.equal((await ajeno('/registro/verificar',{codigo:alta})).location,'/registro');
+    assert.equal((await ajeno('/login',{identificador:usuario,password:original})).status,400);
+    assert.match((await registro('/registro/verificar')).html,/Código de seis dígitos/);
+    assert.equal((await registro('/registro/verificar',{codigo:alta==='000000'?'000001':'000000'})).status,400);
+    assert.match((await registro('/registro/verificar',{codigo:alta})).location,/registro=verificado/);
+    assert.equal((await registro('/registro/verificar',{codigo:alta})).location,'/registro');
+    await entrar(registro,usuario,original,'/cliente');
+    const {rows:[creada]}=await sql(`SELECT u.rol,u.email_verificado_en,c.nombre FROM usuarios u
+        JOIN clientes c ON c.id=u.cliente_id WHERE u.usuario=$1`,[usuario]);
+    assert.ok(creada.email_verificado_en);
+    assert.equal(creada.rol,'cliente');
+    assert.equal(creada.nombre,'Cliente nuevo');
+    assert.equal((await registro('/admin')).status,403);
+    console.log('Registro: alta por correo autenticado, no reutilización y ficha aislada.');
+
     console.log('Cuenta: cambio de clave y correo, SMTP autenticado con TLS, sesiones, expiración, intentos y reutilización verificados.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{

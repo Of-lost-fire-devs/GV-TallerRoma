@@ -3,9 +3,9 @@ const Catalogo = require('../models/catalogo-publico.model');
 const limpiar = valor => typeof valor === 'string' ? valor.trim().slice(0, 80) : '';
 const normalizar = valor => String(valor ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const incluye = (valor, filtro) => normalizar(valor).includes(normalizar(filtro));
-const paginas = { '/': 'Inicio', '/catalogo': 'Repuestos', '/servicios': 'Servicios', '/contacto': 'Contacto' };
+const paginas = { '/': 'Inicio', '/catalogo': 'Repuestos', '/servicios': 'Servicios', '/presupuesto': 'Presupuesto', '/contacto': 'Contacto' };
 
-router.get(Object.keys(paginas), async (req, res) => {
+router.get(Object.keys(paginas).filter(r => r !== '/presupuesto'), async (req, res) => {
     const pagina = req.path.replace(/\/$/, '') || '/';
     const listado = ['/', '/catalogo'].includes(pagina) ? await Catalogo.listado(pagina === '/') : [];
     const categorias = [...new Set(listado.map(p => p.categoria))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -25,7 +25,8 @@ router.get(Object.keys(paginas), async (req, res) => {
 router.get('/presupuesto', async (req, res) => {
     const productos = await Catalogo.seleccion(req.query.repuesto);
     return res.render('publico/index', {
-        pagina: '/presupuesto', paginas, productos, continuar: '/login?' + Catalogo.parametros(productos)
+        pagina: '/presupuesto', paginas, productos, continuar: '/login?' + Catalogo.parametros(productos),
+        registro: '/registro?' + Catalogo.parametros(productos)
     });
 });
 
