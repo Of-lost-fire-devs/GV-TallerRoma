@@ -14,6 +14,6 @@
             </ul><p>Compatibilidad a confirmar con el taller.</p></details>
         <% } %>
         <% if (seleccionar) { %><label class="elegir"><input type="checkbox" name="repuesto" value="<%= p.codigo %>"> Seleccionar <span class="sr"><%= p.nombre %></span></label><% } %>
-        <a class="boton contorno" href="/login?repuesto=<%= encodeURIComponent(p.codigo) %>">Consultar repuesto <span aria-hidden="true">↗</span></a>
+        <a class="boton contorno" href="/login?repuesto=<%= encodeURIComponent(p.codigo) %>">Consultar repuesto <span aria-hidden="true">→</span></a>
     </div>
 </li>

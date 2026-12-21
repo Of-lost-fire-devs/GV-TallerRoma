@@ -7,18 +7,19 @@
     <title><%= paginas[pagina] || 'Mi selección' %> | Taller Roma</title>
     <link rel="stylesheet" href="/css/pages/publico.css">
     <script defer src="/js/publico.js"></script>
+    <%- include('../partials/roma-estilos') %>
 </head>
-<body>
+<body class="roma-publico">
 <a class="salto" href="#contenido">Saltar al contenido</a>
 <header class="cabecera">
     <div class="marco barra">
-        <a class="marca" href="/" aria-label="Taller Roma, inicio"><b aria-hidden="true">TR</b><span>TALLER <strong>ROMA</strong></span></a>
+        <a class="marca" href="/" aria-label="Taller Roma, inicio"><%- include('../partials/roma-marca') %></a>
         <nav aria-label="Navegación principal">
             <% for (const [ruta, nombre] of Object.entries(paginas)) { %>
                 <a href="<%= ruta %>" <%- pagina === ruta ? 'aria-current="page"' : '' %>><%= nombre %></a>
             <% } %>
         </nav>
-        <a class="boton contorno acceso" href="/login">Mi cuenta <span aria-hidden="true">↗</span></a>
+        <a class="boton contorno acceso" href="/login">Mi cuenta <span aria-hidden="true">→</span></a>
     </div>
 </header>
 <main id="contenido">
@@ -29,14 +30,14 @@
                 <p class="ceja">BIENVENIDO A TALLER ROMA</p>
                 <h1>Tu vehículo,<br><em>en buenas manos.</em></h1>
                 <p>Consultá por repuestos y servicios. Si tu vehículo ya está en el taller, seguí el trabajo y revisá tu presupuesto desde tu cuenta.</p>
-                <div class="acciones"><a class="boton principal" href="/catalogo">Explorar repuestos <span aria-hidden="true">↗</span></a><a class="boton contorno" href="/login">Seguir mi vehículo</a></div>
+                <div class="acciones"><a class="boton principal" href="/catalogo">Explorar repuestos <span aria-hidden="true">→</span></a><a class="boton contorno" href="/login">Seguir mi vehículo</a></div>
             </div>
-            <div class="hero-arte" aria-hidden="true"><span>TR</span><i></i><b>TALLER / ROMA</b></div>
+            <div class="hero-arte" aria-hidden="true"><img src="/imgs/roma/elevador.svg" width="640" height="440" alt="" fetchpriority="high"></div>
         </div>
     </section>
     <section class="marco seccion" aria-labelledby="destacados">
         <p class="ceja">EL CATÁLOGO DEL TALLER</p>
-        <div class="encabezado"><h2 id="destacados">Repuestos destacados</h2><a href="/catalogo">Ver catálogo completo <span aria-hidden="true">↗</span></a></div>
+        <div class="encabezado"><h2 id="destacados">Repuestos destacados</h2><a href="/catalogo">Ver catálogo completo <span aria-hidden="true">→</span></a></div>
         <% if (productos.length) { %>
             <div class="carrusel" data-carrusel>
                 <% if (productos.length > 1) { %><div class="controles" hidden><button type="button" aria-controls="destacados-lista" aria-label="Repuesto anterior">←</button><button type="button" aria-controls="destacados-lista" aria-label="Repuesto siguiente">→</button></div><% } %>
@@ -85,12 +86,12 @@
 <% if (pagina === '/' || pagina === '/servicios') { %>
     <section class="bloque"><div class="marco seccion">
         <p class="ceja">CÓMO TE PODEMOS AYUDAR</p>
-        <% if (pagina === '/') { %><div class="encabezado"><h2>Servicios del taller</h2><a href="/servicios">Ver servicios <span aria-hidden="true">↗</span></a></div>
+        <% if (pagina === '/') { %><div class="encabezado"><h2>Servicios del taller</h2><a href="/servicios">Ver servicios <span aria-hidden="true">→</span></a></div>
         <% } else { %><h1 class="titulo">Servicios del taller</h1><% } %>
         <div class="grilla servicios">
-            <article><p class="ceja">01 / TALLER</p><h3>Diagnóstico y reparación</h3><p>Consultá por una revisión y por el estado de un trabajo en curso.</p><a href="/contacto">Consultar al taller <span aria-hidden="true">↗</span></a></article>
-            <article><p class="ceja">02 / PRESUPUESTOS</p><h3>Repuestos y cotizaciones</h3><p>Elegí un repuesto y enviá una solicitud desde tu cuenta.</p><a href="/catalogo">Ver repuestos <span aria-hidden="true">↗</span></a></article>
-            <article><p class="ceja">03 / ATENCIÓN</p><h3>Asistencia vial</h3><p>Contactá al taller para consultar disponibilidad de asistencia.</p><a href="/contacto">Ver contacto <span aria-hidden="true">↗</span></a></article>
+            <article><p class="ceja">01 / TALLER</p><h3>Diagnóstico y reparación</h3><p>Consultá por una revisión y por el estado de un trabajo en curso.</p><a href="/contacto">Consultar al taller <span aria-hidden="true">→</span></a></article>
+            <article><p class="ceja">02 / PRESUPUESTOS</p><h3>Repuestos y cotizaciones</h3><p>Elegí un repuesto y enviá una solicitud desde tu cuenta.</p><a href="/catalogo">Ver repuestos <span aria-hidden="true">→</span></a></article>
+            <article><p class="ceja">03 / ATENCIÓN</p><h3>Asistencia vial</h3><p>Contactá al taller para consultar disponibilidad de asistencia.</p><a href="/contacto">Ver contacto <span aria-hidden="true">→</span></a></article>
         </div>
     </div></section>
 <% } %>
@@ -99,13 +100,13 @@
         <p class="ceja">ATENCIÓN DE TALLER ROMA</p><h1 class="titulo">Contacto</h1>
         <div class="grilla servicios">
             <article><h2>Consultas al taller</h2>
-                <% if (whatsappUrl) { %><p>Consultá por servicios, repuestos o asistencia.</p><a class="boton principal" href="<%= whatsappUrl %>">Abrir WhatsApp ↗</a>
-                <% } else { %><p>El taller todavía no publicó un número de WhatsApp. Si ya tenés cuenta, dejá tu consulta desde el portal.</p><a href="/login">Entrar a mi cuenta ↗</a><% } %>
+                <% if (whatsappUrl) { %><p>Consultá por servicios, repuestos o asistencia.</p><a class="boton principal" href="<%= whatsappUrl %>">Abrir WhatsApp →</a>
+                <% } else { %><p>El taller todavía no publicó un número de WhatsApp. Si ya tenés cuenta, dejá tu consulta desde el portal.</p><a href="/login">Entrar a mi cuenta →</a><% } %>
             </article>
-            <article><h2>Solicitar un presupuesto</h2><p>Desde el portal podés enviar una consulta y ver la respuesta del taller. Si sos nuevo, el taller tiene que habilitar tu acceso.</p><a href="/login">Iniciar sesión ↗</a> · <a href="/registro">Crear cuenta</a></article>
+            <article><h2>Solicitar un presupuesto</h2><p>Desde el portal podés enviar una consulta y ver la respuesta del taller. Si sos nuevo, el taller tiene que habilitar tu acceso.</p><a href="/login">Iniciar sesión →</a> · <a href="/registro">Crear cuenta</a></article>
         </div>
     </section>
 <% } %>
 </main>
-<footer><div class="marco pie"><strong>Taller Roma</strong><a href="/contacto">Contacto</a><a href="/login">Acceso al taller</a></div></footer>
+<footer><div class="marco pie"><a class="marca" href="/" aria-label="Taller Roma, inicio"><%- include('../partials/roma-marca') %></a><a href="/contacto">Contacto</a><a href="/login">Acceso al taller</a></div></footer>
 </body></html>

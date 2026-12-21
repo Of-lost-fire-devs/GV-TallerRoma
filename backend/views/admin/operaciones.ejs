@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/pages/operaciones.css">
     <% if (modulo==='nuevo') { %><script src="/js/presupuesto-nuevo.js" defer></script><% } %>
     <% if (modulo === 'pagos') { %><link rel="stylesheet" href="/css/pages/caja-gastos.css"><% } %>
+    <%- include('../partials/roma-estilos') %>
 </head>
 <body class="panel-body">
 <%- include('../partials/panel-sidebar') %>
@@ -19,6 +20,7 @@
            else if (guardado) { %><p class="op-aviso" role="status">Cambios guardados.</p><% } %>
         <%- include('operaciones/' + modulo) %>
     </div>
+    <%- include('../partials/panel-footer') %>
 </main>
 </body>
 </html>

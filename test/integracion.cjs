@@ -90,6 +90,7 @@ async function main() {
  await db.query(migracionCobros);
  console.log('OK: migración de cobros y ventas aplicable y repetible');
  await require('./presupuestos-vistos.cjs').migrar(db);
+ await db.query(fs.readFileSync('database/migrations/007_cuenta_recuperacion.sql','utf8'));
  await db.query("insert into usuarios(nombre,usuario,email,password_hash,rol) values('Admin ficticio','demo_admin','demo@example.invalid',$1,'admin')",[await bcrypt.hash('ficticio-no-usar-2026',10)]);
  await db.query('ALTER TABLE productos DROP COLUMN visibilidad');
  await iniciar();
@@ -335,6 +336,9 @@ async function main() {
  await require('./publico.cjs')({origin,db});
  if (process.env.ROMA_TEST_BROWSER === '1') {
      await require('./publico-navegador.cjs')({origin});
+     await detener();
+     await iniciar();
+     await require('./diseno-roma.cjs')({origin,db,orden:asignada});
      // Las suites comparten loopback; reiniciar aísla el contador de intentos de login en memoria.
      await detener();
      await iniciar();

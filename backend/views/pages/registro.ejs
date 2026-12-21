@@ -7,12 +7,13 @@
     <link rel="stylesheet" href="/css/base/variables.css">
     <link rel="stylesheet" href="/css/base/global.css">
     <link rel="stylesheet" href="/css/pages/login.css">
+    <%- include('../partials/roma-estilos') %>
 </head>
-<body>
+<body class="roma-auth">
 <main class="login-section">
     <section class="login-container" aria-labelledby="tituloRegistro">
-        <span class="login-etiqueta">TALLER ROMA</span>
-        <h2 id="tituloRegistro">Crear cuenta de cliente</h2>
+        <a href="/" class="login-etiqueta roma-marca-auth" aria-label="Taller Roma, inicio"><%- include('../partials/roma-marca') %></a>
+        <h1 id="tituloRegistro">Crear cuenta de cliente</h1>
         <p class="login-descripcion">Elegí tu usuario y contraseña. El taller debe habilitar el acceso a tu ficha antes de que puedas ingresar.</p>
         <% if (error) { %><p class="login-error" role="alert"><%= error %></p><% } %>
         <form method="post" action="/registro">

@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/css/pages/admin-presupuestos.css">
 
     <script type="module" src="/js/admin-presupuestos.js"></script>
+    <%- include('../partials/roma-estilos') %>
 </head>
 
 <% const tecnico = typeof soloAsignados !== 'undefined' && soloAsignados; %>
@@ -172,7 +173,8 @@
 
         </div>
 
-    </main>
+        <%- include('../partials/panel-footer') %>
+</main>
 
     <%- include('../partials/presupuesto-modal') %>
 

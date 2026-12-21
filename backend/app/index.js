@@ -70,4 +70,10 @@ app.use('/cliente', require('../routes/portal.routes'));
 app.use('/', authRoutes);
 app.use(require('../routes/cuenta.routes'));
 
+app.use((req, res, next) => {
+    if (req.method !== 'GET' || /(?:^|\/)api(?:\/|$)/.test(req.path) || !req.get('Accept')?.includes('text/html'))
+        return next();
+    return res.status(404).render('pages/no-encontrada');
+});
+
 module.exports = app;

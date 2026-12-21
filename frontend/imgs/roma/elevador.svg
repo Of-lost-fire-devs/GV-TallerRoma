@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" fill="none" aria-hidden="true">
+ <defs><pattern id="reticula" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0v25" stroke="#76756b" stroke-opacity=".23" /></pattern><pattern id="cinta" width="16" height="16" patternTransform="rotate(33)" patternUnits="userSpaceOnUse"><rect width="8" height="16" fill="#ffcd39"/></pattern></defs>
+ <rect x="20" y="20" width="600" height="400" rx="18" fill="#21201c" stroke="#6e684f"/>
+ <rect x="40" y="40" width="560" height="360" rx="8" fill="url(#reticula)" stroke="#555144"/>
+ <path d="M49 80h55m-55-9v18m542-9h-55m55-9v18M50 353h540m-540-8v16m540-16v16" stroke="#797466" stroke-width="2"/>
+ <path d="M88 317h464m-424 0V117m384 200V117M104 317h48m336 0h48" stroke="#ffcd39" stroke-width="8" stroke-linecap="round"/>
+ <path d="m128 267 79 17h83m222-17-80 17h-82" stroke="#ffcd39" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M172 247v-23l21-14 31-5 42-43c11-12 22-16 37-16h70c13 0 21 3 31 10l47 37 29 7 19 18v29h-35a28 28 0 0 0-55 0h-142a28 28 0 0 0-55 0z" fill="#38332a" stroke="#faf3df" stroke-width="5" stroke-linejoin="round"/>
+ <path d="m251 200 27-29c7-6 14-10 27-10h64c10 0 16 2 23 7l41 32z" fill="#201f1b" stroke="#ffcd39" stroke-width="3"/>
+ <path d="M337 163v37m-5 16h27m97-2h28m-292 12h14" stroke="#faf3df" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="239" cy="250" r="17" fill="#21201c" stroke="#faf3df" stroke-width="5"/><circle cx="437" cy="250" r="17" fill="#21201c" stroke="#faf3df" stroke-width="5"/>
+ <circle cx="239" cy="250" r="5" fill="#ffcd39"/><circle cx="437" cy="250" r="5" fill="#ffcd39"/>
+ <rect x="50" y="375" width="110" height="9" fill="url(#cinta)"/>
+ <path d="M470 379h120m-120-6v12m120-12v12" stroke="#b8ad8f" stroke-width="2"/>
+ <text x="55" y="66" fill="#ffcd39" font-family="monospace" font-weight="700" font-size="14" letter-spacing="2">TALLER ROMA / ELEVADOR</text>
+ <text x="548" y="65" fill="#faf3df" font-family="monospace" font-size="14">FIG.01</text>
+</svg>

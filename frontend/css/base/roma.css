@@ -1,0 +1,167 @@
+/* Taller Roma: identidad compartida. Los colores de estado siguen siendo semánticos. */
+:root {
+    --roma-amarillo:#ffcd39;
+    --roma-amarillo-claro:#ffe28a;
+    --roma-tinta:#171713;
+    --roma-grafito:#20201c;
+    --roma-chapa:#292922;
+    --roma-borde:#555247;
+    --roma-tenue:#c4bdac;
+    --roma-papel:#f6f3e9;
+    --roma-blanco:#fffaf0;
+    --roma-azul:#8fcafa;
+    --roma-sombra:0 14px 38px #0a0a0738;
+    --roma-radio:.7rem;
+    --roma-letra:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --roma-cinta:repeating-linear-gradient(125deg,var(--roma-amarillo) 0 10px,var(--roma-tinta) 10px 19px);
+}
+:where(.roma-publico,.roma-auth,.panel-body,.roma-portal) { accent-color:var(--roma-amarillo); }
+:where(.roma-publico,.roma-auth,.panel-body,.roma-portal) :focus-visible {
+    outline:3px solid var(--roma-amarillo); outline-offset:3px;
+}
+.roma-logo { display:block; inline-size:2.15rem; block-size:2.15rem; flex:none; }
+.roma-wordmark { font:bold .9rem/1 var(--roma-letra); letter-spacing:.085em; white-space:nowrap; }
+.roma-wordmark strong { color:var(--roma-amarillo); }
+@media (prefers-reduced-motion:reduce) {
+    :where(.roma-publico,.roma-auth,.panel-body,.roma-portal) *,
+    :where(.roma-publico,.roma-auth,.panel-body,.roma-portal) *::before,
+    :where(.roma-publico,.roma-auth,.panel-body,.roma-portal) *::after {
+        animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important;
+    }
+}
+
+/* Calle: portada, fichas de repuestos, selección, servicios y contacto. */
+.roma-publico {
+    --fondo:var(--roma-tinta); --panel:var(--roma-grafito); --borde:var(--roma-borde);
+    --texto:var(--roma-blanco); --suave:var(--roma-tenue); --acento:var(--roma-amarillo);
+    font-family:var(--roma-letra);
+}
+.roma-publico .cabecera { background:#141410; box-shadow:inset 0 3px var(--roma-amarillo); }
+.roma-publico .hero { background:radial-gradient(ellipse at 84% 18%,#433817 0,transparent 53%),var(--roma-tinta); }
+.roma-publico .hero h1 { letter-spacing:-.062em; line-height:1.03; }
+.roma-publico .hero-arte { border:0; background:none; min-width:0; aspect-ratio:auto; }
+.roma-publico .hero-arte img { display:block; width:100%;height:auto; }
+.roma-publico .principal { color:var(--roma-tinta); }
+.roma-publico .principal:hover { background:var(--roma-amarillo-claro); }
+.roma-publico .ficha,.roma-publico .servicios article { border-radius:var(--roma-radio); box-shadow:var(--roma-sombra); }
+.roma-publico .servicios article { border-inline-start:3px solid var(--roma-amarillo); }
+.roma-publico .bloque { background:#1b1b16; }
+.roma-publico .foto,.roma-publico .filtros { background-color:var(--roma-chapa); }
+.roma-publico .titulo { padding-bottom:.55rem; }
+.roma-publico .titulo::after { content:""; display:block; width:3rem; height:.25rem; background:var(--roma-amarillo); margin-top:.7rem; }
+.roma-publico footer { border-top:3px solid var(--roma-amarillo); background:#141410; }
+.roma-publico .pie .marca { margin-inline-end:auto; }
+
+/* Acceso, registro, recuperación y perfil. */
+.roma-auth { margin:0; background:var(--roma-tinta); font-family:var(--roma-letra); }
+.roma-auth .login-section {
+    min-height:100vh; min-height:100svh; padding:clamp(1rem,5vw,3rem);
+    background:radial-gradient(at 80% 8%,#3b3118,transparent 40%),repeating-linear-gradient(135deg,#77715c18 0 1px,transparent 1px 21px),var(--roma-tinta);
+}
+.roma-auth .login-container {
+    padding:clamp(1.2rem,4vw,2.2rem); color:var(--roma-blanco); background:var(--roma-grafito);
+    border:1px solid var(--roma-borde); border-top:4px solid var(--roma-amarillo);
+    border-radius:var(--roma-radio); box-shadow:var(--roma-sombra);
+}
+.roma-auth .roma-marca-auth { display:flex; gap:.6rem; justify-content:center; align-items:center; color:var(--roma-blanco); text-decoration:none; }
+.roma-auth .login-icono { width:2.7rem; height:2.7rem; border:1px solid var(--roma-borde); background:#39301c; color:var(--roma-amarillo); }
+.roma-auth .login-container h1 { text-align:center; font-size:clamp(1.6rem,6vw,2.3rem); line-height:1.1; margin:.2rem 0 .7rem; letter-spacing:-.045em; }
+.roma-auth .login-container :is(.login-descripcion,.cuenta-ayuda),.roma-auth .login-alternativa p { color:var(--roma-tenue); }
+.roma-auth .login-container .input-grupo input { color:var(--roma-blanco); background:var(--roma-tinta); border-color:var(--roma-borde); font-size:1rem; }
+.roma-auth .login-container .input-grupo input::placeholder { color:var(--roma-tenue); }
+.roma-auth .login-container .input-grupo input:focus { border-color:var(--roma-amarillo); box-shadow:0 0 0 3px #ffcd3932; }
+.roma-auth .login-container :is(.boton-inicio,.boton-alternativo,.cuenta-volver) { border-color:var(--roma-amarillo); border-radius:.48rem; }
+.roma-auth .login-container .boton-inicio { background:var(--roma-amarillo); color:var(--roma-tinta); }
+.roma-auth .login-container .boton-inicio:hover { background:var(--roma-amarillo-claro); box-shadow:none; }
+.roma-auth .login-container :is(.boton-alternativo,.cuenta-volver,.auth-enlace,button.ver-password) { color:var(--roma-amarillo-claro); }
+.roma-auth .login-container :is(.boton-alternativo,.cuenta-volver):hover { background:#ffcd3920; }
+.roma-auth .login-container .cuenta-volver { background:#ffcd3915; }
+.roma-auth .cuenta-seccion { border-color:var(--roma-borde); background:#24241e; }
+.roma-auth .login-container :is(.auth-enlace,button,.cuenta-volver):focus-visible { outline-color:var(--roma-amarillo); }
+
+/* Mostrador: todas las pantallas operativas y sus formularios. */
+.panel-body {
+    --panel-fondo:var(--roma-tinta); --panel-sidebar:#191913; --panel-superficie:var(--roma-grafito);
+    --panel-borde:var(--roma-borde); --panel-texto:var(--roma-blanco); --panel-muted:var(--roma-tenue);
+    --panel-acento:var(--roma-amarillo); --roma-naranja:var(--roma-amarillo); --panel-azul:var(--roma-azul);
+    --cliente-acento:var(--roma-amarillo); --orden-acento:var(--roma-amarillo); font-family:var(--roma-letra);
+}
+.panel-body .panel-sidebar { box-shadow:inset 0 3px var(--roma-amarillo); }
+.panel-body .panel-sidebar > .panel-brand { display:flex; align-items:center; gap:.7rem; margin-bottom:1.6rem; }
+.panel-body .panel-brand .roma-wordmark { color:var(--roma-blanco); font-size:.9rem; }
+.panel-body .panel-topbar { background:var(--roma-grafito); }
+.panel-body .panel-topbar-titulo { font-weight:650; letter-spacing:-.02em; }
+.panel-body .panel-menu a.activo { background:#393018; color:var(--roma-amarillo-claro); box-shadow:inset 3px 0 var(--roma-amarillo); }
+.panel-body .panel-enlace-cuenta { background:#32291b; border-color:#957838; }
+.panel-body .panel-enlace-cuenta:hover { background:#4a3d20; }
+.panel-body .panel-enlace-cuenta .panel-avatar { background:var(--roma-amarillo); color:var(--roma-tinta); }
+.panel-body .panel-contenido { padding:clamp(.9rem,3vw,2rem); }
+.panel-body :is(.panel-titulo,.presupuestos-encabezado) h1 { font-size:clamp(1.45rem,4vw,2.25rem); letter-spacing:-.045em; line-height:1.13; }
+.panel-body :is(.panel-titulo,.presupuestos-encabezado) h1::before {
+    content:""; display:block; width:2.35rem; height:.3rem; margin-bottom:.52rem; border-radius:1rem; background:var(--roma-cinta);
+}
+.panel-body :is(.panel-seccion,.presupuestos-panel,.cliente-tarjeta,.presupuesto-stat,.panel-stat) {
+    border-color:var(--roma-borde); border-radius:var(--roma-radio); box-shadow:var(--roma-sombra);
+}
+.panel-body :is(.presupuestos-panel,.presupuesto-stat,.cliente-tarjeta) { background:var(--roma-grafito); }
+.panel-body .presupuesto-stat:not(.amarillo,.violeta,.verde) strong { color:var(--roma-amarillo); }
+.panel-body :is(.panel-tabla,.productos-tabla,.presupuestos-tabla) th { background:var(--roma-chapa); color:var(--roma-blanco); }
+.panel-body :is(.op-fila,.cobros-lista li,.op-lineas) { border-color:var(--roma-borde); }
+.panel-body .op-form :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+    background:#141410; border-color:#686456; color:var(--roma-blanco);
+}
+.panel-body :is(.op-form,.op-acciones) .op-secundario { color:var(--roma-blanco); background:var(--roma-chapa); border:1px solid var(--roma-borde); padding:.48rem .68rem; text-decoration:none; border-radius:.44rem; }
+.panel-body :is(.op-form button:not(.op-secundario),.op-acciones button:not(.op-secundario)) { background:var(--roma-amarillo); color:var(--roma-tinta); border-color:var(--roma-amarillo); font-weight:700; }
+.panel-body :is(.cliente-btn.principal,.producto-btn.primario,.presupuesto-btn.primario,.presupuesto-btn.principal) {
+    background:var(--roma-amarillo); color:var(--roma-tinta); border-color:var(--roma-amarillo);
+}
+.panel-body :is(.cliente-btn.principal,.producto-btn.primario,.presupuesto-btn.primario,.presupuesto-btn.principal,.op-form button:not(.op-secundario)):hover:not(:disabled) { background:var(--roma-amarillo-claro); color:var(--roma-tinta); }
+.panel-body .operaciones a:not(.panel-boton,.op-secundario),.panel-body .panel-titulo a { color:var(--roma-amarillo-claro); }
+.panel-body :is(.resumen-atajo,.op-ver) { color:var(--roma-amarillo-claro); border-color:#947738; background:#342b16; }
+.panel-body .panel-footer { border-top:1px solid var(--roma-borde); background:#191913; color:var(--roma-tenue); }
+@media (max-width:800px) {
+    .panel-body .panel-topbar .roma-logo { inline-size:1.55rem; block-size:1.55rem; }
+    .panel-body .panel-topbar-marca .roma-wordmark { font-size:.71rem; }
+}
+@media (max-width:460px) {
+    .panel-body .vidriera-fila .op-form { width:100%; }
+}
+
+/* Recepción de clientes: hoja de servicio clara con cabecera oscura. */
+.roma-portal { color:var(--roma-tinta); background:var(--roma-papel); min-height:100vh; display:flex; flex-direction:column; font-family:var(--roma-letra); }
+.roma-portal .portal-cabecera { background:var(--roma-tinta); border-top:3px solid var(--roma-amarillo); color:var(--roma-blanco); }
+.roma-portal .portal-marca { display:flex; gap:.55rem; align-items:center; flex-wrap:wrap; }
+.roma-portal .portal-marca .roma-wordmark { color:var(--roma-blanco); font-size:.9rem; }
+.roma-portal .portal-marca small { color:var(--roma-tenue); font-size:.75rem; border-left:1px solid var(--roma-borde); padding-left:.55rem; }
+.roma-portal .portal-cuenta { background:var(--roma-chapa); border-color:var(--roma-borde); }
+.roma-portal .portal-contenido { flex:1; }
+.roma-portal .portal-contenido h1 { letter-spacing:-.05em; }
+.roma-portal .portal-contenido a:not(.portal-boton) { color:#644a11; }
+.roma-portal :is(.portal-tarjeta,.portal-renglon) { border-color:#d6cbb2; border-radius:var(--roma-radio); }
+.roma-portal .portal-tarjeta { border-top:3px solid var(--roma-amarillo); box-shadow:0 7px 22px #4a3a1312; }
+.roma-portal .portal-form :is(input,textarea,select) { border-color:#7e735d; }
+.roma-portal .portal-contenido .portal-boton { color:var(--roma-tinta); background:var(--roma-amarillo); border-color:#987520; font-weight:700; }
+.roma-portal .portal-contenido .portal-boton:hover { background:var(--roma-amarillo-claro); }
+.roma-portal .portal-cabecera .portal-boton { color:var(--roma-blanco); background:transparent; border-color:#928773; }
+.roma-portal .portal-contenido :focus-visible { outline-color:#8c6414; }
+.roma-portal .panel-footer { padding:1rem; color:var(--roma-tenue); background:var(--roma-tinta); text-align:center; }
+
+@media (max-width:700px) {
+    .panel-body .panel-topbar .panel-topbar-marca { display:inline-flex; align-items:center; gap:.36rem; }
+}
+@media (max-width:365px) {
+    .panel-body .panel-topbar-marca .roma-wordmark { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+.panel-body :is(.cliente-modal,.producto-modal,.presupuesto-modal) {
+    background:var(--roma-grafito); color:var(--roma-blanco); border:1px solid var(--roma-borde);
+    border-top:4px solid var(--roma-amarillo); border-radius:var(--roma-radio); box-shadow:var(--roma-sombra);
+}
+.panel-body :is(.cliente-modal-header,.producto-modal-encabezado,.presupuesto-modal-encabezado) {
+    background:var(--roma-chapa); border-bottom-color:var(--roma-borde);
+}
+.panel-body :is(.producto-form-grid,.cliente-form-grid,.presupuesto-revision-campos,.presupuesto-respuesta-campo) :is(input:not([type=checkbox],[type=radio]),textarea,select) {
+    background:var(--roma-tinta); border-color:#686456; color:var(--roma-blanco);
+}
+.panel-body :is(.producto-form-grid,.cliente-form-grid,.presupuesto-revision-campos,.presupuesto-respuesta-campo) :is(input,textarea,select):focus-visible {
+    border-color:var(--roma-amarillo); outline-color:var(--roma-amarillo);
+}

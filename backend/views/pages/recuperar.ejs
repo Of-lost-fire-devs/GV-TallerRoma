@@ -8,11 +8,12 @@
     <link rel="stylesheet" href="/css/base/global.css">
     <link rel="stylesheet" href="/css/pages/login.css">
     <link rel="stylesheet" href="/css/pages/cuenta.css">
+    <%- include('../partials/roma-estilos') %>
 </head>
-<body>
+<body class="roma-auth">
 <main class="login-section cuenta-fondo">
     <div class="login-container cuenta-contenedor cuenta-recuperar">
-        <span class="login-etiqueta">TALLER ROMA</span>
+        <a href="/" class="login-etiqueta roma-marca-auth" aria-label="Taller Roma, inicio"><%- include('../partials/roma-marca') %></a>
         <h1>Recuperar contraseña</h1>
         <%- include('../partials/cuenta-aviso') %>
         <% if (paso === 'codigo') { %>
