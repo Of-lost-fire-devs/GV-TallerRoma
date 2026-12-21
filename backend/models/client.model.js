@@ -53,7 +53,7 @@ exports.actualizar = async (id, datos) => {
             tipo = $2,
             nombre = $3,
             documento = $4,
-            contacto = $5,
+            contacto = CASE WHEN $10::boolean THEN $5 ELSE contacto END,
             telefono = $6,
             email = $7,
             direccion = $8,
@@ -63,7 +63,7 @@ exports.actualizar = async (id, datos) => {
     `, [
         id, datos.tipo, datos.nombre, datos.documento,
         datos.contacto, datos.telefono, datos.email,
-        datos.direccion, datos.observaciones
+        datos.direccion, datos.observaciones, datos.contacto !== undefined
     ]);
 
     return rows[0];

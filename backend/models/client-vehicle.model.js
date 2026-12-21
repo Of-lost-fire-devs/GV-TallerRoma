@@ -58,11 +58,11 @@ exports.actualizar = async (id, datos) => {
             numero_serie = $5,
             color = $6,
             kilometraje = $7,
-            horas_uso = $8,
+            horas_uso = CASE WHEN $10::boolean THEN $8 ELSE horas_uso END,
             observaciones = $9
         WHERE id = $1
         RETURNING *
-    `, [id, ...valores(datos)]);
+    `, [id, ...valores(datos), datos.horas_uso !== undefined]);
 
     return rows[0];
 };

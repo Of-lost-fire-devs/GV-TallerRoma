@@ -45,7 +45,7 @@ function validarCliente(datos) {
         tipo,
         nombre: V.texto(datos.nombre, 'Nombre', 150),
         documento: opcional(datos.documento, 'Documento', 50),
-        contacto: opcional(datos.contacto, 'Contacto', 100),
+        contacto: Object.hasOwn(datos, 'contacto') ? opcional(datos.contacto, 'Contacto', 100) : undefined,
         telefono: opcional(datos.telefono, 'Teléfono', 30),
         email: email?.toLowerCase() || null,
         direccion: opcional(datos.direccion, 'Dirección', 250),
@@ -76,9 +76,8 @@ async function validarVehiculo(datos) {
         kilometraje: enteroOpcional(
             datos.kilometraje, 'Kilometraje', 0, 2147483647
         ),
-        horas_uso: datos.horas_uso == null || datos.horas_uso === ''
-            ? null
-            : V.precio(datos.horas_uso),
+        horas_uso: !Object.hasOwn(datos, 'horas_uso') ? undefined
+            : datos.horas_uso == null || datos.horas_uso === '' ? null : V.precio(datos.horas_uso),
         observaciones: opcional(datos.observaciones, 'Observaciones', 2000)
     };
 }

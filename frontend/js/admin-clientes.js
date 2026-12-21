@@ -163,8 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 cliente.nombre,
                 cliente.documento,
                 cliente.telefono,
-                cliente.email,
-                cliente.contacto
+                cliente.email
             ].join(' '));
 
             return texto.includes(busqueda) &&
@@ -351,7 +350,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${campoDetalle('Número de serie', vehiculo.numero_serie)}
                     ${campoDetalle('Color', vehiculo.color)}
                     ${campoDetalle('Kilometraje', vehiculo.kilometraje)}
-                    ${campoDetalle('Horas de uso', vehiculo.horas_uso)}
                     ${campoDetalle('Observaciones', vehiculo.observaciones)}
 
                 </div>
@@ -391,7 +389,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 ${campoDetalle('Tipo', tipoCliente(cliente))}
                 ${campoDetalle('Documento', cliente.documento)}
-                ${campoDetalle('Contacto', cliente.contacto)}
                 ${campoDetalle('Teléfono', cliente.telefono)}
                 ${campoDetalle('Correo', cliente.email)}
                 ${campoDetalle('Dirección', cliente.direccion)}
