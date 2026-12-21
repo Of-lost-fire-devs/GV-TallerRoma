@@ -16,6 +16,15 @@ module.exports = async ({origin}) => {
             page.on('request',r=>{ if (!r.url().startsWith(origin+'/')) externas.push(r.url()); });
             await ruta(page,'/');
             await sinDesborde(page);
+            for (const nombre of ['Repuesto anterior','Repuesto siguiente']) {
+                const flecha = page.getByRole('button',{name:nombre});
+                assert.equal(await flecha.locator('svg[aria-hidden=true]').count(),1);
+                const estilo = await flecha.evaluate(el=>{
+                    const s = getComputedStyle(el);
+                    return [s.backgroundColor,s.borderRadius,el.getBoundingClientRect().width];
+                });
+                assert.deepEqual(estilo,['rgb(41, 68, 90)','50%',44]);
+            }
             await page.getByRole('button',{name:'Repuesto siguiente'}).click();
             await page.waitForFunction(()=>document.querySelector('.renglon').scrollLeft>0);
             await page.getByRole('button',{name:'Repuesto anterior'}).click();

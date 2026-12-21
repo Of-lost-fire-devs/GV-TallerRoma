@@ -93,9 +93,19 @@ async function main() {
  await db.query(fs.readFileSync('database/migrations/007_cuenta_recuperacion.sql','utf8'));
  await db.query("insert into usuarios(nombre,usuario,email,password_hash,rol) values('Admin ficticio','demo_admin','demo@example.invalid',$1,'admin')",[await bcrypt.hash('ficticio-no-usar-2026',10)]);
  await db.query('ALTER TABLE productos DROP COLUMN visibilidad');
+ const {rows:[anterior]}=await db.query(`WITH categoria AS (
+     INSERT INTO categorias(nombre) VALUES ('Inventario previo') RETURNING id
+ ), marca AS (
+     INSERT INTO marcas(nombre) VALUES ('Marca previa') RETURNING id
+ )
+ INSERT INTO productos(codigo,nombre,categoria_id,marca_id,precio,stock)
+ SELECT 'HIST-008','Repuesto previo',categoria.id,marca.id,123.45,7 FROM categoria,marca
+ RETURNING id,precio,stock`);
  await iniciar();
  const {rows:[columnaVidriera]} = await db.query("SELECT column_default FROM information_schema.columns WHERE table_name='productos' AND column_name='visibilidad'");
  assert.match(columnaVidriera.column_default,/interna/);
+ const {rows:[migrado]}=await db.query('SELECT id,precio,stock,visibilidad FROM productos WHERE id=$1',[anterior.id]);
+ assert.deepEqual(migrado,{...anterior,visibilidad:'interna'});
  console.log('OK: arranque aplica la migración de vidriera sobre un esquema anterior');
  let r;
  async function login(identificador,password,destino) {

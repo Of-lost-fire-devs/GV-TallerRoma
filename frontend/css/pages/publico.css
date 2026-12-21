@@ -54,6 +54,13 @@ nav a[aria-current]{color:var(--texto);text-decoration:none}
 .controles .pausa-carrusel{padding-inline:.7rem}
 .controles:not([hidden]){display:flex;justify-content:flex-end;gap:.55rem;margin-bottom:.45rem}
 .controles button{border:1px solid var(--borde);border-radius:.3rem;min-width:2.75rem;min-height:2.75rem;background:var(--panel);color:var(--texto);cursor:pointer}
+.roma-publico .carrusel .controles button.flecha-carrusel{
+    --accion-fondo:#29445a;--accion-borde:#6d98b9;--accion-tinta:#f2f8ff;
+    --accion-relieve:#385c75;--accion-brillo:#a2c8e2;
+    width:2.75rem;height:2.75rem;padding:0;border-radius:50%;
+    box-shadow:inset 0 1px #ffffff26,0 2px 0 #0a1720;
+}
+.roma-publico .controles .flecha-carrusel:not([aria-disabled="true"]):active{box-shadow:inset 0 1px 4px #0a1720}
 .controles button[aria-disabled="true"]{opacity:.4;cursor:default}
 .grilla{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
 .ficha,.servicios article,.vacio,.filtros{border:1px solid var(--borde);border-radius:.55rem;background:var(--panel)}
