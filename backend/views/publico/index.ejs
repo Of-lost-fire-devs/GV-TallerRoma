@@ -40,7 +40,7 @@
         <div class="encabezado"><h2 id="destacados">Repuestos destacados</h2><a class="boton contorno" href="/catalogo">Ver catálogo completo</a></div>
         <% if (productos.length) { %>
             <div class="carrusel" data-carrusel>
-                <% if (productos.length > 1) { %><div class="controles" hidden><button type="button" aria-controls="destacados-lista" aria-label="Repuesto anterior">←</button><button type="button" aria-controls="destacados-lista" aria-label="Repuesto siguiente">→</button></div><% } %>
+                <% if (productos.length > 1) { %><div class="controles" hidden><button type="button" aria-controls="destacados-lista" aria-label="Repuesto anterior">←</button><button type="button" aria-controls="destacados-lista" aria-label="Repuesto siguiente">→</button><button type="button" class="pausa-carrusel" aria-controls="destacados-lista" hidden>Pausar</button></div><% } %>
                 <ul class="renglon" id="destacados-lista" aria-labelledby="destacados" tabindex="0">
                     <% for (const p of productos) { %><%- include('producto', {p, seleccionar:false}) %><% } %>
                 </ul>

@@ -20,6 +20,44 @@ module.exports = async ({origin}) => {
             await page.waitForFunction(()=>document.querySelector('.renglon').scrollLeft>0);
             await page.getByRole('button',{name:'Repuesto anterior'}).click();
             await page.waitForFunction(()=>document.querySelector('.renglon').scrollLeft<=2);
+            assert.equal(await page.locator('.pausa-carrusel').isVisible(),false);
+            const auto = await browser.newContext({baseURL:origin,viewport:{width,height:820},hasTouch:width===390});
+            const portada = await auto.newPage();
+            await ruta(portada,'/');
+            const lista = portada.locator('.renglon');
+            const posicion = () => lista.evaluate(el => el.scrollLeft);
+            await lista.scrollIntoViewIfNeeded();
+            await portada.waitForFunction(() => document.querySelector('.renglon').scrollLeft >= 18);
+            const caja = await lista.boundingBox();
+            const x = Math.floor(caja.x + 25);
+            const y = Math.floor(Math.max(0,caja.y) + 30);
+            if (width === 390) {
+                const touch = await auto.newCDPSession(portada);
+                await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+                const fija = await posicion();
+                await portada.waitForTimeout(400);
+                assert.equal(await posicion(),fija,'El carrusel se detiene con el dedo apoyado');
+                await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+                await portada.waitForFunction(fija=>document.querySelector('.renglon').scrollLeft>=fija+10,fija);
+            } else {
+                await portada.mouse.move(x,y);
+                await portada.mouse.down();
+                const fija = await posicion();
+                await portada.waitForTimeout(400);
+                assert.equal(await posicion(),fija,'El carrusel se detiene al mantener el clic');
+                await portada.mouse.move(0,0);
+                await portada.mouse.up();
+                await portada.waitForFunction(fija=>document.querySelector('.renglon').scrollLeft>=fija+10,fija);
+            }
+            await portada.getByRole('button',{name:'Pausar',exact:true}).click();
+            const fija = await posicion();
+            await portada.waitForTimeout(250);
+            assert.equal(await posicion(),fija);
+            await portada.getByRole('button',{name:'Reanudar',exact:true}).click();
+            await portada.waitForFunction(fija=>document.querySelector('.renglon').scrollLeft>=fija+6,fija);
+            await lista.evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth-3;});
+            await portada.waitForFunction(()=>document.querySelector('.renglon').scrollLeft<25);
+            await auto.close();
             await page.getByRole('link',{name:'Ver catálogo completo'}).click();
             await sinDesborde(page);
             await page.getByRole('textbox',{name:'Vehículo'}).fill('modelo uno');

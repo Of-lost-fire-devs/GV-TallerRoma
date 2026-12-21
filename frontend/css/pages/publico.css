@@ -46,6 +46,12 @@ nav a[aria-current]{color:var(--texto);text-decoration:none}
 .renglon,.grilla{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
 .renglon{grid-auto-flow:column;grid-auto-columns:calc((100% - 2rem)/3);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:.25rem;padding:.25rem .25rem .75rem}
 .renglon>*{scroll-snap-align:start}
+.renglon[data-autodesplazable]{scroll-snap-type:none}
+@media(min-width:701px){
+    .renglon:has(> :nth-child(2):last-child){grid-auto-columns:63%}
+    .renglon:has(> :nth-child(3):last-child){grid-auto-columns:44%}
+}
+.controles .pausa-carrusel{padding-inline:.7rem}
 .controles:not([hidden]){display:flex;justify-content:flex-end;gap:.55rem;margin-bottom:.45rem}
 .controles button{border:1px solid var(--borde);border-radius:.3rem;min-width:2.75rem;min-height:2.75rem;background:var(--panel);color:var(--texto);cursor:pointer}
 .controles button[aria-disabled="true"]{opacity:.4;cursor:default}
