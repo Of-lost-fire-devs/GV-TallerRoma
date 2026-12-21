@@ -8,7 +8,7 @@ https://roma.taller.home.arpa {
 # En este origen solo se atienden rutas del portal y sus recursos estáticos;
 # las rutas del panel del taller no quedan publicadas por este bloque.
 # portal.example.com {
-#     @portal path / /login /registro /logout /cliente /cliente/* /mi-cuenta /mi-cuenta/* /recuperar-clave /recuperar-clave/* /css/* /js/* /imgs/productos/*
+#     @portal path / /catalogo /servicios /contacto /presupuesto /login /registro /logout /cliente /cliente/* /mi-cuenta /mi-cuenta/* /recuperar-clave /recuperar-clave/* /css/* /js/* /imgs/productos/*
 #     handle @portal {
 #         reverse_proxy 127.0.0.1:3002
 #     }

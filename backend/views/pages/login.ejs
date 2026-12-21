@@ -40,7 +40,11 @@
                     Sistema integral de gestión de Taller Roma.
                 </p>
 
+                <% if (typeof seleccion !== 'undefined' && seleccion.length) { %>
+                    <p class="login-descripcion">Iniciá sesión para continuar con tu consulta: <strong><%= seleccion.map(p => p.codigo).join(', ') %></strong>.</p>
+                <% } %>
                 <form action="/login" method="POST">
+                    <% if (typeof seleccion !== 'undefined' && seleccion.length) { %><% for (const p of seleccion) { %><input type="hidden" name="repuesto" value="<%= p.codigo %>"><% } %><% } %>
                     <input type="hidden" name="_csrf" value="<%= csrf %>">
 
                     <div class="input-contenedor">
@@ -78,6 +82,7 @@
                 <div class="login-alternativa">
                     <p>Para clientes y personal con una cuenta habilitada por el taller.</p>
                     <%- include('../partials/contacto-whatsapp') %>
+                    <a class="auth-enlace" href="/">Volver al inicio</a>
                 </div>
             </section>
 

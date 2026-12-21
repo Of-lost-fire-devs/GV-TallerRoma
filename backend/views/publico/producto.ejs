@@ -1,0 +1,19 @@
+<li class="ficha">
+    <div class="foto">
+        <span class="foto-texto" aria-hidden="true">TR<span></span></span>
+        <% if (p.imagen) { %><img src="<%= p.imagen %>" alt="" width="400" height="240" loading="lazy"><% } %>
+    </div>
+    <div class="ficha-cuerpo">
+        <p class="ceja"><%= p.categoria %> · <%= p.marca %></p>
+        <h3><%= p.nombre %></h3>
+        <p class="codigo">Código: <%= p.codigo %></p>
+        <% if (p.descripcion) { %><p class="descripcion"><%= p.descripcion %></p><% } %>
+        <% if (p.vehiculos.length) { %>
+            <details><summary>Vehículos de referencia</summary><ul>
+                <% for (const v of p.vehiculos) { %><li><%= v.marca %> <%= v.modelo %> (<%= v.desde %>–<%= v.hasta %>)</li><% } %>
+            </ul><p>Compatibilidad a confirmar con el taller.</p></details>
+        <% } %>
+        <% if (seleccionar) { %><label class="elegir"><input type="checkbox" name="repuesto" value="<%= p.codigo %>"> Seleccionar <span class="sr"><%= p.nombre %></span></label><% } %>
+        <a class="boton contorno" href="/login?repuesto=<%= encodeURIComponent(p.codigo) %>">Consultar repuesto <span aria-hidden="true">↗</span></a>
+    </div>
+</li>

@@ -110,3 +110,25 @@ En la demo Android reparada, si también querés probar entrega de correos, las 
 **Crear cuenta de cliente** abre `/registro` y registra una solicitud, sin acceso automático al historial. El administrador revisa las solicitudes en **Configuración → Portal de clientes**. Debe confirmar con el titular el usuario exacto por un canal que ya conozca el taller, no asumir identidad por el correo indicado en el formulario. Puede elegir una ficha activa sin cuenta o crear una nueva sin historial. Después de aprobar, el cliente vuelve al login y entra con la contraseña que eligió. Las cuentas administrativas y técnicas siguen siendo de alta interna.
 
 Este alta y la aprobación no envían correo y funcionan también por la red local. Para recuperación de contraseña sigue siendo necesario configurar SMTP y verificar la dirección desde **Mi cuenta**.
+
+### Portada y catálogo público (rama de prueba)
+
+La portada abre en `/`; `/login` y las rutas de administración, técnicos y clientes conservan su acceso habitual.
+`/catalogo`, `/servicios`, `/contacto` y `/presupuesto` son públicos. Sin introducir una variable adicional, la portada funciona y
+el catálogo no publica existencias del inventario. Para publicar repuestos seleccionados, configurá
+`ROMA_PUBLIC_PRODUCT_CODES` como una lista de códigos exactos separados por coma en el Web Service y redesplegá.
+Ejemplo ilustrativo: `ROMA_PUBLIC_PRODUCT_CODES=FILTRO-001,CORREA-002`. Solo se muestran productos activos incluidos
+en esa lista (máximo 150), con nombre, código, descripción, categoría, marca, foto y compatibilidades orientativas.
+Antes de habilitar cada código, revisá que la descripción y la foto sean aptas para visitantes.
+No se publica ni el precio ni la cantidad en stock ni se añaden pagos en línea.
+Si desactivás un producto en el panel, sale de la vidriera sin cambiar la variable.
+
+`WHATSAPP_NUMBER` es opcional y solo debe contener el número de atención verificado, en formato internacional
+sin espacios ni signo `+`. Si no se configura, la página ofrece el portal, sin mostrar un enlace de WhatsApp vacío.
+Para solicitar presupuesto, el cliente puede revisar una selección de hasta 10 repuestos, iniciar sesión y
+confirmarla en el formulario habitual;
+las cuentas nuevas siguen requiriendo aprobación. No se envía nada hasta que la persona confirma el formulario.
+
+No se requiere migración ni dependencia nueva para la portada. Para probar en Render sin afectar tu demo,
+usá un servicio aparte vinculado a la rama de prueba y una base descartable. El sistema de archivos del plan Free
+no conserva imágenes subidas cuando reinicia; los productos sin una foto disponible muestran el marcador del taller.

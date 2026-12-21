@@ -40,6 +40,7 @@ app.get('/prueba-servidor', async (_req, res) => {
         res.status(503).json({ ok: false, sistema: 'Taller Roma' });
     }
 });
+app.use(require('../routes/publico.routes'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -61,8 +62,6 @@ app.use(session({
 }));
 
 app.use(cargarUsuario);
-
-app.get('/', (req, res) => res.redirect('/login'));
 
 app.use('/admin', adminRoutes);
 app.use('/tecnico/presupuestos', require('../routes/budget-technician.routes'));

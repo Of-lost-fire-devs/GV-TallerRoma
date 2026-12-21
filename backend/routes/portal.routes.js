@@ -3,6 +3,7 @@ const { rateLimit } = require('express-rate-limit');
 const { requerirSesion, requerirCliente, validarCSRF } = require('../middlewares/auth.middleware');
 const Cuenta = require('../models/portal-account.model');
 const Portal = require('../models/portal.model');
+const Catalogo = require('../models/catalogo-publico.model');
 const Presupuestos = require('../services/budget.service');
 const V = require('../utils/validation');
 
@@ -46,7 +47,12 @@ async function vistaSolicitud(req,res,estado=200,datos={},error=null) {
     const [productos,ordenes] = await Promise.all([Portal.catalogo(),Portal.ordenesParaPresupuesto(req.usuario)]);
     return render(req,res.status(estado),'solicitud',{productos,ordenes,...datos},error);
 }
-router.get('/presupuestos/nuevo',(req,res)=>vistaSolicitud(req,res,200,{ordenId:req.query.orden}));
+router.get('/presupuestos/nuevo',async (req,res)=>{
+    const seleccion = await Catalogo.seleccion(req.query.repuesto);
+    return vistaSolicitud(req,res,200,{
+        ordenId:req.query.orden, ...(seleccion.length ? {codigos:seleccion.map(p=>p.codigo),cantidades:seleccion.map(()=>1)} : {})
+    });
+});
 router.get('/presupuestos/:id',async (req,res)=>render(req,res,'presupuesto',await Portal.presupuesto(req.params.id,req.usuario)));
 router.get('/clave',(req,res)=>render(req,res,'clave'));
 router.post('/clave',validarCSRF,limite(10),async(req,res,next)=>{

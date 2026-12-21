@@ -35,7 +35,8 @@ async function iniciar() {
         env: { ...process.env, DB_HOST: host, DB_PORT: String(port), DB_USER: user,
             DB_NAME: database, DB_PASSWORD: password, DB_SSL:'false', DB_SSL_CA_FILE:'', PORT: String(puertoApp), HOST: host,
             SESSION_SECRET: secret, NODE_ENV: 'production', TRUST_PROXY: 'loopback',
-            STORAGE_DIR: almacenamiento, WHATSAPP_NUMBER: '5491100000000' },
+            STORAGE_DIR: almacenamiento, WHATSAPP_NUMBER: '5491100000000',
+            ROMA_PUBLIC_PRODUCT_CODES: 'VID-1,VID-2,VID-3,VID-4,VID-INACTIVO' },
         stdio: 'inherit'
     });
     for (let i = 0; i < 40; i++) {
@@ -328,7 +329,9 @@ async function main() {
  cookie=adminCookie;
  console.log('OK: técnico solo opera sus asignaciones, recibe avisos y pierde acceso al desactivarlo');
  await require('./portal.cjs')({ origin, db, cliente:c, vehiculo:v, orden:asignada, presupuesto, producto:prod, fotoPrivada });
+ await require('./publico.cjs')({origin,db});
  if (process.env.ROMA_TEST_BROWSER === '1') {
+     await require('./publico-navegador.cjs')({origin});
      const ordenCancelada = await api('/ordenes','POST',base,201);
      await api('/ordenes/'+ordenCancelada.id+'/repuestos','POST',{producto_id:prod.id,cantidad:1},201);
      await api('/ordenes/'+ordenCancelada.id+'/estado','PATCH',{estado:'cancelado',observaciones:'Cancelación para prueba en navegador'});
