@@ -12,7 +12,7 @@ exports.crear = async ({ nombre, usuario, email, telefono, passwordHash }) => {
 
 exports.buscarCredenciales = async identificador => {
     const { rows } = await db.query(`
-        SELECT id, password_hash, version_credenciales
+        SELECT id, password_hash, version_credenciales, rol, cliente_id
         FROM usuarios
         WHERE activo = TRUE
         AND (LOWER(usuario) = LOWER($1) OR LOWER(email) = LOWER($1))

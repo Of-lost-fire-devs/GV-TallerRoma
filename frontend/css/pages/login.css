@@ -284,3 +284,9 @@
         font-size: 16px;
     }
 }
+
+.login-container .login-crear-cuenta {
+    margin-top: .75rem;
+    text-align: center;
+    text-decoration: none;
+}

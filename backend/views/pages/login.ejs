@@ -27,6 +27,8 @@
                 <p class="login-exito" role="status">Correo verificado. Iniciá sesión de nuevo.</p>
             <% } else if (typeof correoGuardado !== 'undefined' && correoGuardado) { %>
                 <p class="login-exito" role="status">Correo actualizado, todavía sin verificar. Iniciá sesión de nuevo.</p>
+            <% } else if (typeof registroSolicitado !== 'undefined' && registroSolicitado) { %>
+                <p class="login-exito" role="status">Si los datos estaban disponibles, recibimos tu solicitud. Pedile al taller que habilite el acceso con el usuario que elegiste.</p>
             <% } %>
 
             <section data-panel="login">
@@ -70,6 +72,8 @@
                 </form>
 
                 <a href="/recuperar-clave" class="auth-enlace login-recuperar">¿Olvidaste tu contraseña?</a>
+
+                <a href="/registro" class="boton-alternativo login-crear-cuenta">Crear cuenta de cliente</a>
 
                 <div class="login-alternativa">
                     <p>Para clientes y personal con una cuenta habilitada por el taller.</p>

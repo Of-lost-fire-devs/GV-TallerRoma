@@ -1,5 +1,6 @@
 const Auth = require('../services/auth.service');
 const User = require('../models/user.model');
+const cuentas = require('../models/portal-account.model');
 
 const destinos = { admin:'/admin', tecnico:'/tecnico', cliente:'/cliente' };
 const iniciarSesion = (req, id, version) => new Promise((resolve, reject) => {
@@ -21,13 +22,15 @@ exports.mostrar = (req, res) => {
         error: null,
         correoActualizado: req.query.correo === 'actualizado',
         correoGuardado: req.query.correo === 'guardado',
-        claveActualizada: req.query.clave === 'actualizada'
+        claveActualizada: req.query.clave === 'actualizada',
+        registroSolicitado: req.query.registro === 'solicitado'
     });
 };
 
 exports.login = async (req, res) => {
     try {
-        const { id, version } = await Auth.autenticar(req.body);
+        const { id, version, pendiente } = await Auth.autenticar(req.body);
+        if (pendiente) throw Object.assign(new Error('Tu cuenta aún necesita que el taller confirme su vinculación. Contactá al taller.'),{status:403});
         const usuario = await User.buscarPorId(id);
 
         if (!usuario || !destinos[usuario.rol] || usuario.version_credenciales !== version)
@@ -58,4 +61,19 @@ exports.logout = (req, res, next) => {
         res.clearCookie('tallerroma.sid');
         res.redirect('/login');
     });
+};
+function registro(req,res,error=null) {
+    if (req.usuario && destinos[req.usuario.rol]) return res.redirect(destinos[req.usuario.rol]);
+    return res.render('pages/registro',{error});
+}
+exports.registro = (req,res) => registro(req,res);
+exports.solicitar = async (req,res,next) => {
+    if (req.usuario) return res.redirect(destinos[req.usuario.rol] || '/login');
+    try {
+        await cuentas.solicitar(req.body);
+        return res.redirect(303,'/login?registro=solicitado');
+    } catch (error) {
+        if (!error.status || error.status>=500) return next(error);
+        return registro(req,res.status(error.status),error.message);
+    }
 };

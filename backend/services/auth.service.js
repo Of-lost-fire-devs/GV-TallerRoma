@@ -21,5 +21,5 @@ exports.autenticar = async datos => {
     if (!cuenta || !await bcrypt.compare(password, cuenta.password_hash))
         throw error(mensaje);
 
-    return { id:cuenta.id, version:cuenta.version_credenciales };
+    return { id:cuenta.id, version:cuenta.version_credenciales, pendiente:cuenta.rol==='cliente' && !cuenta.cliente_id };
 };

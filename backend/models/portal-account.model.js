@@ -8,24 +8,77 @@ function nuevaClave(clave) {
     return bcrypt.hash(clave, 12);
 }
 
+function identificar(datos) {
+    const usuario = V.texto(datos.usuario, 'Usuario', 50).toLowerCase();
+    const email = V.texto(datos.email, 'Correo', 254).toLowerCase();
+    if (!/^[a-z0-9_.-]{3,50}$/.test(usuario)) V.error('Usá entre 3 y 50 letras sin acentos, números, punto, guion o guion bajo.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) V.error('Ingresá un correo válido.');
+    return { usuario, email };
+}
+
+exports.solicitar = async datos => {
+    const {usuario,email}=identificar(datos);
+    const nombre=V.texto(datos.nombre,'Nombre',100);
+    if (datos.password!==datos.repetir) V.error('Las contraseñas no coinciden.');
+    await db.query(`INSERT INTO usuarios (nombre,usuario,email,password_hash,rol)
+        SELECT $1::varchar,$2::varchar,$3::varchar,$4,'cliente' WHERE NOT EXISTS (
+            SELECT 1 FROM usuarios u WHERE lower(u.usuario) IN ($2,$3) OR lower(u.email) IN ($2,$3)
+        ) ON CONFLICT DO NOTHING`,[nombre,usuario,email,await nuevaClave(datos.password)]);
+};
+
+exports.aprobar = async (id,datos) => {
+    id=V.id(id,'Cuenta');
+    if (datos.confirmar!=='true') V.error('Confirmá que verificaste la identidad y el usuario exacto.');
+    const existente=datos.cliente_id==='nuevo' ? null : V.id(datos.cliente_id,'Ficha');
+    const c=await db.connect();
+    try {
+        await c.query('BEGIN');
+        const {rows:[cuenta]}=await c.query(`SELECT nombre,email FROM usuarios
+            WHERE id=$1 AND rol='cliente' AND activo AND cliente_id IS NULL FOR UPDATE`,[id]);
+        if (!cuenta) V.error('La solicitud ya no está pendiente.',409);
+        let ficha;
+        if (existente) {
+            ({rows:[ficha]}=await c.query(`SELECT c.id FROM clientes c
+                WHERE c.id=$1 AND c.activo AND NOT EXISTS (SELECT 1 FROM usuarios WHERE cliente_id=c.id)
+                FOR UPDATE OF c`,[existente]));
+            if (!ficha) V.error('La ficha está inactiva o ya tiene acceso.',409);
+        } else {
+            ({rows:[ficha]}=await c.query(`INSERT INTO clientes(nombre,email) VALUES($1,$2)
+                RETURNING id`,[cuenta.nombre,cuenta.email]));
+        }
+        await c.query(`UPDATE usuarios SET cliente_id=$2,version_credenciales=version_credenciales+1
+            WHERE id=$1`,[id,ficha.id]);
+        await c.query('COMMIT');
+    } catch(error) {
+        await c.query('ROLLBACK');
+        throw error;
+    } finally { c.release(); }
+};
+
+exports.descartar = async (id,datos) => {
+    if (datos.confirmar!=='true') V.error('Confirmá que querés descartar la solicitud.');
+    const {rowCount}=await db.query(`DELETE FROM usuarios
+        WHERE id=$1 AND rol='cliente' AND activo AND cliente_id IS NULL`,[V.id(id,'Cuenta')]);
+    if (!rowCount) V.error('La solicitud ya no está pendiente.',409);
+};
+
 exports.listar = async () => {
-    const [sinCuenta, cuentas] = await Promise.all([
+    const [sinCuenta, cuentas, solicitudes] = await Promise.all([
         db.query(`SELECT c.id,c.nombre,c.documento,c.email FROM clientes c
             WHERE c.activo AND NOT EXISTS (SELECT 1 FROM usuarios u WHERE u.cliente_id=c.id)
             ORDER BY c.nombre,c.id`),
         db.query(`SELECT u.id,u.usuario,u.email,u.activo,u.clave_temporal,c.nombre,c.documento,c.activo AS cliente_activo
             FROM usuarios u JOIN clientes c ON c.id=u.cliente_id WHERE u.rol='cliente'
-            ORDER BY c.nombre,c.id`)
+            ORDER BY c.nombre,c.id`),
+        db.query(`SELECT id,nombre,usuario,email FROM usuarios WHERE rol='cliente' AND activo AND cliente_id IS NULL
+            ORDER BY creado_en,id`)
     ]);
-    return { disponibles: sinCuenta.rows, cuentas: cuentas.rows };
+    return { disponibles: sinCuenta.rows, cuentas: cuentas.rows, solicitudes: solicitudes.rows };
 };
 
 exports.crear = async datos => {
     const id = V.id(datos.cliente_id, 'Cliente');
-    const usuario = V.texto(datos.usuario, 'Usuario', 50).toLowerCase();
-    const email = V.texto(datos.email, 'Correo', 254).toLowerCase();
-    if (!/^[a-z0-9_.-]{3,50}$/.test(usuario)) V.error('Usá entre 3 y 50 letras sin acentos, números, punto, guion o guion bajo.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) V.error('Ingresá un correo válido.');
+    const {usuario,email}=identificar(datos);
     const hash = await nuevaClave(datos.password);
     const { rowCount } = await db.query(`
         INSERT INTO usuarios (nombre,usuario,email,password_hash,rol,cliente_id,clave_temporal)

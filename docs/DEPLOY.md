@@ -104,3 +104,9 @@ Solo para la demo reparada que usa PostgreSQL nativo de Termux. No es una instal
 La operación local y el cambio de contraseña con la contraseña actual no necesitan SMTP. Si SMTP no está configurado, **Mi cuenta** permite guardar un correo nuevo con la contraseña actual: queda sin verificar y puede usarse para iniciar sesión, pero no para recuperar la contraseña hasta confirmarlo. La demo de Termux deja el envío deshabilitado hasta configurar un remitente válido.
 
 En la demo Android reparada, si también querés probar entrega de correos, las variables `ROMA_SMTP_*` van en el `.env` privado del proyecto dentro del contenedor Debian, en `/home/romalocal/taller-roma/.env`. No uses el `demo.env` que genera el lanzador, porque se vuelve a escribir en cada arranque. El actualizador conserva el `.env` del proyecto.
+
+### Registro de clientes desde el portal
+
+**Crear cuenta de cliente** abre `/registro` y registra una solicitud, sin acceso automático al historial. El administrador revisa las solicitudes en **Configuración → Portal de clientes**. Debe confirmar con el titular el usuario exacto por un canal que ya conozca el taller, no asumir identidad por el correo indicado en el formulario. Puede elegir una ficha activa sin cuenta o crear una nueva sin historial. Después de aprobar, el cliente vuelve al login y entra con la contraseña que eligió. Las cuentas administrativas y técnicas siguen siendo de alta interna.
+
+Este alta y la aprobación no envían correo y funcionan también por la red local. Para recuperación de contraseña sigue siendo necesario configurar SMTP y verificar la dirección desde **Mi cuenta**.

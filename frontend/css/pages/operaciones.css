@@ -35,3 +35,10 @@ a.panel-campana { text-decoration:none; color:inherit; }
 .cobros-form .cobros-totales { grid-column: 1 / -1; }
 .cobros-form [hidden] { display: none !important; }
 .cobros-paginacion { display: flex; align-items: center; gap: .55rem; margin: .65rem 0; }
+
+#solicitudes .portal-confirmar {
+    display: flex; align-items: center; gap: .55rem; min-height: 2.75rem;
+}
+#solicitudes .portal-confirmar input {
+    flex: 0 0 auto; width: 1.15rem; height: 1.15rem; min-height: 0; padding: 0; accent-color: #f59e0b;
+}

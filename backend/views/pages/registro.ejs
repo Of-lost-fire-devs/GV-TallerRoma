@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crear cuenta de cliente | Taller Roma</title>
+    <link rel="stylesheet" href="/css/base/variables.css">
+    <link rel="stylesheet" href="/css/base/global.css">
+    <link rel="stylesheet" href="/css/pages/login.css">
+</head>
+<body>
+<main class="login-section">
+    <section class="login-container" aria-labelledby="tituloRegistro">
+        <span class="login-etiqueta">TALLER ROMA</span>
+        <h2 id="tituloRegistro">Crear cuenta de cliente</h2>
+        <p class="login-descripcion">Elegí tu usuario y contraseña. El taller debe habilitar el acceso a tu ficha antes de que puedas ingresar.</p>
+        <% if (error) { %><p class="login-error" role="alert"><%= error %></p><% } %>
+        <form method="post" action="/registro">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <div class="input-contenedor">
+                <label for="registro-nombre">Nombre o razón social</label>
+                <div class="input-grupo"><input id="registro-nombre" name="nombre" autocomplete="name" maxlength="100" required></div>
+            </div>
+            <div class="input-contenedor">
+                <label for="registro-usuario">Usuario</label>
+                <div class="input-grupo"><input id="registro-usuario" name="usuario" autocomplete="username" autocapitalize="none"
+                    minlength="3" maxlength="50" spellcheck="false" aria-describedby="registro-formato" required></div>
+                <p class="login-descripcion" id="registro-formato">De 3 a 50 caracteres: letras sin acentos, números, punto, guion o guion bajo.</p>
+            </div>
+            <div class="input-contenedor">
+                <label for="registro-email">Correo electrónico</label>
+                <div class="input-grupo"><input id="registro-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+            </div>
+            <div class="input-contenedor">
+                <label for="registro-password">Contraseña (mínimo 12 caracteres)</label>
+                <div class="input-grupo"><input id="registro-password" name="password" type="password" autocomplete="new-password" minlength="12" required></div>
+            </div>
+            <div class="input-contenedor">
+                <label for="registro-repetir">Repetir contraseña</label>
+                <div class="input-grupo"><input id="registro-repetir" name="repetir" type="password" autocomplete="new-password" minlength="12" required></div>
+            </div>
+            <button type="submit" class="boton-inicio">Solicitar cuenta</button>
+        </form>
+        <a href="/login" class="boton-alternativo login-crear-cuenta">← Volver al login</a>
+    </section>
+</main>
+</body>
+</html>

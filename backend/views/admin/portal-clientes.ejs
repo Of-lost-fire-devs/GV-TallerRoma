@@ -16,6 +16,34 @@
         <p><a href="/admin/configuracion">← Configuración</a> · <a href="/admin/presupuestos">Presupuestos</a></p>
         <% if (error) { %><p class="op-aviso error" role="alert"><%= error %></p>
            <% } else if (guardado) { %><p class="op-aviso" role="status">Cambios guardados.</p><% } %>
+        <section class="panel-seccion" id="solicitudes">
+            <h2>Solicitudes de cuenta</h2>
+            <p>Antes de dar acceso, confirmá el usuario exacto con el titular por un canal que el taller ya conozca. El correo declarado no verifica la identidad.</p>
+            <% if (!solicitudes.length) { %><p>No hay solicitudes pendientes.</p><% } %>
+            <% for (const c of solicitudes) { %>
+                <details class="op-fila">
+                    <summary><strong><%= c.nombre %> · <%= c.usuario %></strong></summary>
+                    <p><%= c.email %> · Correo no verificado</p>
+                    <form action="/admin/portal-clientes/solicitudes/<%= c.id %>/aprobar" method="post" class="op-form">
+                        <input name="_csrf" type="hidden" value="<%= csrf %>">
+                        <label>Ficha de cliente <select name="cliente_id" required>
+                            <option value="">Elegí una opción</option>
+                            <% for (const f of disponibles) { %>
+                                <option value="<%= f.id %>"><%= [f.nombre,f.documento,'#'+f.id].filter(Boolean).join(' · ') %></option>
+                            <% } %>
+                            <option value="nuevo">Crear una ficha nueva (sin historial)</option>
+                        </select></label>
+                        <label class="portal-confirmar"><input type="checkbox" name="confirmar" value="true" required> Confirmé la identidad y el usuario exacto.</label>
+                        <button type="submit">Aprobar y habilitar acceso</button>
+                    </form>
+                    <form action="/admin/portal-clientes/solicitudes/<%= c.id %>/descartar" method="post" class="op-acciones">
+                        <input name="_csrf" type="hidden" value="<%= csrf %>">
+                        <label class="portal-confirmar"><input type="checkbox" name="confirmar" value="true" required> Confirmo descartar esta solicitud.</label>
+                        <button type="submit" class="op-secundario">Descartar solicitud</button>
+                    </form>
+                </details>
+            <% } %>
+        </section>
         <section class="panel-seccion">
             <h2>Habilitar acceso</h2>
             <p>Revisá que la ficha y el correo correspondan al cliente correcto. Entregá la contraseña temporal al titular en privado; el portal no envía mensajes. No uses una contraseña que ya utilices.</p>

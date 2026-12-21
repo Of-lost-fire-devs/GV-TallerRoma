@@ -32,6 +32,8 @@ function guardar(path,accion,redirigir=()=>destino+'?guardado=1') {
 }
 router.get(ruta,(req,res)=>vista(req,res));
 guardar(ruta,req=>Cuenta.crear(req.body));
+guardar(ruta+'/solicitudes/:id/aprobar',req=>Cuenta.aprobar(req.params.id,req.body));
+guardar(ruta+'/solicitudes/:id/descartar',req=>Cuenta.descartar(req.params.id,req.body));
 guardar(ruta+'/cuentas/:id/estado',req=>Cuenta.estado(req.params.id,req.body));
 guardar(ruta+'/cuentas/:id/clave',req=>Cuenta.restablecer(req.params.id,req.body));
 guardar(ruta+'/notas/:id/leer',req=>Portal.leer(req.params.id));
