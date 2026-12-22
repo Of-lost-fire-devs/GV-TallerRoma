@@ -19,9 +19,13 @@ exports.listado = async (destacados = false) => {
     return rows.map(p => ({ ...p, imagen: imagenPublica.test(p.imagen ?? '') ? p.imagen : '' }));
 };
 
+exports.maximoSeleccion = 10;
+const codigosSeleccion = valor => [...new Set((Array.isArray(valor) ? valor : [valor]).slice(0, 150)
+    .filter(codigo => typeof codigo === 'string' && /^[A-Z0-9_-]{1,50}$/.test(codigo)))].slice(0, exports.maximoSeleccion);
+exports.codigosSeleccion = codigosSeleccion;
+
 exports.seleccion = async valor => {
-    const solicitados = [...new Set((Array.isArray(valor) ? valor : [valor]).slice(0, 150)
-        .filter(codigo => typeof codigo === 'string' && /^[A-Z0-9_-]{1,50}$/.test(codigo)))].slice(0, 10);
+    const solicitados = codigosSeleccion(valor);
     if (!solicitados.length) return [];
     const { rows } = await db.query(
         "SELECT codigo, nombre FROM productos WHERE activo AND visibilidad IN ('catalogo', 'destacado') AND codigo = ANY($1::text[])",

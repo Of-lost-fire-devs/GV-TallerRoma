@@ -71,14 +71,3 @@ for (const componente of document.querySelectorAll('[data-carrusel]')) {
         .observe(lista);
     sincronizar();
 }
-for (const form of document.querySelectorAll('[data-seleccion]')) {
-    const casillas = [...form.querySelectorAll('input[type=checkbox]')];
-    const contador = form.querySelector('[data-contador]');
-    const actualizar = () => {
-        const n = casillas.filter(c => c.checked).length;
-        contador.textContent = n ? `${n} de 10 repuestos seleccionados` : 'Seleccioná hasta 10 repuestos';
-        for (const c of casillas) c.disabled = !c.checked && n >= 10;
-    };
-    form.addEventListener('change', actualizar);
-    actualizar();
-}

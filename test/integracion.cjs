@@ -345,7 +345,7 @@ async function main() {
  await require('./portal.cjs')({ origin, db, cliente:c, vehiculo:v, orden:asignada, presupuesto, producto:prod, fotoPrivada });
  await require('./publico.cjs')({origin,db});
  if (process.env.ROMA_TEST_BROWSER === '1') {
-     await require('./publico-navegador.cjs')({origin});
+     await require('./publico-navegador.cjs')({origin,db});
      await detener();
      await iniciar();
      await require('./diseno-roma.cjs')({origin,db,orden:asignada});

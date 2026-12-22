@@ -24,7 +24,11 @@ router.get(Object.keys(paginas).filter(r => r !== '/presupuesto'), async (req, r
                 && (!filtros.anio || /^\d{4}$/.test(filtros.anio) && v.desde <= +filtros.anio && v.hasta >= +filtros.anio)));
     };
     const productos = pagina === '/' ? listado : listado.filter(coincide);
-    return res.render('publico/index', { pagina, paginas, productos, categorias, filtros, hayCatalogo: listado.length > 0 });
+    const porCodigo = new Map(listado.map(p => [p.codigo, p]));
+    const elegidos = pagina === '/catalogo' ? Catalogo.codigosSeleccion(req.query.repuesto)
+        .filter(codigo => porCodigo.has(codigo)).map(codigo => porCodigo.get(codigo)) : [];
+    return res.render('publico/index', { pagina, paginas, productos, categorias, filtros, elegidos,
+        cupoSeleccion: Catalogo.maximoSeleccion, hayCatalogo: listado.length > 0 });
 });
 
 router.get('/presupuesto', async (req, res) => {
@@ -33,7 +37,8 @@ router.get('/presupuesto', async (req, res) => {
     return res.render('publico/index', {
         pagina: '/presupuesto', paginas, productos,
         continuar: (req.usuario?.rol === 'cliente' ? '/cliente/presupuestos/nuevo' : '/login') + '?' + consulta,
-        registro: '/registro?' + consulta
+        registro: '/registro?' + consulta,
+        volverCatalogo: '/catalogo?' + consulta
     });
 });
 

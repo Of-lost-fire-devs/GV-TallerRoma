@@ -28,9 +28,9 @@ nav a[aria-current]{color:var(--texto);text-decoration:none}
 .principal:hover{background:#ffd7b9;color:#21150e}
 .contorno{border-color:var(--borde);color:var(--texto)}
 .contorno:hover{border-color:var(--acento);color:var(--acento)}
-.acceso-identidad{max-width:min(100%,15rem);text-align:left}
+.roma-publico .cabecera .barra .acceso-identidad{min-width:0;width:max-content;max-width:min(100%,15rem)}
 .acceso-identidad .panel-avatar{display:grid;flex:none;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--acento);color:#21150e}
-.acceso-identidad .panel-identidad{display:grid;min-width:0;line-height:1.2}
+.acceso-identidad .panel-identidad{display:grid;min-width:0;line-height:1.2;text-align:left}
 .acceso-identidad strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acceso-identidad small{font-size:.72rem;color:var(--suave);font-weight:500}
 .hero,.bloque{background:#191b1e;border-bottom:1px solid var(--borde)}
@@ -89,8 +89,18 @@ summary{cursor:pointer;color:var(--acento)}
 footer{border-top:1px solid var(--borde)}
 .pie{padding-block:1.4rem}
 .pie strong{margin-right:auto}
+@media(min-width:701px){
+    .barra:has(>.acceso){display:grid;grid-template-columns:max-content minmax(0,1fr) max-content}
+    .barra nav{justify-content:center}
+}
 @media(max-width:700px){
-    .barra nav{width:100%;order:3;justify-content:space-between;border-top:1px solid var(--borde)}
+    .barra{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.4rem .55rem}
+    .barra>.acceso{grid-area:1/2;min-width:0;justify-self:end}
+    .barra>.acceso:not(.acceso-identidad){font-size:.86rem;white-space:nowrap}
+    .barra nav{grid-area:2/1/auto/-1;justify-content:space-between;border-top:1px solid var(--borde)}
+    .barra>.marca{gap:.4rem}
+    .barra .roma-wordmark{font-size:clamp(.76rem,2.5vw,.9rem)}
+    .barra .acceso-identidad .panel-avatar{width:1.65rem;height:1.65rem}
     .hero-cuadricula{grid-template-columns:1fr}.hero-arte{aspect-ratio:5/2}
     .hero-arte i{width:32%}.renglon{grid-auto-columns:75%}
     .filtros{grid-template-columns:1fr 1fr}

@@ -1,13 +1,29 @@
 const assert = require('node:assert/strict');
 const {ruta,sinDesborde,entrar} = require('./navegador.cjs');
 
-module.exports = async ({origin}) => {
+async function revisarEncabezadoYPie(page, cuenta) {
+    const marca = page.locator('header .barra > .marca');
+    const acceso = page.locator('header .barra > .acceso');
+    if (cuenta) assert.equal(await acceso.locator('strong').textContent(),cuenta);
+    const [logo,usuario] = await Promise.all([marca.boundingBox(),acceso.boundingBox()]);
+    assert.ok(Math.abs((logo.y+logo.height/2)-(usuario.y+usuario.height/2)) < 1,
+        'Logo y cuenta comparten el mismo eje vertical');
+    assert.ok(logo.x+logo.width <= usuario.x,'Logo y cuenta no se superponen');
+    assert.equal(await page.locator('footer a').count(),0);
+    assert.match(await page.locator('footer').textContent(),/TALLER ROMA/);
+    await sinDesborde(page);
+}
+
+module.exports = async ({origin,db}) => {
     const {chromium} = require(process.env.ROMA_PLAYWRIGHT_MODULE || 'playwright');
     const browser = await chromium.launch({
         ...(process.env.ROMA_BROWSER_EXECUTABLE ? {executablePath:process.env.ROMA_BROWSER_EXECUTABLE} : {}),
         headless:true
     });
     try {
+        await db.query(`INSERT INTO productos(codigo,nombre,categoria_id,marca_id,precio,visibilidad)
+            SELECT 'CAT-PRUEBA-'||i, 'Prueba de catálogo '||lpad(i::text,2,'0'), p.categoria_id,p.marca_id,1,'catalogo'
+            FROM productos p CROSS JOIN generate_series(1,12) AS i WHERE p.codigo='VID-1'`);
         for (const width of [390,1280]) {
             const context = await browser.newContext({baseURL:origin,viewport:{width,height:820},reducedMotion:'reduce',
                 extraHTTPHeaders:{'X-Forwarded-Proto':'https'}});
@@ -15,7 +31,12 @@ module.exports = async ({origin}) => {
             page.on('pageerror',error=>errores.push(error.message));
             page.on('request',r=>{ if (!r.url().startsWith(origin+'/')) externas.push(r.url()); });
             await ruta(page,'/');
-            await sinDesborde(page);
+            await revisarEncabezadoYPie(page);
+            if (width === 390) {
+                await page.setViewportSize({width:320,height:820});
+                await revisarEncabezadoYPie(page);
+                await page.setViewportSize({width,height:820});
+            }
             for (const nombre of ['Repuesto anterior','Repuesto siguiente']) {
                 const flecha = page.getByRole('button',{name:nombre});
                 assert.equal(await flecha.locator('svg[aria-hidden=true]').count(),1);
@@ -74,11 +95,33 @@ module.exports = async ({origin}) => {
             await page.getByRole('button',{name:'Buscar',exact:true}).click();
             await page.getByText('1 repuesto encontrado').waitFor();
             await page.getByRole('link',{name:'Limpiar'}).click();
-            await page.getByRole('checkbox',{name:'Seleccionar Bujía de prueba'}).check();
-            await page.getByRole('checkbox',{name:'Seleccionar Filtro de prueba'}).check();
+            const eligio = page.locator('[data-elegidos]');
+            const resultados = page.locator('[data-resultados-lista]');
+            const tarjeta = (lista,nombre) => lista.locator('[data-repuesto]').filter({has:page.getByRole('heading',{name:nombre,exact:true})});
+            const cambiar = (lista,nombre) => tarjeta(lista,nombre).locator('.catalogo-elegir').click();
+            await cambiar(resultados,'Bujía de prueba');
+            await tarjeta(eligio,'Bujía de prueba').waitFor();
+            assert.equal(await tarjeta(resultados,'Bujía de prueba').count(),0);
+            await cambiar(eligio,'Bujía de prueba');
+            await tarjeta(resultados,'Bujía de prueba').waitFor();
+            assert.equal(await tarjeta(eligio,'Bujía de prueba').count(),0);
+            await cambiar(resultados,'Bujía de prueba');
+            await page.getByRole('textbox',{name:'Repuesto'}).fill('filtro de prueba');
+            await page.getByRole('button',{name:'Buscar',exact:true}).click();
+            await tarjeta(eligio,'Bujía de prueba').waitFor();
+            assert.equal(await tarjeta(resultados,'Correa de prueba').count(),0);
+            await cambiar(resultados,'Filtro de prueba');
+            await page.getByRole('link',{name:'Limpiar'}).click();
+            await tarjeta(eligio,'Filtro de prueba').waitFor();
+            assert.equal(await eligio.locator('[data-repuesto]').count(),2);
+            await sinDesborde(page);
             await page.getByRole('button',{name:'Revisar selección'}).click();
             await page.getByRole('heading',{name:'Mi selección'}).waitFor();
             await sinDesborde(page);
+            await page.getByRole('link',{name:'Volver al catálogo'}).click();
+            await tarjeta(eligio,'Bujía de prueba').waitFor();
+            assert.equal(await eligio.locator('[data-repuesto]').count(),2);
+            await page.getByRole('button',{name:'Revisar selección'}).click();
             await page.getByRole('link',{name:'Continuar en mi cuenta'}).click();
             await page.locator('#identificador').fill('cliente_demo');
             await page.locator('#password').fill('clave-final-navegador-portal-2026');
@@ -87,7 +130,28 @@ module.exports = async ({origin}) => {
             assert.deepEqual(await page.locator('input[name=codigo]').evaluateAll(campos=>campos.map(c=>c.value).slice(0,2)),
                 ['VID-1','VID-2']);
             await sinDesborde(page);
+            await ruta(page,'/');
+            await revisarEncabezadoYPie(page,'cliente_demo');
+            if (width === 390) {
+                for (const compacto of [320,768]) {
+                    await page.setViewportSize({width:compacto,height:820});
+                    await revisarEncabezadoYPie(page,'cliente_demo');
+                }
+                await page.setViewportSize({width,height:820});
+            }
             // Crea una sesión de administrador separada del cliente.
+            const pruebaCupo = await browser.newContext({baseURL:origin,viewport:{width,height:820},reducedMotion:'reduce'});
+            const listaCupo = await pruebaCupo.newPage();
+            await ruta(listaCupo,'/catalogo?q=CAT-PRUEBA');
+            assert.equal(await listaCupo.getByRole('button',{name:'Página siguiente'}).isVisible(),width===390);
+            const tachos = listaCupo.locator('[data-resultados-lista] [data-repuesto]:visible .catalogo-elegir');
+            for (let i=0;i<10;i++) await tachos.first().click();
+            assert.match(await listaCupo.locator('[data-contador]').textContent(),/10 de 10/);
+            assert.equal(await listaCupo.locator('[data-resultados-lista] input[type=checkbox]:disabled').count(),2);
+            await listaCupo.locator('[data-elegidos] .catalogo-elegir').first().click();
+            assert.equal(await listaCupo.locator('[data-resultados-lista] input[type=checkbox]:disabled').count(),0);
+            await sinDesborde(listaCupo);
+            await pruebaCupo.close();
             const otro = await browser.newContext({baseURL:origin,viewport:{width,height:820},
                 extraHTTPHeaders:{'X-Forwarded-Proto':'https'}});
             const admin = await otro.newPage();
@@ -134,5 +198,6 @@ module.exports = async ({origin}) => {
         console.log('OK: portada, carrusel, filtros y selección hasta presupuesto y administración de vidriera en Chromium 390/1280 px');
     } finally {
         await browser.close();
+        await db.query("DELETE FROM productos WHERE codigo LIKE 'CAT-PRUEBA-%'");
     }
 };

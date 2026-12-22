@@ -1,5 +1,7 @@
-<li class="ficha">
+<% const elegido = seleccionar && locals.elegido; %>
+<li class="ficha<%= elegido ? ' ficha-elegida' : '' %>"<% if (seleccionar) { %> data-repuesto data-orden="<%= locals.orden %>"<% } %>>
     <div class="foto">
+        <% if (seleccionar) { %><span class="catalogo-insignia" <%= elegido ? '' : 'hidden' %>>✓ Seleccionado</span><% } %>
         <span class="foto-texto" aria-hidden="true">TR<span></span></span>
         <% if (p.imagen) { %><img src="<%= p.imagen %>" alt="" width="400" height="240" loading="lazy"><% } %>
     </div>
@@ -7,13 +9,19 @@
         <p class="ceja"><%= p.categoria %> · <%= p.marca %></p>
         <h3><%= p.nombre %></h3>
         <p class="codigo">Código: <%= p.codigo %></p>
+        <% if (seleccionar) { %><details class="catalogo-detalle"><summary class="boton contorno">Ver detalles</summary><div><% } %>
         <% if (p.descripcion) { %><p class="descripcion"><%= p.descripcion %></p><% } %>
         <% if (p.vehiculos.length) { %>
-            <details><summary>Vehículos de referencia</summary><ul>
+            <% if (seleccionar) { %><strong>Vehículos de referencia</strong><ul><% } else { %><details><summary>Vehículos de referencia</summary><ul><% } %>
                 <% for (const v of p.vehiculos) { %><li><%= v.marca %> <%= v.modelo %> (<%= v.desde %>–<%= v.hasta %>)</li><% } %>
-            </ul><p>Compatibilidad a confirmar con el taller.</p></details>
-        <% } %>
-        <% if (seleccionar) { %><label class="elegir"><input type="checkbox" name="repuesto" value="<%= p.codigo %>"> Seleccionar <span class="sr"><%= p.nombre %></span></label><% } %>
-        <a class="boton contorno" href="/login?repuesto=<%= encodeURIComponent(p.codigo) %>">Consultar repuesto</a>
+            </ul><p>Compatibilidad a confirmar con el taller.</p><% if (!seleccionar) { %></details><% } %>
+        <% } else if (seleccionar) { %><p>Compatibilidad a consultar con el taller.</p><% } %>
+        <% if (seleccionar) { %>
+            </div></details>
+            <label class="boton elegir catalogo-elegir">
+                <input type="checkbox" name="repuesto" value="<%= p.codigo %>" <%= elegido ? 'checked' : '' %> aria-label="<%= elegido ? 'Quitar de mi selección' : 'Agregar a mi selección' %>: <%= p.nombre %>">
+                <span class="catalogo-elegir-icono" aria-hidden="true"><%= elegido ? '−' : '+' %></span><span data-elegir-texto><%= elegido ? 'Quitar de mi selección' : 'Agregar a mi selección' %></span>
+            </label>
+        <% } else { %><a class="boton contorno" href="/login?repuesto=<%= encodeURIComponent(p.codigo) %>">Consultar repuesto</a><% } %>
     </div>
 </li>

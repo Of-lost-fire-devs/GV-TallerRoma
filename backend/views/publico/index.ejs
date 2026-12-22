@@ -8,6 +8,10 @@
     <link rel="stylesheet" href="/css/pages/publico.css">
     <script defer src="/js/publico.js"></script>
     <%- include('../partials/roma-estilos') %>
+    <% if (pagina === '/catalogo') { %>
+        <link rel="stylesheet" href="/css/pages/catalogo-publico.css">
+        <script defer src="/js/catalogo-publico.js"></script>
+    <% } %>
 </head>
 <body class="roma-publico">
 <a class="salto" href="#contenido">Saltar al contenido</a>
@@ -63,31 +67,7 @@
         <% } else { %><p class="vacio">Todavía no hay repuestos destacados. Podés ver el catálogo o consultar con el taller.</p><% } %>
     </section>
 <% } %>
-<% if (pagina === '/catalogo') { %>
-    <section class="marco seccion">
-        <p class="ceja">CATÁLOGO PÚBLICO</p><h1 class="titulo">Repuestos</h1>
-        <p class="intro">Buscá por nombre, código o vehículo. El precio, la disponibilidad y la compatibilidad se confirman con el taller.</p>
-        <% if (hayCatalogo) { %>
-            <form class="filtros" method="get" action="/catalogo">
-                <label>Repuesto <input name="q" maxlength="80" value="<%= filtros.q %>" placeholder="Nombre, código o marca"></label>
-                <label>Categoría <select name="categoria"><option value="">Todas</option><% for (const c of categorias) { %><option <%= c === filtros.categoria ? 'selected' : '' %>><%= c %></option><% } %></select></label>
-                <label>Vehículo <input name="vehiculo" maxlength="80" value="<%= filtros.vehiculo %>" placeholder="Marca o modelo"></label>
-                <label>Año <input name="anio" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" value="<%= filtros.anio %>" placeholder="Ej. 2015"></label>
-                <div class="acciones"><button class="boton principal">Buscar</button><a class="boton contorno" href="/catalogo">Limpiar</a></div>
-            </form>
-            <p><strong><%= productos.length %></strong> <%= productos.length === 1 ? 'repuesto encontrado' : 'repuestos encontrados' %></p>
-        <% } %>
-        <% if (productos.length) { %>
-            <form action="/presupuesto" method="get" data-seleccion>
-                <div class="acciones seleccion-barra">
-                    <button class="boton principal" type="submit">Revisar selección</button>
-                    <span role="status" data-contador>Hasta 10 repuestos por consulta</span>
-                </div>
-                <ul class="grilla"><% for (const p of productos) { %><%- include('producto', {p, seleccionar:true}) %><% } %></ul>
-            </form>
-        <% } else { %><p class="vacio"><%= hayCatalogo ? 'No encontramos repuestos con esos filtros.' : 'Todavía no hay repuestos publicados.' %> <a class="boton contorno" href="/contacto">Consultá con Taller Roma</a>.</p><% } %>
-    </section>
-<% } %>
+<% if (pagina === '/catalogo') { %><%- include('catalogo') %><% } %>
 <% if (pagina === '/presupuesto') { %>
     <section class="marco seccion">
         <p class="ceja">PRESUPUESTOS DEL TALLER</p><h1 class="titulo">Mi selección</h1>
@@ -98,7 +78,7 @@
                 <% if (!usuario || usuario.rol === 'cliente') { %><a class="boton principal" href="<%= continuar %>">Continuar en mi cuenta</a><% }
                    else { %><a class="boton principal" href="<%= panelUrl %>">Ir al panel</a><% } %>
                 <% if (!usuario) { %><a class="boton contorno" href="<%= registro %>">Crear cuenta</a><% } %>
-                <a class="boton contorno" href="/catalogo">Volver al catálogo</a>
+                <a class="boton contorno" href="<%= volverCatalogo %>">Volver al catálogo</a>
             </div>
         <% } else { %><p class="vacio">Podés elegir repuestos y revisar la consulta sin iniciar sesión. Solo necesitás una cuenta para enviarla y seguir la respuesta. <a class="boton contorno" href="/catalogo">Elegir repuestos</a> <a class="boton contorno" href="/contacto">Contactar al taller</a></p><% } %>
     </section>
@@ -133,5 +113,5 @@
     </section>
 <% } %>
 </main>
-<footer><div class="marco pie"><a class="marca" href="/" aria-label="Taller Roma, inicio"><%- include('../partials/roma-marca') %></a><a href="/contacto">Contacto</a><a href="<%= panelUrl %>"><%= usuario ? 'Volver a mi panel' : 'Acceso al taller' %></a></div></footer>
+<footer><div class="marco pie"><span class="marca"><%- include('../partials/roma-marca') %></span></div></footer>
 </body></html>
