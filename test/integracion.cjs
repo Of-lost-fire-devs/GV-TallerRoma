@@ -309,7 +309,15 @@ async function main() {
  await form('/admin/configuracion/tecnicos',{nombre:'Técnico ficticio',usuario:'tech_demo',email:'tech@example.invalid',password:'clave-ficticia-tec-2026'});
  const tecnico=(await db.query("SELECT id FROM usuarios WHERE usuario='tech_demo'")).rows[0].id;
  const asignada=await api('/ordenes','POST',{...base,tecnico_id:tecnico},201);
- await form('/admin/asistencias',{vehiculo_cliente_id:v.id,tipo:'grua',ubicacion:'Lugar ficticio'});
+ const {rows:[sinUnidad]}=await db.query("INSERT INTO clientes(nombre,documento) VALUES ('Íñigo sin unidad','20-12345678-3') RETURNING id");
+ await db.query("INSERT INTO usuarios(nombre,usuario,email,password_hash,rol,cliente_id) VALUES ('Íñigo sin unidad','demo_sin_unidad','sin-unidad@example.invalid','no-login','cliente',$1)",[sinUnidad.id]);
+ const datosAsistencia={vehiculo_cliente_id:v.id,tipo:'grua',ubicacion:'Lugar ficticio'};
+ const errorAsistencia=await form('/admin/asistencias',{...datosAsistencia,cliente_id:sinUnidad.id},409);
+ assert.match(errorAsistencia,/no pertenece al cliente seleccionado/);
+ assert.match(errorAsistencia,/Íñigo sin unidad · demo_sin_unidad · 20-12345678-3/);
+ await form('/admin/asistencias',{cliente_id:sinUnidad.id,tipo:'grua',ubicacion:'Prueba inválida'},400);
+ await form('/admin/asistencias',{...datosAsistencia,cliente_id:c.id});
+ if (process.env.ROMA_TEST_BROWSER === '1') await require('./asistencia-selector.cjs')({origin,cliente:c.id,unidad:v.id,sinUnidad:sinUnidad.id});
  const asistencia=(await db.query('SELECT id,suscripcion_id FROM asistencias ORDER BY id DESC LIMIT 1')).rows[0];
  assert.equal(asistencia.suscripcion_id,susId);
  await form('/admin/asistencias/'+asistencia.id+'/asignar',{tecnico_id:tecnico});

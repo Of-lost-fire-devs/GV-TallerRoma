@@ -1,10 +1,25 @@
 <section class="panel-seccion">
     <h2>Registrar asistencia</h2>
     <p>Registro interno. No despacha una grúa ni envía avisos externos. Se vincula la suscripción vigente si existe, sin prometer cobertura.</p>
-    <form method="post" action="/admin/asistencias" class="op-form">
+    <form method="post" action="/admin/asistencias" class="op-form" data-alta-asistencia>
         <input name="_csrf" type="hidden" value="<%= csrf %>">
-        <label>Vehículo <select name="vehiculo_cliente_id" required><option value="">Elegir</option>
-            <% datos.vehiculos.forEach(v=>{ %><option value="<%= v.id %>"><%= v.etiqueta %></option><% }); %></select></label>
+        <label>Buscar cliente
+            <input type="search" data-buscar-cliente placeholder="Nombre, usuario o DNI/CUIL" aria-controls="asistenciaCliente" autocomplete="off" maxlength="150">
+        </label>
+        <label>Cliente <select id="asistenciaCliente" name="cliente_id" required>
+            <option value="">Elegí un cliente</option>
+            <% for (const c of datos.clientes) { %>
+                <option value="<%= c.id %>" data-documento="<%= c.documento ?? '' %>"><%= [c.nombre,c.usuario,c.documento].filter(Boolean).join(' · ') %></option>
+            <% } %>
+        </select></label>
+        <label>Vehículo <select name="vehiculo_cliente_id" aria-describedby="asistenciaVehiculoAviso" required disabled>
+            <option value="">Elegí un cliente primero</option>
+        </select><small id="asistenciaVehiculoAviso" role="status"></small></label>
+        <template data-unidades-asistencia><select>
+            <% for (const v of datos.vehiculos) { %>
+                <option value="<%= v.id %>" data-cliente="<%= v.cliente_id %>"><%= v.etiqueta %></option>
+            <% } %>
+        </select></template>
         <label>Técnico <select name="tecnico_id"><option value="">Sin asignar</option>
             <% datos.tecnicos.forEach(t=>{ %><option value="<%= t.id %>"><%= t.etiqueta %></option><% }); %></select></label>
         <label>Tipo <select name="tipo"><% datos.tiposAsistencia.forEach(t=>{ %><option><%= t %></option><% }); %></select></label>
@@ -13,7 +28,7 @@
         <label>Distancia (km) <input name="distancia_km" type="number" step="0.01" min="0"></label>
         <label>Costo asentado <input name="costo" type="number" step="0.01" min="0" value="0"></label>
         <label>Descripción <textarea name="descripcion" maxlength="2000"></textarea></label>
-        <button class="roma-sumar" <%= datos.vehiculos.length ? '' : 'disabled' %>>Registrar asistencia</button>
+        <button class="roma-sumar" disabled>Registrar asistencia</button>
     </form>
 </section>
 <section class="panel-seccion"><h2>Asistencias recientes</h2>

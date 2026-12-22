@@ -12,7 +12,13 @@ const pasosAsistencia = {
 const tecnicosActivos = () => filas("SELECT id,nombre AS etiqueta FROM usuarios WHERE rol='tecnico' AND activo ORDER BY nombre");
 exports.asistencias = async () => ({
     tiposAsistencia, pasosAsistencia,
-    vehiculos: await filas(`${selectVehiculo} WHERE vc.activo AND c.activo ORDER BY c.nombre,vc.id`),
+    clientes: await filas(`SELECT c.id,c.nombre,c.documento,u.usuario FROM clientes c
+        LEFT JOIN usuarios u ON u.cliente_id=c.id AND u.rol='cliente' AND u.activo
+        WHERE c.activo ORDER BY c.nombre,c.id`),
+    vehiculos: await filas(`SELECT vc.id,vc.cliente_id,CONCAT_WS(' · ',CONCAT_WS(' ',v.marca,v.modelo),
+        COALESCE(vc.patente,vc.numero_serie)) AS etiqueta FROM vehiculos_clientes vc
+        JOIN vehiculos v ON v.id=vc.vehiculo_id JOIN clientes c ON c.id=vc.cliente_id
+        WHERE vc.activo AND c.activo ORDER BY v.marca,v.modelo,vc.id`),
     tecnicos: await tecnicosActivos(),
     asistencias: await filas(`SELECT a.*,v.etiqueta AS vehiculo,u.nombre AS tecnico FROM asistencias a
         JOIN (${selectVehiculo}) v ON v.id=a.vehiculo_cliente_id
@@ -26,7 +32,10 @@ exports.crearAsistencia = (d, usuario) => transaccion(async c => {
     const nota = opc(d.descripcion,'Descripción',2000), costo = V.precio(d.costo || 0);
     const distancia = d.distancia_km ? V.precio(d.distancia_km) : null;
     if (distancia != null && Number(distancia)>99999999.99) V.error('Distancia demasiado grande.');
-    await vehiculoActivo(c,vehiculo);
+    const cliente = idOpcional(d.cliente_id,'Cliente');
+    const unidad = await vehiculoActivo(c,vehiculo);
+    if (cliente !== null && unidad.cliente_id !== cliente)
+        V.error('El vehículo no pertenece al cliente seleccionado.',409);
     if (tecnico && !await uno("SELECT id FROM usuarios WHERE id=$1 AND activo AND rol='tecnico' FOR SHARE",[tecnico],c))
         V.error('El técnico no está activo.',409);
     const sus = await uno(`SELECT s.id FROM suscripciones_vigencia s

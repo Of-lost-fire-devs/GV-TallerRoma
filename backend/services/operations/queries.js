@@ -1,7 +1,7 @@
 const db = require('../../config/database');
 const V = require('../../utils/validation');
 
-const selectVehiculo = `SELECT vc.id, CONCAT_WS(' · ', c.nombre, CONCAT_WS(' ', v.marca, v.modelo),
+const selectVehiculo = `SELECT vc.id, vc.cliente_id, CONCAT_WS(' · ', c.nombre, CONCAT_WS(' ', v.marca, v.modelo),
     COALESCE(vc.patente, vc.numero_serie)) AS etiqueta, vc.activo AND c.activo AS activo
     FROM vehiculos_clientes vc JOIN clientes c ON c.id=vc.cliente_id JOIN vehiculos v ON v.id=vc.vehiculo_id`;
 const filas = async (sql, valores = [], conexion = db) => (await conexion.query(sql, valores)).rows;
