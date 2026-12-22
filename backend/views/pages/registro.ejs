@@ -28,7 +28,7 @@
         <a href="/registro" class="boton-alternativo login-crear-cuenta">Volver a crear cuenta</a>
         <% } else { %>
         <form method="post" action="/registro">
-            <% for (const p of seleccion) { %><input type="hidden" name="repuesto" value="<%= p.codigo %>"><% } %>
+            <% for (const p of seleccion) { %><input type="hidden" name="repuesto" value="<%= p.codigo %>"><% if (p.cantidad > 1) { %><input type="hidden" name="cantidad_<%= p.codigo %>" value="<%= p.cantidad %>"><% } %><% } %>
             <input type="hidden" name="_csrf" value="<%= csrf %>">
             <div class="input-contenedor">
                 <label for="registro-nombre">Nombre o razón social</label>

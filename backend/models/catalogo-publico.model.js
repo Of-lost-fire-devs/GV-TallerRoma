@@ -20,17 +20,24 @@ exports.listado = async (destacados = false) => {
 };
 
 exports.maximoSeleccion = 10;
+exports.maximaCantidad = 999;
+exports.cantidad = (campos, codigo) => {
+    const valor = campos?.['cantidad_' + codigo];
+    return typeof valor === 'string' && /^[1-9][0-9]{0,2}$/.test(valor) ? Number(valor) : 1;
+};
 const codigosSeleccion = valor => [...new Set((Array.isArray(valor) ? valor : [valor]).slice(0, 150)
     .filter(codigo => typeof codigo === 'string' && /^[A-Z0-9_-]{1,50}$/.test(codigo)))].slice(0, exports.maximoSeleccion);
 exports.codigosSeleccion = codigosSeleccion;
 
-exports.seleccion = async valor => {
+exports.seleccion = async (valor, campos) => {
     const solicitados = codigosSeleccion(valor);
     if (!solicitados.length) return [];
     const { rows } = await db.query(
         "SELECT codigo, nombre FROM productos WHERE activo AND visibilidad IN ('catalogo', 'destacado') AND codigo = ANY($1::text[])",
         [solicitados]);
     const activos = new Map(rows.map(p => [p.codigo, p]));
-    return solicitados.filter(codigo => activos.has(codigo)).map(codigo => activos.get(codigo));
+    return solicitados.filter(codigo => activos.has(codigo)).map(codigo => ({ ...activos.get(codigo), cantidad: exports.cantidad(campos, codigo) }));
 };
-exports.parametros = productos => new URLSearchParams(productos.map(p => ['repuesto', p.codigo])).toString();
+exports.parametros = productos => new URLSearchParams(productos.flatMap(p => [
+    ['repuesto', p.codigo], ...(p.cantidad > 1 ? [['cantidad_' + p.codigo, p.cantidad]] : [])
+])).toString();

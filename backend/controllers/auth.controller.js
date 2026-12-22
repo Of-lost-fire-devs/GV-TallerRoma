@@ -17,14 +17,14 @@ const iniciarSesion = (req, id, version) => new Promise((resolve, reject) => {
 
 const destinoCliente = seleccion => '/cliente/presupuestos/nuevo?' + catalogo.parametros(seleccion);
 exports.mostrar = async (req, res) => {
-    const seleccion = await catalogo.seleccion(req.query.repuesto);
+    const seleccion = await catalogo.seleccion(req.query.repuesto, req.query);
     if (req.usuario && destinos[req.usuario.rol]) return res.redirect(
         seleccion.length && req.usuario.rol === 'cliente' ? destinoCliente(seleccion) : destinos[req.usuario.rol]);
     res.set('Cache-Control','no-store');
 
     res.render('pages/login', {
         vista: 'login',
-        seleccion,
+        seleccion, consulta: catalogo.parametros(seleccion),
         error: null,
         correoActualizado: req.query.correo === 'actualizado',
         correoGuardado: req.query.correo === 'guardado',
@@ -37,7 +37,7 @@ exports.mostrar = async (req, res) => {
 exports.login = async (req, res) => {
     let seleccion = [];
     try {
-        seleccion = await catalogo.seleccion(req.body.repuesto);
+        seleccion = await catalogo.seleccion(req.body.repuesto, req.body);
         const { id, version, pendiente } = await Auth.autenticar(req.body);
         if (pendiente) throw Object.assign(new Error('Tu cuenta aún necesita que el taller confirme su vinculación. Contactá al taller.'),{status:403});
         const usuario = await User.buscarPorId(id);
@@ -54,7 +54,7 @@ exports.login = async (req, res) => {
 
         res.set('Cache-Control','no-store').status(status).render('pages/login', {
             vista: 'login',
-            seleccion,
+            seleccion, consulta: catalogo.parametros(seleccion),
             claveActualizada: false,
             correoActualizado: false,
             error: status < 500
@@ -74,20 +74,22 @@ exports.logout = (req, res, next) => {
 };
 async function registro(req,res,error=null,verificar=false) {
     if (req.usuario && destinos[req.usuario.rol]) return res.redirect(destinos[req.usuario.rol]);
-    const seleccion=await catalogo.seleccion(req.body?.repuesto ?? req.query.repuesto);
+    const campos=req.method==='POST' ? (req.body ?? {}) : req.query;
+    const seleccion=await catalogo.seleccion(campos.repuesto, campos);
     return res.render('pages/registro',{error,verificar,automatico:registroCorreo.disponible(),seleccion});
 }
 exports.registro = (req,res) => registro(req,res);
 exports.solicitar = async (req,res,next) => {
     if (req.usuario) return res.redirect(destinos[req.usuario.rol] || '/login');
     try {
+        const seleccion=await catalogo.seleccion(req.body.repuesto, req.body);
+        const consulta=catalogo.parametros(seleccion);
         if (!registroCorreo.disponible()) {
             await cuentas.solicitar(req.body);
-            return res.redirect(303,'/login?registro=solicitado');
+            return res.redirect(303,'/login?registro=solicitado'+(consulta ? '&'+consulta : ''));
         }
-        const seleccion=await catalogo.seleccion(req.body.repuesto);
         const id=await registroCorreo.emitir(req.body);
-        if (id) req.session.registro={id,repuestos:seleccion.map(p=>p.codigo)};
+        if (id) req.session.registro={id,consulta};
         if (!req.session.registro) return registro(req,res.status(429),'Esperá un minuto antes de volver a intentar.');
         return res.redirect(303,'/registro/verificar');
     } catch (error) {
@@ -104,7 +106,8 @@ exports.confirmarRegistro = async (req,res,next) => {
     try {
         await registroCorreo.confirmar(borrador.id,req.body.codigo);
         delete req.session.registro;
-        const seleccion=await catalogo.seleccion(borrador.repuestos);
+        const consulta=new URLSearchParams(borrador.consulta);
+        const seleccion=await catalogo.seleccion(borrador.repuestos ?? consulta.getAll('repuesto'), Object.fromEntries(consulta));
         return res.redirect(303,'/login?registro=verificado&'+catalogo.parametros(seleccion));
     } catch (error) {
         if (!error.status || error.status>=500) return next(error);

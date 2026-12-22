@@ -23,7 +23,7 @@ module.exports = async ({origin,db}) => {
     try {
         await db.query(`INSERT INTO productos(codigo,nombre,categoria_id,marca_id,precio,visibilidad)
             SELECT 'CAT-PRUEBA-'||i, 'Prueba de catálogo '||lpad(i::text,2,'0'), p.categoria_id,p.marca_id,1,'catalogo'
-            FROM productos p CROSS JOIN generate_series(1,12) AS i WHERE p.codigo='VID-1'`);
+            FROM productos p CROSS JOIN generate_series(1,32) AS i WHERE p.codigo='VID-1'`);
         for (const width of [390,1280]) {
             const context = await browser.newContext({baseURL:origin,viewport:{width,height:820},reducedMotion:'reduce',
                 extraHTTPHeaders:{'X-Forwarded-Proto':'https'}});
@@ -99,6 +99,13 @@ module.exports = async ({origin,db}) => {
             const resultados = page.locator('[data-resultados-lista]');
             const tarjeta = (lista,nombre) => lista.locator('[data-repuesto]').filter({has:page.getByRole('heading',{name:nombre,exact:true})});
             const cambiar = (lista,nombre) => tarjeta(lista,nombre).locator('.catalogo-elegir').click();
+            const bujia = tarjeta(resultados,'Bujía de prueba');
+            await bujia.getByText('Ver producto',{exact:true}).click();
+            const detalle = page.getByRole('dialog',{name:'Bujía de prueba'});
+            await detalle.getByText('Vehículos de referencia',{exact:true}).waitFor();
+            await detalle.getByRole('button',{name:'Cerrar'}).click();
+            assert.equal(await bujia.getByRole('button',{name:'Reducir cantidad'}).isDisabled(),true);
+            await bujia.getByRole('button',{name:'Aumentar cantidad'}).click();
             await cambiar(resultados,'Bujía de prueba');
             await tarjeta(eligio,'Bujía de prueba').waitFor();
             assert.equal(await tarjeta(resultados,'Bujía de prueba').count(),0);
@@ -106,6 +113,8 @@ module.exports = async ({origin,db}) => {
             await tarjeta(resultados,'Bujía de prueba').waitFor();
             assert.equal(await tarjeta(eligio,'Bujía de prueba').count(),0);
             await cambiar(resultados,'Bujía de prueba');
+            await tarjeta(eligio,'Bujía de prueba').getByRole('button',{name:'Aumentar cantidad'}).click();
+            await tarjeta(eligio,'Bujía de prueba').getByRole('button',{name:'Reducir cantidad'}).click();
             await page.getByRole('textbox',{name:'Repuesto'}).fill('filtro de prueba');
             await page.getByRole('button',{name:'Buscar',exact:true}).click();
             await tarjeta(eligio,'Bujía de prueba').waitFor();
@@ -115,13 +124,14 @@ module.exports = async ({origin,db}) => {
             await tarjeta(eligio,'Filtro de prueba').waitFor();
             assert.equal(await eligio.locator('[data-repuesto]').count(),2);
             await sinDesborde(page);
-            await page.getByRole('button',{name:'Revisar selección'}).click();
+            await page.getByRole('button',{name:'Solicitar presupuesto'}).click();
             await page.getByRole('heading',{name:'Mi selección'}).waitFor();
+            assert.match(await page.locator('.seleccion-lista').textContent(),/VID-1 · Cantidad: 2/);
             await sinDesborde(page);
             await page.getByRole('link',{name:'Volver al catálogo'}).click();
             await tarjeta(eligio,'Bujía de prueba').waitFor();
             assert.equal(await eligio.locator('[data-repuesto]').count(),2);
-            await page.getByRole('button',{name:'Revisar selección'}).click();
+            await page.getByRole('link',{name:'Presupuesto',exact:true}).click();
             await page.getByRole('link',{name:'Continuar en mi cuenta'}).click();
             await page.locator('#identificador').fill('cliente_demo');
             await page.locator('#password').fill('clave-final-navegador-portal-2026');
@@ -129,6 +139,7 @@ module.exports = async ({origin,db}) => {
             await page.waitForURL(url=>url.pathname==='/cliente/presupuestos/nuevo');
             assert.deepEqual(await page.locator('input[name=codigo]').evaluateAll(campos=>campos.map(c=>c.value).slice(0,2)),
                 ['VID-1','VID-2']);
+            assert.deepEqual(await page.locator('input[name=cantidad]').evaluateAll(campos=>campos.map(c=>c.value).slice(0,2)),['2','1']);
             await sinDesborde(page);
             await ruta(page,'/');
             await revisarEncabezadoYPie(page,'cliente_demo');
@@ -143,11 +154,26 @@ module.exports = async ({origin,db}) => {
             const pruebaCupo = await browser.newContext({baseURL:origin,viewport:{width,height:820},reducedMotion:'reduce'});
             const listaCupo = await pruebaCupo.newPage();
             await ruta(listaCupo,'/catalogo?q=CAT-PRUEBA');
-            assert.equal(await listaCupo.getByRole('button',{name:'Página siguiente'}).isVisible(),width===390);
+            const grilla = listaCupo.locator('[data-resultados-lista]');
+            const tarjetas = grilla.locator('[data-repuesto]:visible');
+            const columnas = () => grilla.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+            assert.equal(await columnas(),width===390 ? 2 : 5);
+            assert.equal(await tarjetas.count(),width===390 ? 10 : 30);
+            assert.equal(await listaCupo.locator('[data-numeros] button').count(),width===390 ? 4 : 2);
+            await listaCupo.getByRole('button',{name:'Página 2',exact:true}).click();
+            assert.match(await tarjetas.first().textContent(),width===390 ? /catálogo 11/ : /catálogo 31/);
+            if (width===390) {
+                await listaCupo.getByRole('button',{name:'Página 4',exact:true}).click();
+                assert.equal(await tarjetas.count(),2);
+                await listaCupo.setViewportSize({width:320,height:820});
+                assert.equal(await columnas(),2);
+                await sinDesborde(listaCupo);
+            }
+            await listaCupo.getByRole('button',{name:'Página 1',exact:true}).click();
             const tachos = listaCupo.locator('[data-resultados-lista] [data-repuesto]:visible .catalogo-elegir');
             for (let i=0;i<10;i++) await tachos.first().click();
             assert.match(await listaCupo.locator('[data-contador]').textContent(),/10 de 10/);
-            assert.equal(await listaCupo.locator('[data-resultados-lista] input[type=checkbox]:disabled').count(),2);
+            assert.equal(await listaCupo.locator('[data-resultados-lista] input[type=checkbox]:disabled').count(),22);
             await listaCupo.locator('[data-elegidos] .catalogo-elegir').first().click();
             assert.equal(await listaCupo.locator('[data-resultados-lista] input[type=checkbox]:disabled').count(),0);
             await sinDesborde(listaCupo);

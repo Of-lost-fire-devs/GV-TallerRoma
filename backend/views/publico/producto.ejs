@@ -1,15 +1,16 @@
 <% const elegido = seleccionar && locals.elegido; %>
-<li class="ficha<%= elegido ? ' ficha-elegida' : '' %>"<% if (seleccionar) { %> data-repuesto data-orden="<%= locals.orden %>"<% } %>>
+<li class="ficha<%= elegido ? ' ficha-elegida' : '' %>"<% if (seleccionar) { %> data-repuesto data-orden="<%= locals.orden %>" data-cantidad="<%= p.cantidad || 1 %>"<% } %>>
     <div class="foto">
         <% if (seleccionar) { %><span class="catalogo-insignia" <%= elegido ? '' : 'hidden' %>>✓ Seleccionado</span><% } %>
-        <span class="foto-texto" aria-hidden="true">TR<span></span></span>
+        <% if (seleccionar) { %><span class="catalogo-sin-foto">Imagen no disponible</span>
+        <% } else { %><span class="foto-texto" aria-hidden="true">TR<span></span></span><% } %>
         <% if (p.imagen) { %><img src="<%= p.imagen %>" alt="" width="400" height="240" loading="lazy"><% } %>
     </div>
     <div class="ficha-cuerpo">
-        <p class="ceja"><%= p.categoria %> · <%= p.marca %></p>
+        <p class="ceja"><%= p.categoria %><% if (!seleccionar) { %> · <%= p.marca %><% } %></p>
         <h3><%= p.nombre %></h3>
         <p class="codigo">Código: <%= p.codigo %></p>
-        <% if (seleccionar) { %><details class="catalogo-detalle"><summary class="boton contorno">Ver detalles</summary><div><% } %>
+        <% if (seleccionar) { %><p class="codigo">Marca: <%= p.marca %></p><details class="catalogo-detalle"><summary class="boton contorno">Ver producto</summary><div data-especificaciones><p><strong>Código:</strong> <%= p.codigo %></p><p><strong>Marca:</strong> <%= p.marca %></p><p><strong>Categoría:</strong> <%= p.categoria %></p><% } %>
         <% if (p.descripcion) { %><p class="descripcion"><%= p.descripcion %></p><% } %>
         <% if (p.vehiculos.length) { %>
             <% if (seleccionar) { %><strong>Vehículos de referencia</strong><ul><% } else { %><details><summary>Vehículos de referencia</summary><ul><% } %>
@@ -18,9 +19,17 @@
         <% } else if (seleccionar) { %><p>Compatibilidad a consultar con el taller.</p><% } %>
         <% if (seleccionar) { %>
             </div></details>
+            <div class="catalogo-cantidad" role="group" aria-label="Cantidad: <%= p.nombre %>" hidden>
+                <span>Cantidad</span>
+                <div>
+                    <button type="button" data-cantidad-paso="-1" aria-label="Reducir cantidad">−</button>
+                    <output data-cantidad-valor aria-live="polite"><%= p.cantidad || 1 %></output>
+                    <button type="button" data-cantidad-paso="1" aria-label="Aumentar cantidad">+</button>
+                </div>
+            </div>
             <label class="boton elegir catalogo-elegir">
                 <input type="checkbox" name="repuesto" value="<%= p.codigo %>" <%= elegido ? 'checked' : '' %> aria-label="<%= elegido ? 'Quitar de mi selección' : 'Agregar a mi selección' %>: <%= p.nombre %>">
-                <span class="catalogo-elegir-icono" aria-hidden="true"><%= elegido ? '−' : '+' %></span><span data-elegir-texto><%= elegido ? 'Quitar de mi selección' : 'Agregar a mi selección' %></span>
+                <span data-elegir-texto><%= elegido ? 'Quitar de mi selección' : 'Agregar a mi selección' %></span>
             </label>
         <% } else { %><a class="boton contorno" href="/login?repuesto=<%= encodeURIComponent(p.codigo) %>">Consultar repuesto</a><% } %>
     </div>

@@ -47,7 +47,7 @@
                     <p class="login-descripcion">Iniciá sesión para continuar con tu consulta: <strong><%= seleccion.map(p => p.codigo).join(', ') %></strong>.</p>
                 <% } %>
                 <form action="/login" method="POST">
-                    <% if (typeof seleccion !== 'undefined' && seleccion.length) { %><% for (const p of seleccion) { %><input type="hidden" name="repuesto" value="<%= p.codigo %>"><% } %><% } %>
+                    <% if (typeof seleccion !== 'undefined' && seleccion.length) { %><% for (const p of seleccion) { %><input type="hidden" name="repuesto" value="<%= p.codigo %>"><% if (p.cantidad > 1) { %><input type="hidden" name="cantidad_<%= p.codigo %>" value="<%= p.cantidad %>"><% } %><% } %><% } %>
                     <input type="hidden" name="_csrf" value="<%= csrf %>">
 
                     <div class="input-contenedor">
@@ -80,7 +80,7 @@
 
                 <a href="/recuperar-clave" class="auth-enlace login-recuperar">¿Olvidaste tu contraseña?</a>
 
-                <a href="/registro<%= seleccion?.length ? "?" + new URLSearchParams(seleccion.map(p=>["repuesto",p.codigo])) : "" %>" class="boton-alternativo login-crear-cuenta roma-sumar">Crear cuenta de cliente</a>
+                <a href="/registro<%= typeof consulta !== 'undefined' && consulta ? '?' + consulta : ''  %>" class="boton-alternativo login-crear-cuenta roma-sumar">Crear cuenta de cliente</a>
 
                 <div class="login-alternativa">
                     <p>El catálogo, los presupuestos y el contacto se pueden consultar sin cuenta.</p>

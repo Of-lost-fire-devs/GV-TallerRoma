@@ -48,9 +48,9 @@ async function vistaSolicitud(req,res,estado=200,datos={},error=null) {
     return render(req,res.status(estado),'solicitud',{productos,ordenes,...datos},error);
 }
 router.get('/presupuestos/nuevo',async (req,res)=>{
-    const seleccion = await Catalogo.seleccion(req.query.repuesto);
+    const seleccion = await Catalogo.seleccion(req.query.repuesto, req.query);
     return vistaSolicitud(req,res,200,{
-        ordenId:req.query.orden, ...(seleccion.length ? {codigos:seleccion.map(p=>p.codigo),cantidades:seleccion.map(()=>1)} : {})
+        ordenId:req.query.orden, ...(seleccion.length ? {codigos:seleccion.map(p=>p.codigo),cantidades:seleccion.map(p=>p.cantidad)} : {})
     });
 });
 router.get('/presupuestos/:id',async (req,res)=>render(req,res,'presupuesto',await Portal.presupuesto(req.params.id,req.usuario)));

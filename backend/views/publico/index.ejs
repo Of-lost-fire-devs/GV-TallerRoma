@@ -20,7 +20,7 @@
         <a class="marca" href="/" aria-label="Taller Roma, inicio"><%- include('../partials/roma-marca') %></a>
         <nav aria-label="Navegación principal">
             <% for (const [ruta, nombre] of Object.entries(paginas)) { %>
-                <a href="<%= ruta %>" <%- pagina === ruta ? 'aria-current="page"' : '' %>><%= nombre %></a>
+                <a href="<%= ruta === '/presupuesto' && pagina === '/catalogo' && consultaCatalogo ? ruta + '?' + consultaCatalogo : ruta %>" <%- pagina === '/catalogo' && ruta === '/presupuesto' ? 'data-presupuesto-nav' : '' %> <%- pagina === ruta ? 'aria-current="page"' : '' %>><%= nombre %></a>
             <% } %>
         </nav>
         <% if (usuario) { %>
@@ -72,8 +72,8 @@
     <section class="marco seccion">
         <p class="ceja">PRESUPUESTOS DEL TALLER</p><h1 class="titulo">Mi selección</h1>
         <% if (productos.length) { %>
-            <p class="intro">Revisá los repuestos elegidos. En tu cuenta podés ajustar cantidades y enviar la consulta. Todavía no se envió nada.</p>
-            <ul class="seleccion-lista"><% for (const p of productos) { %><li><strong><%= p.nombre %></strong> · <%= p.codigo %></li><% } %></ul>
+            <p class="intro">Revisá los repuestos y las cantidades. Podés ajustarlas y enviar la consulta desde tu cuenta.</p>
+            <ul class="seleccion-lista"><% for (const p of productos) { %><li><strong><%= p.nombre %></strong> · <%= p.codigo %> · Cantidad: <%= p.cantidad %></li><% } %></ul>
             <div class="acciones">
                 <% if (!usuario || usuario.rol === 'cliente') { %><a class="boton principal" href="<%= continuar %>">Continuar en mi cuenta</a><% }
                    else { %><a class="boton principal" href="<%= panelUrl %>">Ir al panel</a><% } %>

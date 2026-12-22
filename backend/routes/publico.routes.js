@@ -26,13 +26,13 @@ router.get(Object.keys(paginas).filter(r => r !== '/presupuesto'), async (req, r
     const productos = pagina === '/' ? listado : listado.filter(coincide);
     const porCodigo = new Map(listado.map(p => [p.codigo, p]));
     const elegidos = pagina === '/catalogo' ? Catalogo.codigosSeleccion(req.query.repuesto)
-        .filter(codigo => porCodigo.has(codigo)).map(codigo => porCodigo.get(codigo)) : [];
+        .filter(codigo => porCodigo.has(codigo)).map(codigo => ({ ...porCodigo.get(codigo), cantidad: Catalogo.cantidad(req.query, codigo) })) : [];
     return res.render('publico/index', { pagina, paginas, productos, categorias, filtros, elegidos,
-        cupoSeleccion: Catalogo.maximoSeleccion, hayCatalogo: listado.length > 0 });
+        cupoSeleccion: Catalogo.maximoSeleccion, maximaCantidad: Catalogo.maximaCantidad, consultaCatalogo: Catalogo.parametros(elegidos), hayCatalogo: listado.length > 0 });
 });
 
 router.get('/presupuesto', async (req, res) => {
-    const productos = await Catalogo.seleccion(req.query.repuesto);
+    const productos = await Catalogo.seleccion(req.query.repuesto, req.query);
     const consulta = Catalogo.parametros(productos);
     return res.render('publico/index', {
         pagina: '/presupuesto', paginas, productos,
