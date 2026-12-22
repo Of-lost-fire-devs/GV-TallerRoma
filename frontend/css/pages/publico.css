@@ -87,8 +87,7 @@ summary{cursor:pointer;color:var(--acento)}
 .filtros input,.filtros select{width:100%;border:1px solid var(--borde);border-radius:.3rem;padding:.52rem;color:var(--texto);background:var(--fondo)}
 .filtros .acciones{grid-column:1/-1}
 footer{border-top:1px solid var(--borde)}
-.pie{padding-block:1.4rem}
-.pie strong{margin-right:auto}
+.pie{justify-content:center;padding-block:1.2rem;text-align:center;color:var(--suave)}
 @media(min-width:701px){
     .barra:has(>.acceso){display:grid;grid-template-columns:max-content minmax(0,1fr) max-content}
     .barra nav{justify-content:center}

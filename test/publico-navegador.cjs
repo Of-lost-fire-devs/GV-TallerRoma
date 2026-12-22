@@ -9,8 +9,8 @@ async function revisarEncabezadoYPie(page, cuenta) {
     assert.ok(Math.abs((logo.y+logo.height/2)-(usuario.y+usuario.height/2)) < 1,
         'Logo y cuenta comparten el mismo eje vertical');
     assert.ok(logo.x+logo.width <= usuario.x,'Logo y cuenta no se superponen');
-    assert.equal(await page.locator('footer a').count(),0);
-    assert.match(await page.locator('footer').textContent(),/TALLER ROMA/);
+    assert.equal(await page.locator('footer :is(a,img,svg)').count(),0);
+    assert.equal((await page.locator('footer').textContent()).trim(),'© Taller Roma 2026');
     await sinDesborde(page);
 }
 

@@ -50,7 +50,6 @@
 .roma-publico .titulo { padding-bottom:.55rem; }
 .roma-publico .titulo::after { content:""; display:block; width:3rem; height:.25rem; background:var(--roma-amarillo); margin-top:.7rem; }
 .roma-publico footer { border-top:3px solid var(--roma-amarillo); background:#141410; }
-.roma-publico .pie .marca { margin-inline-end:auto; }
 
 /* Acceso, registro, recuperación y perfil. */
 .roma-auth { margin:0; background:var(--roma-tinta); font-family:var(--roma-letra); }
