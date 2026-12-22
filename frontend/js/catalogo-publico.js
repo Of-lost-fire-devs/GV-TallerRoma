@@ -4,9 +4,9 @@ const catalogo = document.querySelector('.catalogo-roma');
 const formulario = catalogo?.querySelector('[data-seleccion]');
 if (formulario) {
     const buscar = selector => catalogo.querySelector(selector);
-    const elegidos = buscar('[data-elegidos]'), resultados = buscar('[data-resultados-lista]');
+    const resultados = buscar('[data-resultados-lista]');
     const revisar = buscar('[data-revisar]'), contador = buscar('[data-contador]');
-    const contadorFinal = buscar('[data-contador-final]'), camposCantidad = buscar('[data-cantidades]');
+    const camposConsulta = buscar('[data-campos-consulta]');
     const enlacePresupuesto = document.querySelector('[data-presupuesto-nav]');
     const dialogo = buscar('dialog'), tituloDetalle = buscar('#catalogo-dialogo-titulo');
     const cuerpoDetalle = buscar('[data-detalle-cuerpo]');
@@ -23,7 +23,12 @@ if (formulario) {
         menos: ficha.querySelector('[data-cantidad-paso="-1"]'), mas: ficha.querySelector('[data-cantidad-paso="1"]')
     }));
     const orden = fichas.filter(x => x.orden >= 0).sort((a,b) => a.orden - b.orden);
-    const seleccion = new Set(fichas.filter(x => x.casilla.checked));
+    const porCodigo = new Map(fichas.map(x=>[x.casilla.value,x]));
+    const seleccion = new Set(new URL(location.href).searchParams.getAll('repuesto')
+        .map(codigo=>porCodigo.get(codigo)).filter(x=>x?.casilla.checked));
+    const activas = () => [
+        ...[...seleccion].reverse().filter(x=>x.orden>=0), ...orden.filter(x=>!seleccion.has(x))
+    ];
     let pagina = 1, abrirDetalle;
     const porPagina = () => movil.matches ? 10 : 30;
     const campoOculto = (name, value) => Object.assign(document.createElement('input'),{type:'hidden',name,value});
@@ -34,12 +39,18 @@ if (formulario) {
     };
 
     const refrescar = () => {
-        const activos = orden.filter(x => !seleccion.has(x));
+        const activos = activas();
         const tamano = porPagina();
         const maximo = Math.max(1, Math.ceil(activos.length / tamano));
         pagina = Math.min(pagina, maximo);
         const inicio = (pagina - 1) * tamano;
-        for (const [i, x] of activos.entries()) x.ficha.hidden = i < inicio || i >= inicio + tamano;
+        let cursor = resultados.firstElementChild;
+        for (const [i,x] of activos.entries()) {
+            const ficha=x.ficha;
+            if (ficha===cursor) cursor=cursor.nextElementSibling;
+            else resultados.insertBefore(ficha,cursor);
+            ficha.hidden=i<inicio || i>=inicio+tamano;
+        }
         sinResultados.hidden = activos.length > 0;
         paginacion.hidden = maximo <= 1;
         anterior.disabled = pagina === 1;
@@ -68,8 +79,7 @@ if (formulario) {
         contador.textContent = seleccion.size ? `${seleccion.size} de ${limite} repuestos seleccionados` : `Seleccioná hasta ${limite} repuestos`;
         revisar.disabled = !seleccion.size;
         for (const x of fichas) x.casilla.disabled = !x.casilla.checked && seleccion.size >= limite;
-        contadorFinal.textContent = seleccion.size ? contador.textContent : 'Todavía no seleccionaste repuestos.';
-        const url = new URL(location.href), sinFiltro = new URLSearchParams(), extras = [];
+        const url = new URL(location.href), sinFiltro = new URLSearchParams();
         for (const clave of [...url.searchParams.keys()]) {
             if (clave==='repuesto' || clave.startsWith('cantidad_')) url.searchParams.delete(clave);
         }
@@ -78,12 +88,11 @@ if (formulario) {
             if (x.cantidad > 1) {
                 const clave = 'cantidad_' + x.casilla.value;
                 sinFiltro.set(clave,String(x.cantidad));
-                extras.push(campoOculto(clave,x.cantidad));
             }
         }
         for (const [nombre, valor] of sinFiltro) url.searchParams.append(nombre,valor);
         filtros.replaceChildren(...[...sinFiltro].map(([nombre,valor])=>campoOculto(nombre,valor)));
-        camposCantidad.replaceChildren(...extras);
+        camposConsulta.replaceChildren(...[...sinFiltro].map(([nombre,valor])=>campoOculto(nombre,valor)));
         history.replaceState(history.state, '', url);
         const consulta = sinFiltro.size ? '?' + sinFiltro : '';
         limpiar.href = '/catalogo' + consulta;
@@ -95,26 +104,19 @@ if (formulario) {
         if (!x) return;
         const agregar = x.casilla.checked;
         if (agregar && seleccion.size >= limite) { x.casilla.checked = false; return; }
-        const enfocado = document.activeElement === x.casilla, teclado = x.casilla.matches(':focus-visible');
+        const enfocado = document.activeElement === x.casilla;
         const antes = x.ficha.getBoundingClientRect();
-        if (agregar) {
-            seleccion.add(x);
-            elegidos.append(x.ficha);
-            x.ficha.hidden = false;
-        } else {
-            seleccion.delete(x);
-            const vecino = orden.find(y => y.orden > x.orden && y.ficha.parentNode === resultados);
-            resultados.insertBefore(x.ficha, vecino?.ficha || null);
-            if (x.orden < 0) x.ficha.hidden = true;
-            else pagina = 1 + Math.floor(orden.filter(y => !seleccion.has(y)).indexOf(x) / porPagina());
-        }
+        if (agregar) seleccion.add(x);
+        else seleccion.delete(x);
+        pagina = 1 + Math.floor(activas().indexOf(x) / porPagina());
         x.ficha.classList.toggle('ficha-elegida', agregar);
         x.ficha.querySelector('.catalogo-insignia').hidden = !agregar;
         x.texto.textContent = agregar ? 'Quitar de mi selección' : 'Agregar a mi selección';
         x.casilla.setAttribute('aria-label', x.texto.textContent + ': ' + x.ficha.querySelector('h3').textContent);
         refrescar();
         sincronizar();
-        if (enfocado) (x.ficha.hidden ? tituloResultados : x.casilla).focus({preventScroll:!teclado});
+        if (enfocado) x.casilla.focus({preventScroll:true});
+        x.ficha.scrollIntoView({block:'nearest',behavior:reducido.matches ? 'instant' : 'smooth'});
         if (!x.ficha.hidden && !reducido.matches && x.ficha.animate) {
             const despues = x.ficha.getBoundingClientRect();
             x.ficha.getAnimations().forEach(animacion => animacion.cancel());
@@ -132,6 +134,7 @@ if (formulario) {
     anterior.addEventListener('click', () => paginar(pagina-1));
     siguiente.addEventListener('click', () => paginar(pagina+1));
     for (const x of fichas) {
+        x.casilla.removeAttribute('name');
         mostrarCantidad(x);
         x.ficha.querySelector('.catalogo-cantidad').hidden = false;
         for (const boton of [x.menos, x.mas]) boton.addEventListener('click', () => {

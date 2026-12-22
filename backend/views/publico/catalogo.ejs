@@ -13,23 +13,15 @@
             <div class="acciones"><button class="boton principal">Buscar</button><a class="boton contorno" href="<%= limpiar %>" data-limpiar-catalogo>Limpiar</a></div>
         </form>
         <form action="/presupuesto" method="get" data-seleccion data-cupo="<%= cupoSeleccion %>" data-max-cantidad="<%= maximaCantidad %>">
-            <div data-cantidades hidden><% for (const p of elegidos) { if (p.cantidad > 1) { %><input type="hidden" name="cantidad_<%= p.codigo %>" value="<%= p.cantidad %>"><% } } %></div>
-            <section class="catalogo-seleccion" aria-labelledby="catalogo-seleccion-titulo">
-                <div class="catalogo-seleccion-cabecera">
-                    <div><h2 id="catalogo-seleccion-titulo">Mi selección</h2><p role="status" data-contador>Hasta <%= cupoSeleccion %> repuestos por consulta</p></div>
-
-                </div>
-                <ul class="grilla catalogo-tarjetas" data-elegidos>
-                    <% for (const p of elegidos) { %><%- include('producto', {p, seleccionar:true, elegido:true, orden:ordenResultados.get(p.codigo) ?? -1}) %><% } %>
-                </ul>
-            </section>
+            <div data-campos-consulta hidden><% for (const p of elegidos) { if (p.cantidad > 1) { %><input type="hidden" name="cantidad_<%= p.codigo %>" value="<%= p.cantidad %>"><% } } %></div>
             <section aria-labelledby="catalogo-resultados">
                 <h2 class="catalogo-resultados-titulo" id="catalogo-resultados" tabindex="-1">Repuestos disponibles para consultar</h2>
                 <p data-resultados role="status"><%= productos.length %> <%= productos.length === 1 ? 'repuesto encontrado' : 'repuestos encontrados' %></p>
                 <ul class="grilla catalogo-tarjetas" data-resultados-lista>
+                    <% for (const p of [...elegidos].reverse()) { %><%- include('producto', {p, seleccionar:true, elegido:true, orden:ordenResultados.get(p.codigo) ?? -1}) %><% } %>
                     <% for (const p of productos) { if (!codigosElegidos.has(p.codigo)) { %><%- include('producto', {p, seleccionar:true, elegido:false, orden:ordenResultados.get(p.codigo)}) %><% } } %>
                 </ul>
-                <p class="vacio" data-sin-resultados <%= productos.some(p => !codigosElegidos.has(p.codigo)) ? 'hidden' : '' %>><%= productos.length ? 'Los repuestos de esta búsqueda ya están en tu selección.' : 'No encontramos repuestos con esos filtros.' %> <a class="boton contorno" href="/contacto">Consultá con Taller Roma</a></p>
+                <p class="vacio" data-sin-resultados <%= productos.length ? 'hidden' : '' %>>No encontramos repuestos con esos filtros. <a class="boton contorno" href="/contacto">Consultá con Taller Roma</a></p>
                 <nav class="catalogo-paginas" aria-label="Páginas de repuestos" data-paginas hidden>
                     <button type="button" class="boton contorno" data-anterior aria-label="Página anterior">←</button>
                     <span data-pagina class="roma-solo-lectura"></span>
@@ -40,7 +32,7 @@
             <section class="catalogo-consulta">
                 <p class="ceja">TU PRÓXIMO PRESUPUESTO</p>
                 <h2>¿Encontraste lo que necesitabas?</h2>
-                <p data-contador-final>Agregá repuestos para revisar tu consulta.</p>
+                <p role="status" data-contador>Agregá repuestos para revisar tu consulta.</p>
                 <button class="boton principal" type="submit" data-revisar>Solicitar presupuesto <span aria-hidden="true">→</span></button>
             </section>
         </form>

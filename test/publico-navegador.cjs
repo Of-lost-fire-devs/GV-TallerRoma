@@ -95,7 +95,6 @@ module.exports = async ({origin,db}) => {
             await page.getByRole('button',{name:'Buscar',exact:true}).click();
             await page.getByText('1 repuesto encontrado').waitFor();
             await page.getByRole('link',{name:'Limpiar'}).click();
-            const eligio = page.locator('[data-elegidos]');
             const resultados = page.locator('[data-resultados-lista]');
             const tarjeta = (lista,nombre) => lista.locator('[data-repuesto]').filter({has:page.getByRole('heading',{name:nombre,exact:true})});
             const cambiar = (lista,nombre) => tarjeta(lista,nombre).locator('.catalogo-elegir').click();
@@ -107,30 +106,34 @@ module.exports = async ({origin,db}) => {
             assert.equal(await bujia.getByRole('button',{name:'Reducir cantidad'}).isDisabled(),true);
             await bujia.getByRole('button',{name:'Aumentar cantidad'}).click();
             await cambiar(resultados,'Bujía de prueba');
-            await tarjeta(eligio,'Bujía de prueba').waitFor();
-            assert.equal(await tarjeta(resultados,'Bujía de prueba').count(),0);
-            await cambiar(eligio,'Bujía de prueba');
-            await tarjeta(resultados,'Bujía de prueba').waitFor();
-            assert.equal(await tarjeta(eligio,'Bujía de prueba').count(),0);
+            assert.equal(await resultados.locator('[data-repuesto]:visible').first().locator('h3').textContent(),'Bujía de prueba');
+            assert.equal(await resultados.locator('.ficha-elegida').count(),1);
+            assert.equal(await page.getByRole('heading',{name:'Mi selección',exact:true}).count(),0);
             await cambiar(resultados,'Bujía de prueba');
-            await tarjeta(eligio,'Bujía de prueba').getByRole('button',{name:'Aumentar cantidad'}).click();
-            await tarjeta(eligio,'Bujía de prueba').getByRole('button',{name:'Reducir cantidad'}).click();
+            assert.equal(await resultados.locator('.ficha-elegida').count(),0);
+            await cambiar(resultados,'Bujía de prueba');
+            await bujia.getByRole('button',{name:'Aumentar cantidad'}).click();
+            await bujia.getByRole('button',{name:'Reducir cantidad'}).click();
             await page.getByRole('textbox',{name:'Repuesto'}).fill('filtro de prueba');
             await page.getByRole('button',{name:'Buscar',exact:true}).click();
-            await tarjeta(eligio,'Bujía de prueba').waitFor();
+            await resultados.locator('.ficha-elegida').first().waitFor({state:'hidden'});
             assert.equal(await tarjeta(resultados,'Correa de prueba').count(),0);
             await cambiar(resultados,'Filtro de prueba');
             await page.getByRole('link',{name:'Limpiar'}).click();
-            await tarjeta(eligio,'Filtro de prueba').waitFor();
-            assert.equal(await eligio.locator('[data-repuesto]').count(),2);
+            await tarjeta(resultados,'Filtro de prueba').waitFor();
+            assert.deepEqual(await resultados.locator('.ficha-elegida:visible h3').allTextContents(),['Filtro de prueba','Bujía de prueba']);
             await sinDesborde(page);
+            assert.deepEqual(await page.locator('form[data-seleccion]').evaluate(form=>[...new FormData(form)]),[
+                ['repuesto','VID-1'],['cantidad_VID-1','2'],['repuesto','VID-2']
+            ]);
             await page.getByRole('button',{name:'Solicitar presupuesto'}).click();
+            await page.waitForURL(url=>url.pathname==='/presupuesto' && url.searchParams.has('repuesto'));
             await page.getByRole('heading',{name:'Mi selección'}).waitFor();
             assert.match(await page.locator('.seleccion-lista').textContent(),/VID-1 · Cantidad: 2/);
             await sinDesborde(page);
             await page.getByRole('link',{name:'Volver al catálogo'}).click();
-            await tarjeta(eligio,'Bujía de prueba').waitFor();
-            assert.equal(await eligio.locator('[data-repuesto]').count(),2);
+            await tarjeta(resultados,'Bujía de prueba').waitFor();
+            assert.deepEqual(await resultados.locator('.ficha-elegida:visible h3').allTextContents(),['Filtro de prueba','Bujía de prueba']);
             await page.getByRole('link',{name:'Presupuesto',exact:true}).click();
             await page.getByRole('link',{name:'Continuar en mi cuenta'}).click();
             await page.locator('#identificador').fill('cliente_demo');
@@ -162,6 +165,16 @@ module.exports = async ({origin,db}) => {
             assert.equal(await listaCupo.locator('[data-numeros] button').count(),width===390 ? 4 : 2);
             await listaCupo.getByRole('button',{name:'Página 2',exact:true}).click();
             assert.match(await tarjetas.first().textContent(),width===390 ? /catálogo 11/ : /catálogo 31/);
+            const original = await tarjetas.first().locator('h3').textContent();
+            await tarjetas.first().locator('.catalogo-elegir').click();
+            assert.equal(await tarjetas.first().locator('h3').textContent(),original);
+            assert.equal(await listaCupo.locator('[aria-current=page][aria-label="Página 1"]').count(),1);
+            assert.equal(await tarjetas.count(),width===390 ? 10 : 30);
+            await listaCupo.reload();
+            assert.equal(await tarjetas.first().locator('h3').textContent(),original);
+            await tarjetas.first().locator('.catalogo-elegir').click();
+            assert.equal(await tarjetas.first().locator('h3').textContent(),original);
+            assert.equal(await listaCupo.locator('[aria-current=page][aria-label="Página 2"]').count(),1);
             if (width===390) {
                 await listaCupo.getByRole('button',{name:'Página 4',exact:true}).click();
                 assert.equal(await tarjetas.count(),2);
@@ -170,11 +183,11 @@ module.exports = async ({origin,db}) => {
                 await sinDesborde(listaCupo);
             }
             await listaCupo.getByRole('button',{name:'Página 1',exact:true}).click();
-            const tachos = listaCupo.locator('[data-resultados-lista] [data-repuesto]:visible .catalogo-elegir');
+            const tachos = grilla.locator('[data-repuesto]:not(.ficha-elegida):visible .catalogo-elegir');
             for (let i=0;i<10;i++) await tachos.first().click();
             assert.match(await listaCupo.locator('[data-contador]').textContent(),/10 de 10/);
             assert.equal(await listaCupo.locator('[data-resultados-lista] input[type=checkbox]:disabled').count(),22);
-            await listaCupo.locator('[data-elegidos] .catalogo-elegir').first().click();
+            await grilla.locator('.ficha-elegida .catalogo-elegir').first().click();
             assert.equal(await listaCupo.locator('[data-resultados-lista] input[type=checkbox]:disabled').count(),0);
             await sinDesborde(listaCupo);
             await pruebaCupo.close();
@@ -221,7 +234,7 @@ module.exports = async ({origin,db}) => {
             assert.deepEqual(externas,[]);
             await context.close();
         }
-        console.log('OK: portada, carrusel, filtros y selección hasta presupuesto y administración de vidriera en Chromium 390/1280 px');
+        console.log('OK: selección en la misma grilla, posición original, cantidades y paginación en Chromium 390/1280 px');
     } finally {
         await browser.close();
         await db.query("DELETE FROM productos WHERE codigo LIKE 'CAT-PRUEBA-%'");

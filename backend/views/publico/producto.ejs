@@ -1,5 +1,5 @@
 <% const elegido = seleccionar && locals.elegido; %>
-<li class="ficha<%= elegido ? ' ficha-elegida' : '' %>"<% if (seleccionar) { %> data-repuesto data-orden="<%= locals.orden %>" data-cantidad="<%= p.cantidad || 1 %>"<% } %>>
+<li class="ficha<%= elegido ? ' ficha-elegida' : '' %>"<% if (seleccionar) { %> data-repuesto data-orden="<%= locals.orden %>" data-cantidad="<%= p.cantidad || 1 %>" <%= locals.orden < 0 ? 'hidden' : '' %><% } %>>
     <div class="foto">
         <% if (seleccionar) { %><span class="catalogo-insignia" <%= elegido ? '' : 'hidden' %>>✓ Seleccionado</span><% } %>
         <% if (seleccionar) { %><span class="catalogo-sin-foto">Imagen no disponible</span>
