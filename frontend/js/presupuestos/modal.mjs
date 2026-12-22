@@ -8,7 +8,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
     const modal = $('presupuestoModal');
     const esAdmin = API.startsWith('/admin/');
     let consultaDetalle = 0, detalleActual = null;
-    let modo = 'detalle', guardando = false, nuevoEstado = null;
+    let modo = 'detalle', guardando = false, nuevoEstado = null, borradorRespuesta = null;
 
     const transiciones = {
         pendiente: ['cancelado'],
@@ -92,6 +92,8 @@ export function modalPresupuesto({ cargarPresupuestos }) {
 
         $('revisarPresupuesto').disabled = guardando || !puedeRevisar();
         $('responderPresupuesto').disabled = guardando || !puedeResponder();
+        $('respuestaRevisar').hidden = modo !== 'respuesta' || !puedeRevisar();
+        $('respuestaRevisar').disabled = guardando;
 
         Object.entries(accionesEstado).forEach(([destino, accion]) => {
             const permitido = puedeCambiarEstado(destino);
@@ -147,7 +149,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
     function bloquearGuardado(bloqueado) {
         guardando = bloqueado;
 
-        $('revisionForm').querySelectorAll('input')
+        $('revisionForm').querySelectorAll('input,[data-paso]')
             .forEach(input => { input.disabled = bloqueado; });
 
         $('respuestaTexto').disabled = bloqueado;
@@ -187,12 +189,16 @@ export function modalPresupuesto({ cargarPresupuestos }) {
 
         tarjeta.insertAdjacentHTML('beforeend', `
             <div class="presupuesto-revision-campos">
-                <label>
-                    Cantidad confirmada
-                    <input type="number" class="revision-cantidad"
-                        min="0" max="${maximo}" step="1" value="${cantidad}" required>
-                    <small>Máximo disponible: ${maximo}</small>
-                </label>
+                <div class="presupuesto-cantidad-control">
+                    <label for="revisionCantidad-${Number(p.producto_id)}">Cantidad confirmada</label>
+                    <div class="presupuesto-cantidad-pasos">
+                        <button type="button" class="presupuesto-btn" data-paso="-1" aria-label="Quitar una unidad">−</button>
+                        <input id="revisionCantidad-${Number(p.producto_id)}" type="number" inputmode="numeric"
+                            class="revision-cantidad" min="0" max="${maximo}" step="1" value="${cantidad}" required>
+                        <button type="button" class="presupuesto-btn" data-paso="1" aria-label="Sumar una unidad">+</button>
+                    </div>
+                    <small>Máximo para este pedido: ${maximo}</small>
+                </div>
                 <label>
                     Precio unitario confirmado ($)
                     <input type="number" class="revision-precio"
@@ -221,6 +227,9 @@ export function modalPresupuesto({ cargarPresupuestos }) {
             const cantidad = tarjeta.querySelector('.revision-cantidad');
             const precio = tarjeta.querySelector('.revision-precio');
             const subtotal = tarjeta.querySelector('.revision-subtotal');
+            const actual = Number(cantidad.value);
+            tarjeta.querySelector('[data-paso="-1"]').disabled = guardando || actual <= 0;
+            tarjeta.querySelector('[data-paso="1"]').disabled = guardando || actual >= Number(cantidad.max);
 
             if (!cantidad.checkValidity() || !precio.checkValidity() ||
                 !Number.isInteger(Number(cantidad.value)) || !precioValido(precio.value)) {
@@ -248,8 +257,13 @@ export function modalPresupuesto({ cargarPresupuestos }) {
     }
 
     function iniciarRevision() {
-        if (!puedeRevisar() || guardando || modo !== 'detalle') return;
+        if (!puedeRevisar() || guardando || !['detalle','respuesta'].includes(modo)) return;
 
+        if (modo === 'respuesta') borradorRespuesta = {
+            mensaje: $('respuestaTexto').value,
+            publicar: $('respuestaPublicar').checked,
+            decision: $('respuestaDecision').value
+        };
         cambiarModo('revision');
         renderizarColeccion('revisionProductos', detalleActual.productos, crearProductoRevision);
         actualizarTotalesRevision();
@@ -331,7 +345,10 @@ export function modalPresupuesto({ cargarPresupuestos }) {
 
         cambiarModo('respuesta');
         $('respuestaForm').reset();
-        $('respuestaDecision').value = puedeAceptar() ? 'aceptado' : 'rechazado';
+        $('respuestaDecision').value = borradorRespuesta?.decision ?? (puedeAceptar() ? 'aceptado' : 'rechazado');
+        $('respuestaTexto').value = borradorRespuesta?.mensaje ?? '';
+        $('respuestaPublicar').checked = borradorRespuesta?.publicar ?? false;
+        borradorRespuesta = null;
 
         texto('respuestaDestinatario',
             registrado ? p.usuario || p.cliente : p.cliente || 'No informado');
@@ -510,10 +527,12 @@ export function modalPresupuesto({ cargarPresupuestos }) {
         // El servidor confirmó la operación.
         // Un fallo de recarga no debe provocar otro envío.
 
+        let volverAlBorrador = false;
         try {
             cambiarModo('detalle');
 
             const actualizado = await abrirDetalle(id);
+            volverAlBorrador = actualizado && operacion === 'revision' && Boolean(borradorRespuesta);
             const listadoActualizado = await cargarPresupuestos();
 
             if (modal.open) {
@@ -530,6 +549,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
 
         } finally {
             bloquearGuardado(false);
+            if (volverAlBorrador) iniciarRespuesta();
         }
     }
 
@@ -629,14 +649,25 @@ export function modalPresupuesto({ cargarPresupuestos }) {
     }
 
     function cancelarEdicion() {
-        if (!guardando && confirmarDescarte()) cambiarModo('detalle');
+        if (guardando || !confirmarDescarte()) return;
+        const volverAlBorrador = modo === 'revision' && Boolean(borradorRespuesta);
+        cambiarModo('detalle');
+        if (volverAlBorrador) iniciarRespuesta();
     }
 
     function cerrarDetalle() {
         if (!guardando && confirmarDescarte()) modal?.close();
     }
     $('revisarPresupuesto').addEventListener('click', iniciarRevision);
+    $('respuestaRevisar').addEventListener('click', iniciarRevision);
     $('cancelarRevision').addEventListener('click', cancelarEdicion);
+    $('revisionProductos').addEventListener('click', evento => {
+        const boton = evento.target.closest('[data-paso]');
+        if (!boton || guardando) return;
+        const campo = boton.closest('.presupuesto-cantidad-pasos').querySelector('input');
+        campo.value = Math.min(Number(campo.max), Math.max(0, Math.trunc(Number(campo.value)) + Number(boton.dataset.paso)));
+        actualizarTotalesRevision();
+    });
     $('revisionForm').addEventListener('input', actualizarTotalesRevision);
     $('revisionForm').addEventListener('submit', guardarRevision);
 
@@ -665,6 +696,7 @@ export function modalPresupuesto({ cargarPresupuestos }) {
     modal.addEventListener('close', () => {
         consultaDetalle++;
         detalleActual = null;
+        borradorRespuesta = null;
         cambiarModo('detalle');
         renderizarRespuestaRegistrada(null);
     });

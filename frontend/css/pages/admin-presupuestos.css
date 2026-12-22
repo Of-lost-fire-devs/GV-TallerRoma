@@ -846,3 +846,11 @@
     .presupuesto-btn,
     .presupuesto-respuesta-campo textarea { transition: none; }
 }
+
+.presupuesto-cantidad-control { display:grid; gap:8px; min-width:0; }
+.presupuesto-cantidad-pasos { display:grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap:4px; }
+.presupuesto-cantidad-pasos button.presupuesto-btn { min-height:44px; min-width:0; padding:0; font-size:1.2rem; }
+.presupuesto-cantidad-pasos input { padding-inline:4px; text-align:center; appearance:textfield; }
+.presupuesto-cantidad-pasos input::-webkit-inner-spin-button { appearance:none; }
+.presupuesto-cantidad-pasos [data-paso="1"]:not(:disabled) { color:#4ade80; }
+@media(max-width: 520px) { .presupuesto-cantidad-control { grid-column:1 / -1; } }

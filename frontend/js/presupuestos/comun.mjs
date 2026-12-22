@@ -87,6 +87,7 @@ const stockModificado = productos =>
 
 function resumenConfirmado(productos) {
     return productos.reduce((resumen, p) => {
+        if (!revisionCompleta(p)) return resumen;
         const cantidad = Number(p.cantidad_confirmada);
         resumen.unidades += cantidad;
         resumen.total += BigInt(cantidad) * precioCentavos(p.precio_confirmado);

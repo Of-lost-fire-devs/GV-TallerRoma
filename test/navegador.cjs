@@ -31,7 +31,7 @@ async function presupuestoCliente({ page, admin, orden, producto, width }) {
     await sinDesborde(page);
     assert.equal(await page.locator('select[name=orden_id]').inputValue(), String(orden.id));
     await page.locator('input[name=codigo]').first().fill(producto.codigo);
-    await page.locator('input[name=cantidad]').first().fill('1');
+    await page.locator('input[name=cantidad]').first().fill('5');
     await Promise.all([
         page.waitForURL(/\/cliente\/presupuestos\/\d+\?guardado=1$/),
         page.getByRole('button', { name:'Enviar solicitud' }).click()
@@ -42,15 +42,45 @@ async function presupuestoCliente({ page, admin, orden, producto, width }) {
     const id = cotizacion.split('/').at(-1);
     await ruta(admin, '/admin/presupuestos?solicitud=' + id);
     await admin.locator('#presupuestoModal[open] #detalleEstado').getByText('Revisado', {exact:true}).waitFor();
-    await admin.getByRole('button', { name:'Confirmar cantidades y precios', exact:true }).click();
-    await admin.getByRole('button', { name:'Guardar revisión', exact:true }).click();
-    await admin.getByText('Revisión guardada correctamente.', { exact:true }).waitFor();
-    await admin.getByRole('button', { name:'Responder presupuesto', exact:true }).click();
-    const control = admin.getByRole('checkbox', { name:/Mostrar la respuesta/ });
-    assert.equal(await control.isChecked(), false);
     const respuesta = 'Respuesta visible para cliente ' + width;
-    await admin.locator('#respuestaTexto').fill(respuesta);
-    if (width === 390) await control.check();
+    if (width === 390) {
+        await admin.getByRole('button', { name:'Responder presupuesto' }).click();
+        await admin.locator('#respuestaDecision').selectOption('aceptado');
+        await admin.locator('#respuestaTexto').fill(respuesta);
+        await admin.locator('#respuestaPublicar').check();
+        assert.ok(await admin.locator('#guardarRespuesta').isDisabled());
+        await admin.locator('#respuestaRevisar').click();
+    } else await admin.getByRole('button', { name:'Confirmar cantidades y precios' }).click();
+
+    const cantidad = admin.getByLabel('Cantidad confirmada',{exact:true});
+    const sumar = admin.getByRole('button',{name:'Sumar una unidad'});
+    const quitar = admin.getByRole('button',{name:'Quitar una unidad'});
+    assert.equal(await cantidad.inputValue(),'5');
+    assert.ok(await sumar.isDisabled());
+    await quitar.click();
+    assert.equal(await cantidad.inputValue(),'4');
+    await sumar.click();
+    assert.equal(await cantidad.inputValue(),'5');
+    await cantidad.fill('6');
+    assert.ok(await admin.locator('#guardarRevision').isDisabled());
+    await cantidad.fill('0');
+    assert.ok(await quitar.isDisabled());
+    await cantidad.fill('5');
+    assert.equal(await admin.locator('#revisionCantidad').textContent(),'5');
+    await sinDesborde(admin);
+    await admin.getByRole('button', { name:'Guardar revisión', exact:true }).click();
+    if (width === 390) {
+        await admin.locator('#respuestaContenido').waitFor();
+        assert.equal(await admin.locator('#respuestaTexto').inputValue(),respuesta);
+        assert.equal(await admin.locator('#respuestaDecision').inputValue(),'aceptado');
+        assert.equal(await admin.locator('#respuestaCantidad').textContent(),'5');
+    } else {
+        await admin.getByText('Revisión guardada correctamente.', { exact:true }).waitFor();
+        await admin.getByRole('button', { name:'Responder presupuesto', exact:true }).click();
+        await admin.locator('#respuestaTexto').fill(respuesta);
+    }
+    const control = admin.getByRole('checkbox', { name:/Mostrar la respuesta/ });
+    assert.equal(await control.isChecked(), width === 390);
     await admin.getByRole('button', { name:'Registrar respuesta', exact:true }).click();
     await admin.getByText('Respuesta registrada correctamente.', { exact:true }).waitFor();
     if (width !== 390) {
@@ -71,7 +101,7 @@ async function presupuestoCliente({ page, admin, orden, producto, width }) {
     await sinDesborde(page);
 }
 
-module.exports = async ({ origin, cliente, orden, ordenCancelada, repuestoCancelado, producto, db }) => {
+module.exports = async ({ origin, cliente, orden, ordenCancelada, repuestoCancelado, producto, productoPresupuesto, db }) => {
     const { chromium } = require(process.env.ROMA_PLAYWRIGHT_MODULE || 'playwright');
     const browser = await chromium.launch({
         ...(process.env.ROMA_BROWSER_EXECUTABLE ? { executablePath: process.env.ROMA_BROWSER_EXECUTABLE } : {}),
@@ -149,7 +179,7 @@ module.exports = async ({ origin, cliente, orden, ordenCancelada, repuestoCancel
                 assert.equal(r.status(), 200);
             }
             const clienteUI = await nuevoContexto();
-            await presupuestoCliente({page:clienteUI.page, admin:page, orden, producto, width});
+            await presupuestoCliente({page:clienteUI.page, admin:page, orden, producto:productoPresupuesto, width});
             await clienteUI.context.close();
             assert.deepEqual(externas, [], 'La app depende de recursos de Internet');
             assert.deepEqual(errores, []);

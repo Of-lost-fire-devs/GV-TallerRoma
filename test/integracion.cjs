@@ -391,7 +391,9 @@ async function main() {
      await api('/ordenes/'+ordenCancelada.id+'/repuestos','POST',{producto_id:prod.id,cantidad:1},201);
      await api('/ordenes/'+ordenCancelada.id+'/estado','PATCH',{estado:'cancelado',observaciones:'Cancelación para prueba en navegador'});
      const { repuestos: [repuestoCancelado] } = await api('/ordenes/'+ordenCancelada.id+'/repuestos');
-     await require('./navegador.cjs')({ origin, cliente:c, orden:asignada, ordenCancelada, repuestoCancelado, producto:prod, db });
+     const productoPresupuesto=await api('/productos','POST',{codigo:'PRES-5',nombre:'Cinco unidades de prueba',categoria_id:cat.id,marca_id:marca.id,precio:20,stock:5},201);
+     await require('./navegador.cjs')({ origin, cliente:c, orden:asignada, ordenCancelada, repuestoCancelado, producto:prod, productoPresupuesto, db });
+     assert.equal((await db.query('SELECT stock FROM productos WHERE id=$1',[productoPresupuesto.id])).rows[0].stock,5);
      await require('./cobros-ui.cjs')({ origin, producto:prod, db });
  }
  await require('./orden-estimacion.cjs')({api,req,csrf,db,cliente:c,vehiculo:v,producto:prod});
