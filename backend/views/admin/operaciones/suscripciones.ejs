@@ -1,29 +1,62 @@
+<% const fecha = f => f ? f.split('-').reverse().join('/') : '—';
+const etiquetas = {activa:'Activa',programada:'Programada',gracia:'En plazo de gracia',
+    suspendida:'Desactivada por falta de pago',cancelada:'Desactivada manualmente',pendiente:'Pendiente',vencida:'Vencida'}; %>
 <section class="panel-seccion">
-    <h2>Nueva suscripción</h2>
-    <p>Se guarda pendiente con el precio actual del plan. La activación no cobra automáticamente.</p>
-    <form method="post" action="/admin/suscripciones" class="op-form">
+    <h2>Activar ficha de suscripción</h2>
+    <p>Elegí un particular o una empresa. Si no elegís vehículo, el plan queda asociado a la ficha del cliente. Activar no registra un cobro.</p>
+    <p><a href="/admin/planes">Editar planes y portada</a></p>
+    <form method="post" action="/admin/suscripciones/activar" class="op-form" data-activar-ficha>
         <input name="_csrf" type="hidden" value="<%= csrf %>">
-        <label>Vehículo <select name="vehiculo_cliente_id" required><option value="">Elegir</option>
-            <% datos.vehiculos.forEach(v=>{ %><option value="<%= v.id %>"><%= v.etiqueta %></option><% }); %></select></label>
-        <label>Plan activo <select name="plan_id" required><option value="">Elegir</option>
-            <% datos.planes.forEach(p=>{ %><option value="<%= p.id %>"><%= p.nombre %> · $ <%= p.precio_mensual %></option><% }); %></select></label>
-        <label>Inicio <input name="fecha_inicio" type="date" required></label>
-        <label>Vencimiento (inclusive) <input name="fecha_vencimiento" type="date" required></label>
-        <button class="roma-sumar" <%= datos.vehiculos.length && datos.planes.length ? '' : 'disabled' %>>Registrar</button>
+        <label>Cliente o empresa <select name="cliente_id" required><option value="">Elegir</option>
+            <% for (const c of datos.clientes) { %><option value="<%= c.id %>"><%= [c.nombre,c.tipo === 'empresa' ? 'Empresa' : 'Particular',c.documento].filter(Boolean).join(' · ') %></option><% } %></select></label>
+        <label>Vehículo (opcional) <select name="vehiculo_cliente_id"><option value="">Ficha del cliente</option>
+            <% for (const v of datos.vehiculos) { %><option value="<%= v.id %>" data-cliente="<%= v.cliente_id %>"><%= v.etiqueta %></option><% } %></select></label>
+        <label>Plan <select name="plan_id" required><option value="">Elegir</option>
+            <% for (const p of datos.planes) { %><option value="<%= p.id %>"><%= p.nombre %> · <%= datos.moneda(p.precio_mensual) %>/mes</option><% } %></select></label>
+        <label>Primer vencimiento e inicio <input name="fecha_inicio" type="date" min="<%= datos.hoy %>" value="<%= datos.hoy %>" required></label>
+        <button class="roma-sumar" <%= datos.clientes.length && datos.planes.length ? '' : 'disabled' %>>Activar ficha</button>
     </form>
+    <% if (!datos.planes.length) { %><p>Para activar una ficha, creá un plan activo con precio mensual mayor que cero.</p><% } %>
 </section>
-<section class="panel-seccion"><h2>Suscripciones recientes</h2>
+<section class="panel-seccion"><h2>Estado de las fichas</h2>
     <% if (!datos.suscripciones.length) { %><p>Todavía no hay suscripciones.</p><% } %>
-    <% datos.suscripciones.forEach(s=>{ %><article class="op-fila">
-        <strong>#<%= s.id %> · <%= s.vehiculo %> · <%= s.plan %></strong>
-        <p><%= s.estado_visible %> · $ <%= s.precio_mensual %> ·
-        <%= s.inicio_iso ? s.inicio_iso.split('-').reverse().join('/') : '—' %> a
-        <%= s.fin_iso ? s.fin_iso.split('-').reverse().join('/') : '—' %></p>
+    <% for (const s of datos.suscripciones) { %><article class="op-fila">
+        <strong>#<%= s.id %> · <%= s.cliente %> · <%= s.plan %></strong>
+        <p><%= s.vehiculo || (s.cliente_tipo==='empresa' ? 'Ficha de empresa' : 'Ficha particular') %> · <%= etiquetas[s.estado_visible] %> · <%= datos.moneda(s.precio_mensual) %>/mes</p>
+        <% if (s.mensual) { %>
+            <% if (s.estado==='activa') { %>
+                <p><strong><%= s.dias_cobro>0 && s.pagado_iso ? 'Al día' : s.estado_visible==='programada' ? 'Inicio programado' : 'Mensualidad impaga' %></strong>
+                    · Vencimiento: <%= fecha(s.proximo_iso) %>
+                    <% if (s.dias_cobro>0) { %> · Faltan <%= s.dias_cobro %> días<% }
+                       else if (s.dias_cobro===0) { %> · Vence hoy<% }
+                       else if (s.dias_gracia>=0) { %> · <%= s.dias_gracia===0 ? 'Último día de gracia' : 'Quedan '+s.dias_gracia+' días de gracia' %><% } %></p>
+                <% if (s.estado_visible==='suspendida') { %><p>Terminó el plazo de <%= datos.gracia %> días. Para retomar la cobertura, activá una ficha nueva.</p><% } %>
+            <% } %>
+            <% if (s.estado==='activa' && s.dias_cobro<=0 && s.dias_gracia>=0) { %>
+                <details>
+                    <summary>Registrar pago</summary>
+                    <form method="post" action="/admin/suscripciones/<%= s.id %>/pagos" class="op-form" data-pago-mensual>
+                        <input name="_csrf" type="hidden" value="<%= csrf %>">
+                        <input name="periodo" type="hidden" value="<%= s.proximo_iso %>">
+                        <input name="operacion_id" type="hidden" value="<%= s.operacion %>">
+                        <p>Registrá solo un pago ya recibido. Se suma <strong><%= datos.moneda(s.precio_mensual) %></strong> a la caja del día.</p>
+                        <label>Método <select name="metodo">
+                            <option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option>
+                        </select></label>
+                        <label>Tipo de tarjeta (si corresponde) <select name="tipo_tarjeta">
+                            <option value="">Elegir</option><option value="debito">Débito</option><option value="credito">Crédito</option>
+                        </select></label>
+                        <button class="roma-sumar">Registrar mensualidad</button>
+                    </form>
+                </details>
+            <% } %>
+        <% } else { %><p>Período anterior: <%= fecha(s.inicio_iso) %> a <%= fecha(s.fin_iso) %>. No se registran mensualidades en esta ficha.</p><% } %>
         <% if (['pendiente','activa'].includes(s.estado) && s.estado_visible!=='vencida') { %>
-        <form method="post" action="/admin/suscripciones/<%= s.id %>/estado" class="op-acciones">
-            <input name="_csrf" type="hidden" value="<%= csrf %>">
-            <% if (s.estado==='pendiente') { %><button name="estado" value="activa">Activar</button><% } %>
-            <button name="estado" value="cancelada" class="op-secundario">Cancelar suscripción</button>
-        </form><% } %>
-    </article><% }); %>
+            <form method="post" action="/admin/suscripciones/<%= s.id %>/estado" class="op-acciones">
+                <input name="_csrf" type="hidden" value="<%= csrf %>">
+                <% if (s.estado==='pendiente') { %><button name="estado" value="activa">Activar período anterior</button><% } %>
+                <button name="estado" value="cancelada" class="op-secundario">Desactivar ficha</button>
+            </form>
+        <% } %>
+    </article><% } %>
 </section>

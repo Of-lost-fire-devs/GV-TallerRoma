@@ -29,8 +29,10 @@ exports.crearAsistencia = (d, usuario) => transaccion(async c => {
     await vehiculoActivo(c,vehiculo);
     if (tecnico && !await uno("SELECT id FROM usuarios WHERE id=$1 AND activo AND rol='tecnico' FOR SHARE",[tecnico],c))
         V.error('El técnico no está activo.',409);
-    const sus = await uno(`SELECT id FROM suscripciones WHERE vehiculo_cliente_id=$1 AND ${vigencia}
-        ORDER BY id DESC LIMIT 1 FOR SHARE`,[vehiculo],c);
+    const sus = await uno(`SELECT s.id FROM suscripciones_vigencia s
+        JOIN vehiculos_clientes vc ON vc.cliente_id=s.cliente_id AND vc.id=$1
+        WHERE (s.vehiculo_cliente_id=$1 OR s.vehiculo_cliente_id IS NULL) AND ${vigencia}
+        ORDER BY (s.vehiculo_cliente_id IS NOT NULL) DESC,s.id DESC LIMIT 1`,[vehiculo],c);
     const asistencia = await uno(`INSERT INTO asistencias(vehiculo_cliente_id,suscripcion_id,tecnico_id,creado_por,tipo,
         ubicacion,destino,distancia_km,descripcion,costo) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
         [vehiculo,sus?.id??null,tecnico,usuario,tipo,ubicacion,destino,distancia,nota,costo],c);

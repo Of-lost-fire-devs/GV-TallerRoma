@@ -73,7 +73,11 @@ async function main() {
  await db.query(fs.readFileSync('database/schema.sql','utf8'));
  await db.query(fs.readFileSync('database/seed.sql','utf8'));
  const migracion=fs.readFileSync('database/migrations/001_operaciones_taller.sql','utf8');
- await db.query('DROP INDEX pagos_operacion_idx; ALTER TABLE pagos DROP COLUMN operacion_id, DROP COLUMN anulado_en, DROP COLUMN anulado_por, DROP COLUMN motivo_anulacion');
+ await db.query(`DROP VIEW suscripciones_vigencia; DROP INDEX pagos_operacion_idx;
+    ALTER TABLE pagos DROP COLUMN operacion_id, DROP COLUMN anulado_en, DROP COLUMN anulado_por, DROP COLUMN motivo_anulacion,
+        DROP COLUMN suscripcion_id, DROP COLUMN periodo_desde, DROP COLUMN periodo_hasta;
+    ALTER TABLE planes DROP COLUMN publicado, DROP COLUMN orden_publico;
+    ALTER TABLE suscripciones DROP COLUMN cliente_id, DROP COLUMN mensual, ALTER COLUMN vehiculo_cliente_id SET NOT NULL`);
  await db.query(migracion);
  await db.query(migracion);
  console.log('OK: migración de pagos aplicada y repetible');
@@ -101,7 +105,29 @@ async function main() {
  INSERT INTO productos(codigo,nombre,categoria_id,marca_id,precio,stock)
  SELECT 'HIST-008','Repuesto previo',categoria.id,marca.id,123.45,7 FROM categoria,marca
  RETURNING id,precio,stock`);
+ const {rows:[susAnterior]}=await db.query(`WITH c AS (
+    INSERT INTO clientes(nombre) VALUES ('Ficha antigua de prueba') RETURNING id
+ ), m AS (
+    INSERT INTO vehiculos(marca,modelo,tipo) VALUES ('Modelo de migración','Temporal','auto') RETURNING id
+ ), v AS (
+    INSERT INTO vehiculos_clientes(cliente_id,vehiculo_id,patente)
+        SELECT c.id,m.id,'AB999DC' FROM c,m RETURNING id
+ ), p AS (
+    INSERT INTO planes(nombre,precio_mensual) VALUES ('Plan previo a la migración',15) RETURNING id
+ )
+ INSERT INTO suscripciones(vehiculo_cliente_id,plan_id,precio_mensual,estado,fecha_inicio,fecha_vencimiento)
+    SELECT v.id,p.id,15,'activa','2020-01-01','2099-01-01' FROM v,p RETURNING id,vehiculo_cliente_id,plan_id`);
  await iniciar();
+ const {rows:[susMigrada]}=await db.query(`SELECT s.cliente_id, v.cliente_id AS dueño, s.mensual, s.estado,
+    s.precio_mensual::text, p.publicado FROM suscripciones s JOIN vehiculos_clientes v ON v.id=s.vehiculo_cliente_id
+    JOIN planes p ON p.id=s.plan_id WHERE s.id=$1`,[susAnterior.id]);
+ assert.deepEqual(susMigrada,{cliente_id:susMigrada.dueño,dueño:susMigrada.dueño,mensual:false,estado:'activa',precio_mensual:'15.00',publicado:false});
+ await db.query('DELETE FROM suscripciones WHERE id=$1',[susAnterior.id]);
+ await db.query('DELETE FROM planes WHERE id=$1',[susAnterior.plan_id]);
+ const {rows:[modeloAnterior]}=await db.query('DELETE FROM vehiculos_clientes WHERE id=$1 RETURNING vehiculo_id,cliente_id',[susAnterior.vehiculo_cliente_id]);
+ await db.query('DELETE FROM vehiculos WHERE id=$1',[modeloAnterior.vehiculo_id]);
+ await db.query('DELETE FROM clientes WHERE id=$1',[modeloAnterior.cliente_id]);
+ console.log('OK: suscripciones previas conservadas y planes previos no publicados automáticamente');
  const {rows:[columnaVidriera]} = await db.query("SELECT column_default FROM information_schema.columns WHERE table_name='productos' AND column_name='visibilidad'");
  assert.match(columnaVidriera.column_default,/interna/);
  const {rows:[migrado]}=await db.query('SELECT id,precio,stock,visibilidad FROM productos WHERE id=$1',[anterior.id]);
@@ -308,6 +334,7 @@ async function main() {
  for (const vista of ['pagos','planes','suscripciones','asistencias','configuracion','presupuestos/nuevo'])
      assert.equal((await req('/admin/'+vista)).status,200,vista);
  console.log('OK: modelos, cobro idempotente, planes, vigencia, asistencia y presupuesto interno de punta a punta');
+ await require('./suscripciones-mensuales.cjs')({db,req,form,hoy});
 
  const adminCookie=cookie, adminCsrf=csrf;
  await login('tech_demo','clave-ficticia-tec-2026','/tecnico');

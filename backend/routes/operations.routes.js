@@ -11,7 +11,7 @@ const modulos = {
     vehiculos: ['Vehículos y maquinaria', O.vehiculos],
     movimientos: ['Movimientos de inventario', req => O.inventario(req.query.producto)],
     planes: ['Club Auxilio', O.planes],
-    suscripciones: ['Suscripciones', O.suscripciones],
+    suscripciones: ['Suscripciones de asistencia vial', O.suscripciones],
     asistencias: ['Asistencia vial', O.asistencias],
     configuracion: ['Configuración', O.configuracion],
     notificaciones: ['Notificaciones', req => O.notificaciones(req.usuario.id)],
@@ -66,6 +66,8 @@ router.use('/pagos',require('./cash.routes')({
 guardar('/planes','planes',r=>O.crearPlan(r.body));
 guardar('/planes/:id','planes',r=>O.editarPlan(r.body,r.params.id));
 guardar('/suscripciones','suscripciones',r=>O.crearSuscripcion(r.body));
+guardar('/suscripciones/activar','suscripciones',r=>O.activarFicha(r.body));
+guardar('/suscripciones/:id/pagos','suscripciones',r=>O.registrarMensualidad(r.body,r.params.id,r.usuario));
 guardar('/suscripciones/:id/estado','suscripciones',r=>O.estadoSuscripcion(r.body,r.params.id));
 guardar('/asistencias','asistencias',r=>O.crearAsistencia(r.body,r.usuario.id));
 guardar('/asistencias/:id/asignar','asistencias',r=>O.asignarAsistencia(r.body,r.params.id));

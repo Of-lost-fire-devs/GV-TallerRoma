@@ -337,6 +337,8 @@ CREATE TABLE planes (
     precio_mensual NUMERIC(12,2) NOT NULL CHECK (precio_mensual >= 0),
     cobertura_km INTEGER CHECK (cobertura_km >= 0),
     beneficios TEXT,
+    publicado BOOLEAN NOT NULL DEFAULT FALSE,
+    orden_publico INTEGER NOT NULL DEFAULT 0 CHECK (orden_publico >= 0),
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -346,7 +348,9 @@ CREATE TABLE planes (
 
 CREATE TABLE suscripciones (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    vehiculo_cliente_id INTEGER NOT NULL REFERENCES vehiculos_clientes(id),
+    vehiculo_cliente_id INTEGER REFERENCES vehiculos_clientes(id),
+    cliente_id INTEGER NOT NULL REFERENCES clientes(id),
+    mensual BOOLEAN NOT NULL DEFAULT FALSE,
     plan_id INTEGER NOT NULL REFERENCES planes(id),
     precio_mensual NUMERIC(12,2) NOT NULL CHECK (precio_mensual >= 0),
     estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
@@ -356,6 +360,33 @@ CREATE TABLE suscripciones (
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CHECK (fecha_vencimiento >= fecha_inicio)
 );
+
+
+CREATE INDEX suscripciones_cliente_idx ON suscripciones(cliente_id);
+
+ALTER TABLE pagos
+    ADD COLUMN suscripcion_id INTEGER REFERENCES suscripciones(id),
+    ADD COLUMN periodo_desde DATE,
+    ADD COLUMN periodo_hasta DATE,
+    ADD CONSTRAINT pagos_periodo_suscripcion_chk CHECK (
+        (suscripcion_id IS NULL AND periodo_desde IS NULL AND periodo_hasta IS NULL)
+        OR (suscripcion_id IS NOT NULL AND orden_id IS NULL AND periodo_desde IS NOT NULL
+            AND periodo_hasta IS NOT NULL AND periodo_hasta>periodo_desde)
+    );
+
+CREATE UNIQUE INDEX pagos_suscripcion_periodo_idx
+    ON pagos(suscripcion_id,periodo_desde) WHERE suscripcion_id IS NOT NULL AND anulado_en IS NULL;
+
+CREATE VIEW suscripciones_vigencia AS
+SELECT s.*,
+    (NOW() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date AS hoy,
+    cobro.pagado_hasta,
+    CASE WHEN s.mensual THEN COALESCE(cobro.pagado_hasta,s.fecha_inicio) END AS proximo_pago
+FROM suscripciones s
+LEFT JOIN LATERAL (
+    SELECT MAX(p.periodo_hasta) AS pagado_hasta
+    FROM pagos p WHERE p.suscripcion_id=s.id AND p.anulado_en IS NULL
+) cobro ON s.mensual;
 
 
 -- ASISTENCIA VIAL

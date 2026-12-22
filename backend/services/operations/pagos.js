@@ -57,7 +57,7 @@ exports.pagos = async (query={}, usuario) => {
     const [ordenes,pagos,totales,gastos]=await Promise.all([
         filas(ordenesCobro,[estados,tecnico]),
         filas(`SELECT p.id,p.orden_id,p.monto,p.monto_entregado,p.metodo,p.tipo_tarjeta,p.creado_en,
-                p.anulado_en,p.motivo_anulacion,u.nombre AS responsable,pp.lineas,
+                p.anulado_en,p.motivo_anulacion,p.suscripcion_id,p.referencia,u.nombre AS responsable,pp.lineas,
                 CASE WHEN p.metodo='efectivo' THEN COALESCE(p.monto_entregado,p.monto)-p.monto END AS vuelto
             FROM pagos p JOIN usuarios u ON u.id=p.usuario_id LEFT JOIN LATERAL (
                 SELECT json_agg(json_build_object('codigo',codigo,'nombre',nombre,'cantidad',cantidad,'precio',precio_unitario)
@@ -66,6 +66,7 @@ exports.pagos = async (query={}, usuario) => {
         [...valores,(pagina-1)*100]),
         uno(`SELECT COUNT(*)::int AS cantidad,
                 COALESCE(SUM(p.monto) FILTER(WHERE p.anulado_en IS NULL),0) AS total,
+                COALESCE(SUM(p.monto) FILTER(WHERE p.anulado_en IS NULL AND p.suscripcion_id IS NOT NULL),0) AS mensualidades,
                 COALESCE(SUM(p.monto) FILTER(WHERE p.anulado_en IS NULL AND p.metodo='efectivo'),0) AS efectivo,
                 COALESCE(SUM(p.monto) FILTER(WHERE p.anulado_en IS NULL AND p.metodo='tarjeta'),0) AS tarjeta,
                 COALESCE(SUM(p.monto) FILTER(WHERE p.anulado_en IS NULL AND p.metodo='transferencia'),0) AS transferencia,
@@ -97,10 +98,10 @@ exports.registrarPago = (d, usuario) => transaccion(async c => {
         V.error('Operación no válida. Recargá la pantalla.');
 
     await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,0))',[operacion]);
-    const anterior=await uno(`SELECT id,orden_id,usuario_id,COALESCE(monto_entregado,monto) AS monto_entregado,
+    const anterior=await uno(`SELECT id,orden_id,suscripcion_id,usuario_id,COALESCE(monto_entregado,monto) AS monto_entregado,
         metodo,tipo_tarjeta FROM pagos WHERE operacion_id=$1`,[operacion],c);
     if (anterior) {
-        const coincide=JSON.stringify(firmaOperacion(anterior))===JSON.stringify([id,usuario.id,decimal(entregado),metodo,tarjeta]);
+        const coincide=anterior.suscripcion_id===null && JSON.stringify(firmaOperacion(anterior))===JSON.stringify([id,usuario.id,decimal(entregado),metodo,tarjeta]);
         const lineas=lista ? await filas('SELECT producto_id,cantidad FROM pago_productos WHERE pago_id=$1 ORDER BY producto_id',[anterior.id],c) : [];
         if (!coincide || (lista && JSON.stringify([...lista])!==JSON.stringify(lineas.map(l=>[l.producto_id,l.cantidad]))))
             V.error('La operación ya se usó. Recargá la pantalla.',409);
@@ -152,12 +153,18 @@ async function mover(c,p,usuario,tipo,cantidad,diferencia,motivo) {
 exports.anularPago = (d,id,usuario) => transaccion(async c => {
     id=V.id(id);
     const motivo=V.texto(d.motivo,'Motivo de anulación',250);
-    const pago=existe(await uno('SELECT orden_id FROM pagos WHERE id=$1',[id],c),'Cobro no encontrado.');
+    const pago=existe(await uno('SELECT orden_id,suscripcion_id,periodo_desde::text AS periodo_desde FROM pagos WHERE id=$1',[id],c),'Cobro no encontrado.');
     if (pago.orden_id!==null) await c.query('SELECT id FROM ordenes_trabajo WHERE id=$1 FOR UPDATE',[pago.orden_id]);
+    if (pago.suscripcion_id!==null) {
+        await c.query('SELECT id FROM suscripciones WHERE id=$1 FOR UPDATE',[pago.suscripcion_id]);
+        if (await uno(`SELECT id FROM pagos WHERE suscripcion_id=$1 AND periodo_desde>$2
+            AND anulado_en IS NULL LIMIT 1`,[pago.suscripcion_id,pago.periodo_desde],c))
+            V.error('Anulá primero la mensualidad posterior de esta ficha.',409);
+    }
     const anulado=await uno(`UPDATE pagos SET anulado_en=NOW(),anulado_por=$2,motivo_anulacion=$3
         WHERE id=$1 AND anulado_en IS NULL RETURNING id`,[id,usuario,motivo],c);
     if (!anulado) V.error('Ese registro ya fue anulado.',409);
-    if (pago.orden_id===null) {
+    if (pago.orden_id===null && pago.suscripcion_id===null) {
         const productos=await filas(`SELECT p.id,p.stock,l.cantidad FROM pago_productos l JOIN productos p ON p.id=l.producto_id
             WHERE l.pago_id=$1 ORDER BY p.id FOR UPDATE OF p`,[id],c);
         if (d.devolver_stock==='1') {

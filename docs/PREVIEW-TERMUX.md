@@ -14,5 +14,7 @@ Esta rama no está conectada a Render. En Android solo modifica la copia local d
 5. Para ver la portada con repuestos, entrá a **Productos → Configurar vidriera y carrusel** y destacá hasta ocho productos de prueba.
    El servidor prepara automáticamente la columna de visibilidad en la base local si todavía no existe.
 
+En **Club Auxilio** creá un plan con precio y elegí **Mostrar en el inicio**. Con tres planes publicados, la portada muestra dos arriba y uno ancho abajo en PC. Desde **Suscripciones** activá la ficha y registrá la mensualidad solo después de cobrarla. El alta no suma a la caja. Si se cumplen los siete días de gracia sin cobrar, la cobertura se suspende incluso en la instalación local, sin depender de un proceso programado.
+
 Para volver al código anterior, repetí los pasos 1, 3 y 4 con el commit de la versión anterior.
 Eso cambia el código, no restaura una copia antigua de los datos.

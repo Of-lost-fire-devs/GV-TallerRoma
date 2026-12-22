@@ -28,6 +28,7 @@
                 <p class="resumen-secundario">Registro interno de cobros. No emite comprobantes fiscales.</p>
                 <dl class="resumen-totales">
                     <div><dt>Facturación registrada</dt><dd><%= moneda(caja.facturado) %></dd></div>
+                    <% if (Number(caja.mensualidades)>0) { %><div><dt>Incluye mensualidades</dt><dd><%= moneda(caja.mensualidades) %></dd></div><% } %>
                     <div><dt>Gastos del día</dt><dd><%= moneda(caja.gastos) %></dd></div>
                     <div class="resumen-total"><dt>Total del día</dt><dd><%= moneda(caja.total) %></dd></div>
                 </dl>

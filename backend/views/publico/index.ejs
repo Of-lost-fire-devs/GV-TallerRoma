@@ -1,3 +1,4 @@
+<% const hayPlanesPublicos = pagina === '/' && typeof planesPublicos !== 'undefined' && Array.isArray(planesPublicos) && planesPublicos.length > 0; %>
 <!doctype html>
 <html lang="es-AR">
 <head>
@@ -8,6 +9,7 @@
     <link rel="stylesheet" href="/css/pages/publico.css">
     <script defer src="/js/publico.js"></script>
     <%- include('../partials/roma-estilos') %>
+    <% if (hayPlanesPublicos) { %><link rel="stylesheet" href="/css/pages/planes-publicos.css"><% } %>
     <% if (pagina === '/catalogo') { %>
         <link rel="stylesheet" href="/css/pages/catalogo-publico.css">
         <script defer src="/js/catalogo-publico.js"></script>
@@ -96,11 +98,13 @@
     </div></section>
 <% } %>
 <% if (pagina === '/contacto') { %>
+    <% const consultaPlan = typeof planConsulta === 'string' ? planConsulta : ''; %>
     <section class="marco seccion">
         <p class="ceja">ATENCIÓN DE TALLER ROMA</p><h1 class="titulo">Contacto</h1>
         <div class="grilla servicios">
             <article><h2>Consultas al taller</h2>
-                <% if (whatsappUrl) { %><p>Consultá por servicios, repuestos o asistencia.</p><a class="boton contorno contacto-whatsapp" href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+                <% if (consultaPlan) { %><p>Plan elegido: <strong><%= consultaPlan %></strong>.</p><% } %>
+                <% if (whatsappUrl) { %><p>Consultá por servicios, repuestos o asistencia.</p><a class="boton contorno contacto-whatsapp" href="<%= consultaPlan ? whatsappUrl + '?' + new URLSearchParams({text:'Hola, quisiera consultar por el plan de asistencia vial ' + consultaPlan + '.'}) : whatsappUrl %>" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
                 <% } else { %><p>El taller todavía no publicó un número de WhatsApp.</p><% } %>
             </article>
             <article><h2>Solicitar un presupuesto</h2><p>Podés revisar los repuestos y las opciones de presupuesto sin iniciar sesión.</p>
@@ -112,6 +116,7 @@
         </div>
     </section>
 <% } %>
+<% if (hayPlanesPublicos) { %><%- include('planes', {planes: planesPublicos}) %><% } %>
 </main>
 <footer><div class="marco pie"><small>© Taller Roma 2026</small></div></footer>
 </body></html>

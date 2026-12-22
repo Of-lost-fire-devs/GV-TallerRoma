@@ -1,0 +1,28 @@
+<% const monedaPlan = new Intl.NumberFormat('es-AR', {style:'currency', currency:'ARS'}); %>
+<section class="planes-portada" aria-labelledby="planes-publicos">
+    <div class="marco seccion">
+        <div class="planes-intro">
+            <p class="ceja">CLUB AUXILIO</p>
+            <h2 id="planes-publicos">Planes de asistencia vial</h2>
+            <p>Compará la cobertura y los beneficios. Consultá con el taller para activar el plan que elijas.</p>
+        </div>
+        <div class="planes-grilla">
+            <% for (const plan of planes) { const beneficios = String(plan.beneficios ?? '').split(/\r?\n/).map(b => b.trim()).filter(Boolean); %>
+            <article class="plan-publico">
+                <div class="plan-resumen">
+                    <h3><%= plan.nombre %></h3>
+                    <% if (plan.descripcion) { %><p class="plan-descripcion"><%= plan.descripcion %></p><% } %>
+                    <p class="plan-precio"><strong><%= monedaPlan.format(Number(plan.precio_mensual)) %></strong> / mes</p>
+                </div>
+                <% if (plan.cobertura_km != null || beneficios.length) { %>
+                    <ul class="plan-beneficios">
+                        <% if (plan.cobertura_km != null) { %><li><strong>Cobertura:</strong> <%= plan.cobertura_km %> km</li><% } %>
+                        <% for (const beneficio of beneficios) { %><li><%= beneficio %></li><% } %>
+                    </ul>
+                <% } %>
+                <a class="boton principal plan-contacto" href="/contacto?plan=<%= encodeURIComponent(plan.id) %>" aria-label="Consultar plan: <%= plan.nombre %>">Consultar plan <span aria-hidden="true">→</span></a>
+            </article>
+            <% } %>
+        </div>
+    </div>
+</section>

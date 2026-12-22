@@ -3,10 +3,17 @@
     <label>Precio mensual <input name="precio_mensual" type="number" step="0.01" min="0" required value="<%= p.precio_mensual ?? '' %>"></label>
     <label>Cobertura (km, opcional) <input name="cobertura_km" type="number" min="0" value="<%= p.cobertura_km ?? '' %>"></label>
     <label>Descripción <textarea name="descripcion" maxlength="2000"><%= p.descripcion || '' %></textarea></label>
-    <label>Beneficios <textarea name="beneficios" maxlength="4000"><%= p.beneficios || '' %></textarea></label>
+    <label>Beneficios (uno por línea) <textarea name="beneficios" maxlength="4000"><%= p.beneficios || '' %></textarea></label>
+    <label>Mostrar en el inicio <select name="publicado">
+        <option value="false" <%= !p.publicado ? 'selected' : '' %>>No, solo interno</option>
+        <option value="true" <%= p.publicado ? 'selected' : '' %>>Sí, publicar</option>
+    </select></label>
+    <label>Orden en la portada <input name="orden_publico" type="number" min="0" max="9999" required value="<%= p.orden_publico ?? 0 %>"></label>
 <% }; %>
 <section class="panel-seccion">
     <h2>Nuevo plan</h2>
+    <p>Solo se muestran en el inicio los planes activos que publiques. El precio de una ficha ya activada se conserva.</p>
+    <p><a href="/admin/suscripciones">Ir a fichas de suscripción</a></p>
     <form method="post" action="/admin/planes" class="op-form">
         <input name="_csrf" type="hidden" value="<%= csrf %>">
         <% campos({}); %><button class="roma-sumar">Crear plan</button>
@@ -15,7 +22,7 @@
 <section class="panel-seccion"><h2>Planes registrados</h2>
     <% if (!datos.planes.length) { %><p>Todavía no hay planes.</p><% } %>
     <% datos.planes.forEach(p=>{ %><details class="op-fila">
-        <summary><%= p.nombre %> · $ <%= p.precio_mensual %> · <%= p.activo ? 'Activo' : 'Inactivo' %></summary>
+        <summary><%= p.nombre %> · $ <%= p.precio_mensual %> · <%= p.activo ? (p.publicado ? 'Publicado' : 'Activo · solo interno') : 'Inactivo' %></summary>
         <form method="post" action="/admin/planes/<%= p.id %>" class="op-form">
             <input name="_csrf" type="hidden" value="<%= csrf %>">
             <% campos(p); %>

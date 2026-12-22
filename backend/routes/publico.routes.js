@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const Catalogo = require('../models/catalogo-publico.model');
+const Suscripciones = require('../services/operations/suscripciones');
 const limpiar = valor => typeof valor === 'string' ? valor.trim().slice(0, 80) : '';
 const normalizar = valor => String(valor ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const incluye = (valor, filtro) => normalizar(valor).includes(normalizar(filtro));
@@ -12,7 +13,11 @@ router.use((req, res, next) => {
 
 router.get(Object.keys(paginas).filter(r => r !== '/presupuesto'), async (req, res) => {
     const pagina = req.path.replace(/\/$/, '') || '/';
-    const listado = ['/', '/catalogo'].includes(pagina) ? await Catalogo.listado(pagina === '/') : [];
+    const [listado,planesPublicos,plan] = await Promise.all([
+        ['/', '/catalogo'].includes(pagina) ? Catalogo.listado(pagina === '/') : [],
+        pagina === '/' ? Suscripciones.planesPublicos() : [],
+        pagina === '/contacto' ? Suscripciones.planPublico(req.query.plan) : null
+    ]);
     const categorias = [...new Set(listado.map(p => p.categoria))].sort((a, b) => a.localeCompare(b, 'es'));
     const filtros = Object.fromEntries(['q', 'categoria', 'vehiculo', 'anio'].map(k => [k, limpiar(req.query[k])]));
     const coincide = p => {
@@ -28,6 +33,7 @@ router.get(Object.keys(paginas).filter(r => r !== '/presupuesto'), async (req, r
     const elegidos = pagina === '/catalogo' ? Catalogo.codigosSeleccion(req.query.repuesto)
         .filter(codigo => porCodigo.has(codigo)).map(codigo => ({ ...porCodigo.get(codigo), cantidad: Catalogo.cantidad(req.query, codigo) })) : [];
     return res.render('publico/index', { pagina, paginas, productos, categorias, filtros, elegidos,
+        planesPublicos, planConsulta: plan?.nombre,
         cupoSeleccion: Catalogo.maximoSeleccion, maximaCantidad: Catalogo.maximaCantidad, consultaCatalogo: Catalogo.parametros(elegidos), hayCatalogo: listado.length > 0 });
 });
 

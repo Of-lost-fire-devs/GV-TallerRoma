@@ -56,7 +56,7 @@ const metodos={ efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferenc
     <div class="panel-tabla-contenedor"><table class="panel-tabla">
         <thead><tr><th>Orden o venta</th><th>Monto</th><th>Método</th><th>Registró</th><th>Fecha</th><th>Estado</th></tr></thead>
         <tbody><% datos.pagos.forEach(p=>{ %><tr>
-            <td><%= p.orden_id===null ? 'Venta #'+p.id : 'TR-'+p.orden_id %>
+            <td><%= p.suscripcion_id ? p.referencia : p.orden_id===null ? 'Venta #'+p.id : 'TR-'+p.orden_id %>
                 <% if (p.lineas?.length) { %><details><summary>Productos</summary><ul>
                     <% p.lineas.forEach(l=>{ %><li><%= l.cantidad %> × <%= l.codigo %> · <%= l.nombre %> (<%= datos.formato(l.precio) %> c/u)</li><% }); %>
                 </ul></details><% } %>
@@ -72,7 +72,7 @@ const metodos={ efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferenc
                     <form method="post" action="<%= base %>/<%= p.id %>/anular" class="op-acciones">
                         <input name="_csrf" type="hidden" value="<%= csrf %>">
                         <label>Motivo <input name="motivo" required maxlength="250"></label>
-                        <% if (p.orden_id===null) { %><label><input type="checkbox" name="devolver_stock" value="1"> Los productos volvieron físicamente al stock</label><% } %>
+                        <% if (p.orden_id===null && !p.suscripcion_id) { %><label><input type="checkbox" name="devolver_stock" value="1"> Los productos volvieron físicamente al stock</label><% } %>
                         <button>Anular registro (sin reembolso)</button>
                     </form>
                 </details><% } else { %>Registrado<% } %></td>
@@ -89,6 +89,7 @@ const metodos={ efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferenc
         <div><dt>Total transferencia</dt><dd><%= datos.formato(datos.totales.transferencia) %></dd></div>
         <% if (Number(datos.totales.otro)>0) { %><div><dt>Otros medios (histórico)</dt><dd><%= datos.formato(datos.totales.otro) %></dd></div><% } %>
         <div><dt>Total facturado</dt><dd><strong><%= datos.formato(datos.totales.total) %></strong></dd></div>
+        <% if (Number(datos.totales.mensualidades)>0) { %><div><dt>Incluye mensualidades</dt><dd><%= datos.formato(datos.totales.mensualidades) %></dd></div><% } %>
         <% if (datos.gastos) { %>
             <div><dt><%= datos.desde===datos.hasta ? 'Gastos del día' : 'Gastos del período' %></dt><dd><%= datos.formato(datos.gastos.total) %></dd></div>
             <div><dt>Total neto</dt><dd><strong><%= datos.formato(datos.neto) %></strong></dd></div>

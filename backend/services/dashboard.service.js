@@ -39,6 +39,8 @@ exports.resumen = async () => {
                 (SELECT COUNT(*) FROM ordenes_trabajo WHERE estado='listo') AS listos,
                 (SELECT COALESCE(SUM(monto),0) FROM pagos
                     WHERE creado_en>=desde AND creado_en<hasta AND anulado_en IS NULL) AS facturado,
+                (SELECT COALESCE(SUM(monto),0) FROM pagos WHERE creado_en>=desde AND creado_en<hasta
+                    AND anulado_en IS NULL AND suscripcion_id IS NOT NULL) AS mensualidades,
                 (SELECT COALESCE(SUM(monto),0) FROM caja_retiros
                     WHERE creado_en>=desde AND creado_en<hasta AND anulado_en IS NULL) AS gastos,
                 (SELECT COALESCE(jsonb_agg(jsonb_build_object('id',r.id,'concepto',r.concepto,'monto',r.monto::text)
