@@ -94,7 +94,7 @@ async function validarAdministrador(conexion, adminId) {
 async function bloquearDetalles(conexion, presupuestoId) {
     const { rows } = await conexion.query(`
         SELECT d.producto_id, d.cantidad, d.cantidad_confirmada,
-               d.precio_confirmado, p.nombre, p.stock, p.activo
+               d.precio_confirmado, p.precio AS precio_actual, p.nombre, p.stock, p.activo
         FROM presupuesto_detalles d
         JOIN productos p ON p.id = d.producto_id
         WHERE d.presupuesto_id = $1
@@ -329,6 +329,44 @@ exports.crear = ({ usuarioId, cliente, clienteId = null, ordenId = null, adminId
 
 // REVISIÓN ADMINISTRATIVA
 
+async function guardarCantidades(conexion, presupuestoId, detalles, productos, soloCantidades = false) {
+    const revision = new Map(productos.map(p => [p.producto_id, p]));
+
+    if (productos.length !== detalles.length || revision.size !== detalles.length) {
+        error('Debés revisar todos los productos.', 400);
+    }
+
+    for (const d of detalles) {
+        const producto = revision.get(d.producto_id);
+
+        if (!producto) error('Faltan productos por revisar.', 400);
+
+        const cantidad = producto.cantidad_confirmada;
+
+        if (!Number.isInteger(cantidad) || cantidad < 0 || cantidad > d.cantidad) {
+            error(`Cantidad inválida para ${d.nombre}.`, 400);
+        }
+
+        if (cantidad > 0 && (!d.activo || cantidad > d.stock)) {
+            error(`Stock insuficiente o producto desactivado: ${d.nombre}.`);
+        }
+
+        const precio = soloCantidades ? d.precio_confirmado ?? d.precio_actual : producto.precio_confirmado;
+        if (soloCantidades && Number(precio) !== Number(producto.precio_visto)) {
+            error(`El precio de ${d.nombre} cambió. Volvé a abrir el presupuesto antes de aceptar.`);
+        }
+
+        await conexion.query(`
+            UPDATE presupuesto_detalles
+            SET cantidad_confirmada = $3, precio_confirmado = $4
+            WHERE presupuesto_id = $1 AND producto_id = $2
+        `, [presupuestoId, d.producto_id, cantidad, precio]);
+        d.cantidad_confirmada = cantidad;
+        d.precio_confirmado = precio;
+    }
+
+}
+
 exports.revisar = (presupuestoId, usuario, productos) =>
     transaccion(async conexion => {
         const presupuesto = await bloquearPresupuesto(conexion, presupuestoId);
@@ -340,33 +378,7 @@ exports.revisar = (presupuestoId, usuario, productos) =>
         await validarRevisor(conexion, presupuestoId, usuario);
 
         const detalles = await bloquearDetalles(conexion, presupuestoId);
-        const revision = new Map(productos.map(p => [p.producto_id, p]));
-
-        if (productos.length !== detalles.length || revision.size !== detalles.length) {
-            error('Debés revisar todos los productos.', 400);
-        }
-
-        for (const d of detalles) {
-            const producto = revision.get(d.producto_id);
-
-            if (!producto) error('Faltan productos por revisar.', 400);
-
-            const cantidad = producto.cantidad_confirmada;
-
-            if (!Number.isInteger(cantidad) || cantidad < 0 || cantidad > d.cantidad) {
-                error(`Cantidad inválida para ${d.nombre}.`, 400);
-            }
-
-            if (cantidad > 0 && (!d.activo || cantidad > d.stock)) {
-                error(`Stock insuficiente o producto desactivado: ${d.nombre}.`);
-            }
-
-            await conexion.query(`
-                UPDATE presupuesto_detalles
-                SET cantidad_confirmada = $3, precio_confirmado = $4
-                WHERE presupuesto_id = $1 AND producto_id = $2
-            `, [presupuestoId, d.producto_id, cantidad, producto.precio_confirmado]);
-        }
+        await guardarCantidades(conexion, presupuestoId, detalles, productos);
 
         if (presupuesto.estado_codigo === 'pendiente') {
             await actualizarEstado(conexion, presupuestoId, 'en_revision', usuario.id);
@@ -384,11 +396,11 @@ exports.revisar = (presupuestoId, usuario, productos) =>
 
 // RESPUESTA ADMINISTRATIVA
 
-exports.responder = (presupuestoId, usuario, mensaje, publicar = false, decision = 'aceptado') =>
+exports.responder = (presupuestoId, usuario, mensaje, publicar = false, decision = 'aceptado', productos = null) =>
     transaccion(async conexion => {
         const presupuesto = await bloquearPresupuesto(conexion, presupuestoId);
         await validarRevisor(conexion, presupuestoId, usuario);
-        const permite = decision === 'rechazado' ? ['pendiente', 'en_revision'] : ['en_revision'];
+        const permite = decision === 'rechazado' || productos ? ['pendiente', 'en_revision'] : ['en_revision'];
         if (!permite.includes(presupuesto.estado_codigo)) {
             error('El presupuesto no admite esta respuesta.');
         }
@@ -397,6 +409,7 @@ exports.responder = (presupuestoId, usuario, mensaje, publicar = false, decision
         if (await existeRespuesta(conexion, presupuestoId)) error('El presupuesto ya tiene una respuesta.');
         if (decision === 'aceptado') {
             const detalles = await bloquearDetalles(conexion, presupuestoId);
+            if (productos) await guardarCantidades(conexion, presupuestoId, detalles, productos, true);
             validarDisponibilidad(detalles);
             if (!detalles.some(d => d.cantidad_confirmada > 0)) {
                 error('Confirmá al menos una unidad antes de aceptar. Podés rechazar la solicitud sin confirmar cantidades.');

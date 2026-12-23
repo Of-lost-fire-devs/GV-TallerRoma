@@ -22,7 +22,7 @@ async function sinDesborde(page) {
     assert.ok(visible, 'La página se desborda horizontalmente: ' + page.url());
 }
 
-async function presupuestoCliente({ page, admin, orden, producto, width }) {
+async function presupuestoCliente({ page, admin, orden, producto, width, db }) {
     await entrar(page, 'cliente_demo', 'clave-final-navegador-portal-2026', '/cliente');
     await sinDesborde(page);
     await page.locator(`a[href="/cliente/ordenes/${orden.id}"]`).click();
@@ -43,38 +43,52 @@ async function presupuestoCliente({ page, admin, orden, producto, width }) {
     await ruta(admin, '/admin/presupuestos?solicitud=' + id);
     await admin.locator('#presupuestoModal[open] #detalleEstado').getByText('Revisado', {exact:true}).waitFor();
     const respuesta = 'Respuesta visible para cliente ' + width;
-    if (width === 390) {
+    const directo = width === 390;
+    const prefijo = directo ? 'respuesta' : 'revision';
+    if (directo) {
         await admin.getByRole('button', { name:'Responder presupuesto' }).click();
-        await admin.locator('#respuestaDecision').selectOption('aceptado');
         await admin.locator('#respuestaTexto').fill(respuesta);
         await admin.locator('#respuestaPublicar').check();
+        assert.equal(await admin.locator('#respuestaRevisar').count(), 0);
         assert.ok(await admin.locator('#guardarRespuesta').isDisabled());
-        await admin.locator('#respuestaRevisar').click();
     } else await admin.getByRole('button', { name:'Confirmar cantidades y precios' }).click();
 
-    const cantidad = admin.getByLabel('Cantidad confirmada',{exact:true});
-    const sumar = admin.getByRole('button',{name:'Sumar una unidad'});
-    const quitar = admin.getByRole('button',{name:'Quitar una unidad'});
-    assert.equal(await cantidad.inputValue(),'5');
+    const resumen = admin.locator('#' + prefijo + 'ControlCantidad');
+    const cantidad = resumen.getByLabel('Unidades confirmadas', {exact:true});
+    const sumar = resumen.getByRole('button', {name:'Sumar una unidad'});
+    const quitar = resumen.getByRole('button', {name:'Quitar una unidad'});
+    if (directo) {
+        assert.equal(await cantidad.inputValue(), '0');
+        await sumar.click();
+        assert.equal(await cantidad.inputValue(), '1');
+        await cantidad.fill('5');
+    }
+    assert.equal(await cantidad.inputValue(), '5');
     assert.ok(await sumar.isDisabled());
     await quitar.click();
-    assert.equal(await cantidad.inputValue(),'4');
+    assert.equal(await cantidad.inputValue(), '4');
     await sumar.click();
-    assert.equal(await cantidad.inputValue(),'5');
+    assert.equal(await cantidad.inputValue(), '5');
     await cantidad.fill('6');
-    assert.ok(await admin.locator('#guardarRevision').isDisabled());
+    assert.ok(await admin.locator(directo ? '#guardarRespuesta' : '#guardarRevision').isDisabled());
     await cantidad.fill('0');
     assert.ok(await quitar.isDisabled());
     await cantidad.fill('5');
-    assert.equal(await admin.locator('#revisionCantidad').textContent(),'5');
+    assert.match(await admin.locator('#' + prefijo + 'Total').textContent(), /100,00/);
     await sinDesborde(admin);
-    await admin.getByRole('button', { name:'Guardar revisión', exact:true }).click();
-    if (width === 390) {
-        await admin.locator('#respuestaContenido').waitFor();
-        assert.equal(await admin.locator('#respuestaTexto').inputValue(),respuesta);
-        assert.equal(await admin.locator('#respuestaDecision').inputValue(),'aceptado');
-        assert.equal(await admin.locator('#respuestaCantidad').textContent(),'5');
+    assert.equal(await resumen.evaluate(el => el.getBoundingClientRect().right <= innerWidth), true);
+    if (directo) {
+        await db.query('UPDATE productos SET stock=4 WHERE id=$1', [producto.id]);
+        await admin.getByRole('button', { name:'Registrar respuesta', exact:true }).click();
+        await admin.locator('#respuestaMensaje').getByText(/Stock insuficiente/).waitFor();
+        assert.equal((await db.query(
+            'SELECT cantidad_confirmada FROM presupuesto_detalles WHERE presupuesto_id=$1', [id]
+        )).rows[0].cantidad_confirmada, null);
+        await db.query('UPDATE productos SET stock=5 WHERE id=$1', [producto.id]);
+        assert.equal(await admin.locator('#respuestaTexto').inputValue(), respuesta);
+        assert.equal(await cantidad.inputValue(), '5');
     } else {
+        await admin.getByRole('button', { name:'Guardar revisión', exact:true }).click();
         await admin.getByText('Revisión guardada correctamente.', { exact:true }).waitFor();
         await admin.getByRole('button', { name:'Responder presupuesto', exact:true }).click();
         await admin.locator('#respuestaTexto').fill(respuesta);
@@ -95,6 +109,9 @@ async function presupuestoCliente({ page, admin, orden, producto, width }) {
         ]);
         assert.equal(r.status(),303);
     }
+    assert.equal((await db.query(
+        'SELECT cantidad_confirmada FROM presupuesto_detalles WHERE presupuesto_id=$1', [id]
+    )).rows[0].cantidad_confirmada, 5);
     await ruta(page,cotizacion);
     await page.getByText(respuesta, { exact:true }).waitFor();
     await page.getByText('Total confirmado por el taller:').waitFor();
@@ -179,7 +196,7 @@ module.exports = async ({ origin, cliente, orden, ordenCancelada, repuestoCancel
                 assert.equal(r.status(), 200);
             }
             const clienteUI = await nuevoContexto();
-            await presupuestoCliente({page:clienteUI.page, admin:page, orden, producto:productoPresupuesto, width});
+            await presupuestoCliente({page:clienteUI.page, admin:page, orden, producto:productoPresupuesto, width, db});
             await clienteUI.context.close();
             assert.deepEqual(externas, [], 'La app depende de recursos de Internet');
             assert.deepEqual(errores, []);

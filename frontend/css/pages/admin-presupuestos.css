@@ -67,6 +67,7 @@
 .presupuestos-filtros input,
 .presupuestos-filtros select,
 .presupuesto-revision-campos input,
+.presupuesto-cantidad-pasos input,
 .presupuesto-respuesta-campo select,
 .presupuesto-respuesta-campo textarea {
     width: 100%;
@@ -84,10 +85,12 @@
 .presupuestos-filtros input:focus,
 .presupuestos-filtros select:focus,
 .presupuesto-revision-campos input:focus,
+.presupuesto-cantidad-pasos input:focus,
 .presupuesto-respuesta-campo select:focus,
 .presupuesto-respuesta-campo textarea:focus { border-color: #38bdf8; }
 
-.presupuesto-revision-campos input:invalid { border-color: #f87171; }
+.presupuesto-revision-campos input:invalid,
+.presupuesto-cantidad-pasos input:invalid { border-color: #f87171; }
 
 .presupuesto-revision-campos input:disabled,
 .presupuesto-respuesta-campo textarea:disabled {
@@ -854,3 +857,5 @@
 .presupuesto-cantidad-pasos input::-webkit-inner-spin-button { appearance:none; }
 .presupuesto-cantidad-pasos [data-paso="1"]:not(:disabled) { color:#4ade80; }
 @media(max-width: 520px) { .presupuesto-cantidad-control { grid-column:1 / -1; } }
+
+.presupuesto-detalle-total .presupuesto-cantidad-control { width: min(100%, 180px); }

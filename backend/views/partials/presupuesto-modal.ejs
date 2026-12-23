@@ -88,8 +88,9 @@
 
                 <div class="presupuesto-detalle-total">
                     <div>
-                        <span>Unidades confirmadas</span>
-                        <strong id="revisionCantidad">0</strong>
+                        <div id="revisionControlCantidad"></div>
+                        <div id="revisionResumenCantidad"><span>Unidades confirmadas</span>
+                        <strong id="revisionCantidad">0</strong></div>
                     </div>
                     <div>
                         <span>Total confirmado</span>
@@ -115,7 +116,7 @@
             <h3>Respuesta administrativa</h3>
 
             <p class="presupuesto-respuesta-ayuda">
-                Para aceptar, primero confirmá cantidades y precios. Para rechazar, alcanza con dejar una explicación.
+                Ajustá las unidades confirmadas para aceptar. Para rechazar, alcanza con dejar una explicación.
             </p>
 
             <div class="presupuesto-detalle-grid">
@@ -134,8 +135,9 @@
 
             <div class="presupuesto-detalle-total">
                 <div>
-                    <span>Unidades confirmadas</span>
-                    <strong id="respuestaCantidad">0</strong>
+                    <div id="respuestaControlCantidad"></div>
+                    <div id="respuestaResumenCantidad"><span>Unidades confirmadas</span>
+                    <strong id="respuestaCantidad">0</strong></div>
                 </div>
                 <div>
                     <span>Total confirmado</span>
@@ -178,9 +180,6 @@
                 </p>
 
                 <p id="respuestaMensaje" role="status"></p>
-                <div><button type="button" class="presupuesto-btn" id="respuestaRevisar" hidden>
-                    Confirmar o editar cantidades y precios
-                </button></div>
             </form>
         </section>
 

@@ -126,7 +126,7 @@ exports.marcarVisto = (id, usuario) => Budget.marcarVisto(V.id(id, 'Presupuesto'
 
 // VALIDAR REVISIÓN ADMINISTRATIVA
 
-function validarRevision(productos) {
+function validarRevision(productos, soloCantidades = false) {
     validarLista(productos,
         'Debés revisar al menos un producto.',
         'La revisión admite hasta 100 productos.');
@@ -143,7 +143,8 @@ function validarRevision(productos) {
         validarDuplicado(registrados, producto_id,
             'Hay productos duplicados en la revisión.');
 
-        return { producto_id, cantidad_confirmada, precio_confirmado };
+        return soloCantidades ? { producto_id, cantidad_confirmada, precio_visto: precio_confirmado }
+            : { producto_id, cantidad_confirmada, precio_confirmado };
     });
 }
 
@@ -173,7 +174,8 @@ exports.responder = async (id, datos, usuario) => {
         revisor,
         V.texto(datos.mensaje, 'Mensaje de respuesta', 2000),
         datos.publicar_cliente == null ? false : V.booleano(datos.publicar_cliente),
-        decision
+        decision,
+        decision === 'aceptado' && datos.productos !== undefined ? validarRevision(datos.productos, true) : null
     );
 };
 

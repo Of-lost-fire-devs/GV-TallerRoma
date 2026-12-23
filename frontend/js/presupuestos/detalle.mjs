@@ -29,7 +29,7 @@ function mostrarDisponibilidad(id, unidades, solicitadas, valido = true) {
     texto(id, contenido);
 }
 
-function crearProductoDetalle(p) {
+function crearProductoDetalle(p, mostrarConfirmacion = true) {
     const tarjeta = document.createElement('article');
     tarjeta.className = 'presupuesto-detalle-producto';
 
@@ -80,7 +80,7 @@ function crearProductoDetalle(p) {
             </div>
         </div>`;
 
-    if (revisionCompleta(p)) {
+    if (mostrarConfirmacion && revisionCompleta(p)) {
         const confirmadas = Number(p.cantidad_confirmada);
         const precio = precioCentavos(p.precio_confirmado);
 
