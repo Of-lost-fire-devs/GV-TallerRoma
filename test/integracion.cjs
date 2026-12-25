@@ -122,7 +122,17 @@ async function main() {
     s.precio_mensual::text, p.publicado FROM suscripciones s JOIN vehiculos_clientes v ON v.id=s.vehiculo_cliente_id
     JOIN planes p ON p.id=s.plan_id WHERE s.id=$1`,[susAnterior.id]);
  assert.deepEqual(susMigrada,{cliente_id:susMigrada.dueño,dueño:susMigrada.dueño,mensual:false,estado:'activa',precio_mensual:'15.00',publicado:false});
- await db.query('DELETE FROM suscripciones WHERE id=$1',[susAnterior.id]);
+ const {rows:[susRollback]}=await db.query(`INSERT INTO suscripciones(vehiculo_cliente_id,plan_id,precio_mensual,fecha_inicio,fecha_vencimiento)
+    VALUES($1,$2,15,'2020-01-01','2099-01-01') RETURNING id,cliente_id,mensual`,[susAnterior.vehiculo_cliente_id,susAnterior.plan_id]);
+ assert.equal(susRollback.cliente_id,susMigrada.dueño);
+ assert.equal(susRollback.mensual,false);
+ console.log('OK: versión anterior puede insertar suscripciones después de la migración');
+ await detener();
+ await db.query('DROP TRIGGER suscripcion_completar_cliente ON suscripciones');
+ await iniciar();
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgrelid='suscripciones'::regclass AND tgname='suscripcion_completar_cliente'")).rows[0].n,1);
+ console.log('OK: migración 011 compatible con instalaciones que ya tenían la 010');
+ await db.query('DELETE FROM suscripciones WHERE id=ANY($1::int[])',[[susAnterior.id,susRollback.id]]);
  await db.query('DELETE FROM planes WHERE id=$1',[susAnterior.plan_id]);
  const {rows:[modeloAnterior]}=await db.query('DELETE FROM vehiculos_clientes WHERE id=$1 RETURNING vehiculo_id,cliente_id',[susAnterior.vehiculo_cliente_id]);
  await db.query('DELETE FROM vehiculos WHERE id=$1',[modeloAnterior.vehiculo_id]);
